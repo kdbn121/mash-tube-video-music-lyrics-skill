@@ -15,7 +15,7 @@ Song + lyrics + reference link in, finished karaoke video out. Everything runs o
 |---|---|
 | Song + lyrics + link | the full run below |
 | Song + lyrics | skip step 1, run `match` without `--ref` |
-| Song only | `srt` without `--lyrics` writes the words by ear. Fix the spelling yourself, show the user, then run again with `--lyrics` |
+| Song only | `srt` without `--lyrics` writes a rough draft by ear, with many spelling mistakes in sung Bangla. Correct it yourself, show the user, then run again with `--lyrics` |
 | Song + .srt | pass the .srt as `--lyrics`; its times are used |
 | Link only | step 1, then report loy, taal, scale and look. Ask for their song |
 | Artist and title, no lyrics | `lyrics --artist A --title T` tries free services. Lyrics belong to their writers: use them for timing the user's own video, never print them in full in chat |

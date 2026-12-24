@@ -16,7 +16,7 @@
 | You give | You get |
 |---|---|
 | A song (`.mp3`, `.wav`, `.m4a`) | Karaoke MP4 without the singer, and a sing-along MP4 with the singer, 1920x1080 |
-| Lyrics (`.txt`, `.srt`), or nothing | `.srt`, `.vtt` and word-timed `.lrc` |
+| Lyrics (`.txt`, `.srt`). No lyrics? It writes a rough draft by ear for you to correct | `.srt`, `.vtt` and word-timed `.lrc` |
 | A reference link or file | The same loy (BPM), taal and scale on your song |
 
 ## What it does well
