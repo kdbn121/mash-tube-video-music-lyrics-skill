@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+mashtube_project/
+*.part*.mp4
+.DS_Store

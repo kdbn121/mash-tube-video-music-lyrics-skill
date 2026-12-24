@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""MASH Tube Video Skill. One command: song + lyrics + reference link -> karaoke video. MASHWOOD CREATIONS
+
+  python mashtube.py doctor                                  what is installed, what is missing
+  python mashtube.py setup                                   download the two models (once, about 430 MB)
+  python mashtube.py ref   LINK_OR_FILE -p P                 loy, taal, scale, captions and look of a reference
+  python mashtube.py srt   SONG [--lyrics L.txt] -p P        make .srt .vtt .lrc (no lyrics file = listen and write)
+  python mashtube.py match SONG --ref ref.json -p P          give the song the scale, loy and taal of the reference
+  python mashtube.py story -p P --title "..."                build P/storyboard.json (edit it freely)
+  python mashtube.py stills -p P --at 5,60,120               look before rendering
+  python mashtube.py render -p P                             film it, add the sound
+  python mashtube.py make  SONG --lyrics L.txt --ref LINK --title "..." -p P     all of the above
+"""
+import argparse, json, os, shutil, subprocess, sys, tarfile, urllib.request
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+HOME = os.environ.get("MASHTUBE_HOME", os.path.join(os.path.expanduser("~"), ".mashtube"))
+VOC = os.path.join(HOME, "Kim_Vocal_2.onnx")
+ASR_NAME = "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12"
+ASR = os.path.join(HOME, ASR_NAME)
+URLS = {VOC: "https://github.com/TRvlvr/model_repo/releases/download/all_public_uvr_models/Kim_Vocal_2.onnx",
+        ASR: f"https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/{ASR_NAME}.tar.bz2"}
+BN = str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
+TAAL_BN = {"keherwa": "কাহারবা", "dadra": "দাদরা"}
+SUR = {"C": "C", "C#": "C#", "D": "D", "D#": "D#", "E": "E", "F": "F", "F#": "F#", "G": "G", "G#": "G#", "A": "A", "A#": "A#", "B": "B"}
+
+
+def say(*a): print(*a, flush=True)
+def load(p): return json.load(open(p, encoding="utf8"))
+def save(x, p): json.dump(x, open(p, "w", encoding="utf8"), ensure_ascii=False, indent=1)
+
+
+def doctor():
+    ok = True
+    for t, why in (("ffmpeg", "sound and video"), ("rubberband", "scale and loy change (rubberband-cli)")):
+        f = shutil.which(t); ok &= bool(f); say(("OK   " if f else "MISS ") + t, "-", why)
+    for m in ("numpy", "scipy", "soundfile", "onnxruntime", "playwright", "yt_dlp"):
+        try: __import__(m); say("OK   python", m)
+        except ImportError: ok = False; say("MISS python", m, "-> pip install -r requirements.txt")
+    for p in (VOC, ASR): e = os.path.exists(p); ok &= e; say(("OK   " if e else "MISS ") + "model", os.path.basename(p), "" if e else "-> mashtube.py setup")
+    say("\nReady." if ok else "\nFix the MISS lines first."); return ok
+
+
+def setup():
+    os.makedirs(HOME, exist_ok=True)
+    for p, u in URLS.items():
+        if os.path.exists(p): continue
+        say("downloading", os.path.basename(p)); t = p + ".part"
+        with urllib.request.urlopen(u) as r, open(t, "wb") as f: shutil.copyfileobj(r, f, 1 << 20)
+        if u.endswith(".bz2"):
+            with tarfile.open(t) as z: z.extractall(HOME, filter="data")
+            os.remove(t)
+        else: os.replace(t, p)
+    say("models are in", HOME)
+
+
+def stems(song, P):
+    import separate
+    w = P + "/song.wav"
+    if not os.path.exists(P + "/voice.wav"):
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", song, "-map", "0:a:0", "-ar", "44100", "-ac", "2", w], check=True)
+        say("splitting singer and music"); separate.split(w, VOC, P + "/voice.wav", P + "/music.wav", say)
+
+
+def do_srt(song, lyrics, P, lang=None, check=True):
+    import srtengine as E, numpy as np
+    stems(song, P); raw = subprocess.run(["ffmpeg", "-v", "error", "-i", P + "/voice.wav", "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    v = np.frombuffer(raw, "f4").copy(); rep = {}
+    if lyrics and lyrics.lower().endswith((".srt", ".vtt")): L = E.read_srt(lyrics)
+    elif lyrics:
+        L = E.align(v, E.read_lyrics(lyrics), ASR, lang, report=rep)
+        if check: L = E.verify(v, L, ASR, lang, report=rep)
+    else: L = E.transcribe(v, ASR, lang or "bn"); rep["note"] = "written by ear: read it through and fix spelling, then run again with --lyrics"
+    save(L, P + "/lines.json"); save(rep, P + "/srt_report.json"); E.write_srt(L, P + "/song.srt"); E.write_vtt(L, P + "/song.vtt"); E.write_lrc(L, P + "/song.lrc")
+    weak = [l["text"] for l in L if l["score"] < 1 and l["score"] != 0]
+    say(f"{len(L)} lines timed. Changed to match the singer: {len(rep.get('changed', []))}. Weak lines: {len(weak)}")
+    for c in rep.get("changed", []): say(f"  at {c['at']}s the singer sings: {c['sung']}   (file said: {c['file']})")
+    return L
+
+
+def do_match(song, ref, P, keep_taal=False):
+    import beats as B, match as M, srtengine as E, numpy as np, soundfile as sf
+    stems(song, P); a = B.analyse(song); save(a, P + "/song.json")
+    r = load(ref) if ref else {k: a[k] for k in ("bpm", "taal", "key")}
+    say(f"song      {a['bpm']} BPM  {a['taal']}  {a['key']['tonic']} {a['key']['mode']}\nreference {r['bpm']} BPM  {r['taal']}  {r['key']['tonic']} {r['key']['mode']}")
+    tgt = dict(r, taal=a["taal"]) if keep_taal else r
+    if ref: c = M.convert(P + "/music.wav", P + "/voice.wav", a, tgt, P, sf.info(P + "/song.wav").duration)
+    else: d = sf.info(P + "/song.wav").duration; c = dict(music=P + "/music.wav", voice=P + "/voice.wav", map=[(0, 0), (d, d)], first=a["beats"][0], semis=0, retaal=False)
+    M.mix(c["music"], c["voice"], P, tgt["taal"], tgt["bpm"], tgt["key"]["pc"], c["first"] + 60 / tgt["bpm"], retaal=c["retaal"])
+    m = np.array(c["map"]); f = lambda x: round(float(np.interp(x, m[:, 0], m[:, 1])), 3)
+    if os.path.exists(P + "/lines.json"):
+        L = [dict(l, start=f(l["start"]), end=f(l["end"]), words=[dict(w, start=f(w["start"]), end=f(w["end"])) for w in l["words"]]) for l in load(P + "/lines.json")]
+        save(L, P + "/lines_new.json"); E.write_srt(L, P + "/karaoke.srt"); E.write_vtt(L, P + "/karaoke.vtt"); E.write_lrc(L, P + "/karaoke.lrc")
+    b = B.analyse(P + "/karaoke.wav"); b.pop("beats")
+    save(dict(bpm=tgt["bpm"], taal=tgt["taal"], key=tgt["key"], first=c["first"], semitones=c["semis"], measured_after=b), P + "/match.json")
+    say(f"result    {b['bpm']} BPM  {b['taal']}  {b['key']['tonic']} {b['key']['mode']}   (moved {c['semis']:+d} semitones)")
+
+
+def do_story(P, title, subtitle, brand, thanks, images):
+    import story, soundfile as sf
+    m = load(P + "/match.json"); k = m["key"]
+    facts = f"লয় {str(round(m['bpm'])).translate(BN)} BPM  •  তাল {TAAL_BN.get(m['taal'], m['taal'])}  •  স্কেল {k['tonic']} {'মাইনর' if k['mode'] == 'minor' else 'মেজর'}"
+    pics = ["file://" + os.path.abspath(os.path.join(images, f)) for f in sorted(os.listdir(images)) if f.lower().endswith((".jpg", ".jpeg", ".png", ".webp"))] if images else None
+    save(story.build(load(P + "/lines_new.json"), sf.info(P + "/karaoke.wav").duration, m["bpm"], m["first"], title, subtitle, facts, brand, thanks, images=pics), P + "/storyboard.json")
+    say("storyboard ready:", P + "/storyboard.json")
+
+
+def do_render(P, name, fps):
+    import render
+    S = load(P + "/storyboard.json"); say("filming", round(S["duration"] * fps), "frames"); render.film(S, P + "/film.mp4", fps)
+    for a, t in (("karaoke", "Karaoke"), ("singalong", "Sing-along")): render.mux(P + "/film.mp4", f"{P}/{a}.wav", f"{P}/{name} - {t}.mp4", P + "/karaoke.srt"); say("done:", f"{P}/{name} - {t}.mp4")
+
+
+def main():
+    p = argparse.ArgumentParser(formatter_class=argparse.RawDescriptionHelpFormatter, description=__doc__); p.add_argument("cmd", choices="doctor setup ref srt match story stills render make lyrics".split()); p.add_argument("src", nargs="?")
+    p.add_argument("-p", "--project", default="mashtube_project"); p.add_argument("--lyrics"); p.add_argument("--ref"); p.add_argument("--lang"); p.add_argument("--title", default="কারাওকে"); p.add_argument("--artist", default="")
+    p.add_argument("--subtitle", default="কারাওকে"); p.add_argument("--brand", default="MASHWOOD CREATIONS"); p.add_argument("--thanks", default="ধন্যবাদ"); p.add_argument("--images"); p.add_argument("--at", default="5"); p.add_argument("--fps", type=int, default=30); p.add_argument("--keep-taal", action="store_true", help="change scale and loy only")
+    p.add_argument("--no-check", action="store_true", help="keep the lyrics file order even where the singer differs")
+    a = p.parse_args(); P = a.project; os.makedirs(P, exist_ok=True); name = "".join(ch if ch.isalnum() or ch in " ._-" or 0x0980 <= ord(ch) <= 0x09FF else " " for ch in a.title).strip() or "karaoke"
+    if a.cmd == "doctor": sys.exit(0 if doctor() else 1)
+    if a.cmd == "setup": return setup()
+    if a.cmd in ("ref", "srt", "match", "make") and not a.src: p.error("give a file or link")
+    if a.cmd in ("ref", "make") or (a.cmd == "match" and a.ref and not a.ref.endswith(".json")):
+        import reference
+        r = a.src if a.cmd == "ref" else a.ref
+        if r and not r.endswith(".json"): x = reference.study(r, P + "/reference", a.lang or "bn"); say(f"reference: {x['bpm']} BPM, {x['taal']}, {x['key']['tonic']} {x['key']['mode']}"); a.ref = P + "/reference/ref.json"
+    if a.cmd == "lyrics":
+        import reference
+        r = reference.find_lyrics(a.artist, a.title); 
+        if not r: sys.exit("No free lyrics found. Give a lyrics file, or run srt without one.")
+        f = P + ("/found.lrc" if r[1] else "/found.txt"); open(f, "w", encoding="utf8").write(r[0]); return say("saved", f, "- lyrics belong to their writers, check you may use them")
+    if a.cmd in ("srt", "make"): do_srt(a.src, a.lyrics, P, a.lang, not a.no_check)
+    if a.cmd in ("match", "make"): do_match(a.src, a.ref, P, a.keep_taal)
+    if a.cmd in ("story", "make"): do_story(P, a.title, a.subtitle, a.brand, a.thanks, a.images)
+    if a.cmd == "stills":
+        import render
+        for f in render.stills(load(P + "/storyboard.json"), [float(x) for x in a.at.split(",")], P): say(f)
+    if a.cmd in ("render", "make"): do_render(P, name, a.fps)
+
+
+if __name__ == "__main__": main()

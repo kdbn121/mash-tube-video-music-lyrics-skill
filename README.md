@@ -1,0 +1,106 @@
+<div align="center">
+
+# MASH Tube Video Skill
+
+**Your Bangla song goes in. A finished karaoke video comes out.**
+গান দিন, লিরিক্স দিন, একটা ইউটিউব লিংক দিন। কারাওকে ভিডিও নিন।
+
+[![Watch the explainer](docs/promo.gif)](docs/promo.mp4)
+
+[Watch the full explainer (56 s)](docs/promo.mp4) · [Install](#install) · [Use](#use) · [How it works](#how-it-works)
+
+</div>
+
+`/mash-tube-video-skill` is a skill for Claude Code and other agents that read `SKILL.md`. It also works as a plain command line tool.
+
+| You give | You get |
+|---|---|
+| A song (`.mp3`, `.wav`, `.m4a`) | Karaoke MP4 without the singer, and a sing-along MP4 with the singer, 1920x1080 |
+| Lyrics (`.txt`, `.srt`), or nothing | `.srt`, `.vtt` and word-timed `.lrc` |
+| A reference link or file | The same loy (BPM), taal and scale on your song |
+
+## What it does well
+
+- **Bangla first.** Reads and writes Bangla script, keeps conjuncts whole, times every word. The speech model covers 1600+ languages, so Hindi, English and others use the same engine.
+- **Checks the lyrics against the voice.** Singers repeat, skip and swap verses. The engine scores every line in every slot and corrects the order.
+- **Scale, loy and taal.** Measures the reference, moves your song to it, then measures again and prints both.
+- **Scenes from your words.** দোল draws a swing, হাট a village market, চাঁদ a moonlit river. 20 animated scenes, cut on the beat, all drawn by code.
+- **Private and free.** Runs on your computer. No accounts, no fees per video.
+
+## Measured on a real song
+
+`Dol Dol Doloni`, 4:23, with a karaoke track as reference:
+
+| | Reference | Song before | Song after |
+|---|---|---|---|
+| Loy | 96.1 BPM | 111.0 BPM | 96.1 BPM |
+| Taal | keherwa (8) | dadra (6) | keherwa (8) |
+| Scale | F# minor | D minor | F# minor |
+
+57 lines in the file, 56 sung. The engine found that the singer sang a different verse at 4:00 and corrected three lines. When the converted voice was timed again from scratch, 90% of the 227 words landed within 20 ms of the subtitles.
+
+## Install
+
+**Claude Code**
+```
+/plugin marketplace add kdbn121/mash-tube-video-music-lyrics-skill
+/plugin install mash-tube-video-skill@mashwood-tube
+```
+
+**Tools it needs** (once)
+```
+pip install -r requirements.txt
+python skills/mash-tube-video-skill/scripts/mashtube.py setup
+python skills/mash-tube-video-skill/scripts/mashtube.py doctor
+```
+Also: [ffmpeg](https://ffmpeg.org), [rubberband](https://breakfastquay.com/rubberband/) (`apt install rubberband-cli`, `brew install rubberband`, or the Windows download, with its folder on PATH) and Chrome or Edge. `setup` downloads two models, about 430 MB.
+
+## Use
+
+Ask your agent:
+```
+/mash-tube-video-skill make a karaoke video from my song.mp3 and lyrics.txt,
+same scale, loy and taal as https://youtu.be/...
+```
+Or run it yourself:
+```
+python mashtube.py make song.mp3 --lyrics lyrics.txt --ref LINK --title "দোল দোল দুলুনি" -p my_video
+```
+Step by step: `ref`, `srt`, `match`, `story`, `stills`, `render`. Run `mashtube.py --help`.
+
+| Option | What it does |
+|---|---|
+| `--keep-taal` | change scale and loy, keep the song's own taal |
+| `--images FOLDER` | mix your own pictures into the video |
+| `--no-check` | keep the lyrics exactly as written |
+| `--brand "NAME"` | your name in the corner |
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[Song] --> B[Split voice and music]
+  L[Lyrics] --> C[Time every word]
+  B --> C --> D[Check against the voice]
+  R[Reference link] --> E[Measure loy, taal, scale]
+  B --> F[Match scale and loy]
+  E --> F --> G[Rebuild taal, mix, -14 LUFS]
+  D --> H[Storyboard from the words]
+  G --> I[Render MP4]
+  H --> I
+```
+
+## Good to know
+
+- Taal detection tells the 6-beat family (dadra) from the 8-beat family (keherwa). Jhaptal, rupak, teentaal and others need your ear.
+- A big scale move or a changed taal can colour the voice. Try `--keep-taal` too and choose.
+- Some networks block video links. `references/browser-probe.md` measures the reference in your own browser instead.
+- Use songs and lyrics you have the right to use. The reference is only measured, nothing from it is copied into your video.
+
+## Credits
+
+The code here is original. Ideas were studied in these projects, no code was copied: [claude-video](https://github.com/bradautomates/claude-video), [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft), [hyperframes](https://github.com/heygen-com/hyperframes), [openmotion](https://github.com/nexu-io/openmotion), [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar), [ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill), [better-lyrics](https://github.com/better-lyrics/better-lyrics), [Lyricify](https://github.com/WXRIW/Lyricify-App), [LyricsX](https://github.com/ddddxxx/LyricsX), [lyrics.ovh](https://github.com/NTag/lyrics.ovh), [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [whisper.cpp](https://github.com/ggml-org/whisper.cpp), [Bunnys Caption](https://github.com/uday629/Bunnys-Caption-Plugin), [BanglaSongLyricsScraper](https://github.com/KhanShaheb34/BanglaSongLyricsScraper).
+
+Downloaded by `setup`: [Omnilingual ASR](https://github.com/facebookresearch/omnilingual-asr) (Apache-2.0) in the [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) build, and the Kim Vocal 2 separation model from the [UVR](https://github.com/Anjok07/ultimatevocalremovergui) community. Fonts: Baloo Da 2 and Galada (SIL OFL).
+
+MIT licence. MASHWOOD CREATIONS.
