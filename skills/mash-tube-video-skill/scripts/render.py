@@ -38,8 +38,10 @@ def film(story, out, fps=30, workers=None, crf=19, preset="veryfast", page=None,
 
 
 def mux(video, audio, out, srt=None, lang="ben"):
+    # -shortest would stop at the last subtitle and lose the ending
+    d = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=duration", "-of", "csv=p=0", video], capture_output=True, text=True, check=True).stdout.strip()
     a = ["ffmpeg", "-v", "error", "-y", "-i", video, "-i", audio] + (["-i", srt] if srt else []) + ["-map", "0:v", "-map", "1:a"] + (["-map", "2:s", "-c:s", "mov_text", "-metadata:s:s:0", "language=" + lang] if srt else [])
-    subprocess.run(a + ["-c:v", "copy", "-c:a", "aac", "-b:a", "320k", "-shortest", "-movflags", "+faststart", out], check=True)
+    subprocess.run(a + ["-c:v", "copy", "-c:a", "aac", "-b:a", "320k", "-t", d, "-movflags", "+faststart", out], check=True)
 
 
 def stills(story, times, out_dir, page=None, fn="shotJpeg"):
