@@ -104,11 +104,11 @@ Then `match SONG --choice choice.json` makes the final song, on the same beat as
 
 `Dol Dol Doloni`, 4:23, with a karaoke track as reference:
 
-| | Reference | Song before | Song after |
+| | Song before | Matched to the reference | Final video, own choice |
 |---|---|---|---|
-| Loy | 96.1 BPM | 111.0 BPM | 96.1 BPM |
-| Taal | keherwa (8) | dadra (6) | dadra (6), kept with `--keep-taal` |
-| Scale | F# minor | D minor | F# minor |
+| Loy | 111.0 BPM | 96.1 BPM (reference 96.1) | **107.0 BPM** |
+| Taal | dadra (6) | dadra, kept with `--keep-taal` (reference keherwa) | **dadra** |
+| Scale | D minor | F# minor (reference F# minor) | **C# minor** |
 
 57 lines in the file, 56 sung. The engine found that the singer sang a different verse at 4:00 and corrected three lines. When a converted voice was timed again from scratch, 90% of the 227 words landed within 20 ms of the subtitles.
 
