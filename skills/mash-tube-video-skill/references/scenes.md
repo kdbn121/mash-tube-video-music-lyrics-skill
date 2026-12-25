@@ -1,6 +1,6 @@
 # Scenes
 
-A shot in `storyboard.json`: `{"scene":"swing","start":57.3,"end":59.8,"mood":"day","v":1}`. `v` changes sari colour, side and crowd so a repeat looks new.
+A shot in `storyboard.json`: `{"scene":"swing","start":57.3,"end":59.8,"mood":"day","v":1}`. `v` changes sari colour, side and crowd so a repeat looks new. `size` = `wide`, `medium`, `close` or `hero` (slow push-in, once per song). `turn` = open with flowers.
 
 | Scene | Shows | Typical words |
 |---|---|---|
@@ -21,7 +21,7 @@ A shot in `storyboard.json`: `{"scene":"swing","start":57.3,"end":59.8,"mood":"d
 Words are linked to scenes in `scenes/words.json`.
 
 ## Draw a new scene
-Add a function to `SC` in `scenes/scenes.js`: `name(t,u,D){ ... }`. `t` = seconds of the film, `u` = 0 to 1 through the shot, `D.b` = beats so far (use it so movement follows the loy), `D.mood`, `D.v`, `D.l` = seconds into the shot. The stage is 1920x1080; lyrics cover y 764 to 1054. Reuse `kit.js`: `sky hills treeline water hut banyan boat palm lantern flower bird bee bustF bustM sitGirl standGirl standMan backHead sparkles petals hearts`. Then add its words to `words.json` and check with `mashtube.py stills`.
+Add a function to `SC` in `scenes/scenes.js`: `name(t,u,D){ ... }`. `t` = seconds of the film, `u` = 0 to 1 through the shot, `D.b` = beats so far (use it so movement follows the loy), `D.mood`, `D.v`, `D.l` = seconds into the shot. The stage is 1920x1080; lyrics lie on y 640 to 1010, so keep faces above y 620. Reuse `kit.js`: `sky hills treeline water hut banyan boat palm lantern flower bird bee bustF bustM sitGirl standGirl standMan backHead sparkles petals hearts`. Then add its words to `words.json` and check with `mashtube.py stills`.
 No character ever wears sindoor. Draw original people and places only, no film characters, logos or real people.
 
 ## Help the cut-out: `pictures/helpers.json`

@@ -1,6 +1,6 @@
 ---
 name: mash-tube-video-skill
-description: Make a karaoke or music video from a song, with word-timed subtitles, Bangla first, or write a ready Suno / Mozart AI prompt from any song or link. Use for "/mash-tube-video-skill", "make a karaoke video", "make .srt for my Bangla song", "same scale, loy, taal as this YouTube link", "lyric video from my mp3", "what is the Suno prompt for this song", "find the instruments, loy, taal and singing style of this video", in Bangla, Hindi, English or other languages. Reads a reference link or file (loy/BPM, taal, scale, captions, look), gives the user's song the same feel, writes .srt/.vtt/.lrc, draws scenes from the lyrics and exports MP4.
+description: Make a karaoke or music video from a song, with word-timed subtitles, Bangla first, or write a ready Suno / Mozart AI prompt from any song or link. Use for "/mash-tube-video-skill", "make a karaoke video", "make .srt for my Bangla song", "same scale, loy, taal as this YouTube link", "lyric video from my mp3", "Shorts from my song", "YouTube thumbnail for my song", "what is the Suno prompt for this song", "find the instruments, loy, taal and singing style of this video", in Bangla, Hindi, English or other languages. Reads a reference link or file (loy/BPM, taal, scale, captions, look), gives the user's song the same feel, writes .srt/.vtt/.lrc, draws scenes from the lyrics and exports MP4.
 ---
 
 # MASH Tube Video Skill
@@ -28,7 +28,7 @@ Two jobs: (A) song + lyrics + reference link in, finished karaoke video out. (B)
    **Let the user tune it.** After every match, and whenever the user wants to choose loy, taal or scale by ear: `mashtube.py tune -p P --ref P/reference/ref.json --title "..."` builds `P/tuner.html`, one file to send. The user opens it in Chrome or Edge, presses play, clicks a card (Loy 50 to 180, 26 taals, 24 scales), moves the slider of every part, hears the change at once, saves it, and downloads the mix or single parts as MP3, WAV, FLAC or OGG. They send back the text from "Copy for Claude" or `choice.json`. On the user's own computer `--serve` saves straight into the project.
    **Use the saved choice.** Put it in `P/choice.json`, then `mashtube.py match SONG --choice P/choice.json -p P`, and go on with step 4. The choice beats the reference.
    The song stays private: never put `tuner.html` in a public repo, the whole song is inside it.
-4. **Storyboard.** `mashtube.py story -p P --title "..."`. Open `P/storyboard.json` and improve it: read the lyrics, understand the story, choose the scene, mood (`morning day dusk night`) and order for each shot. `references/scenes.md` lists the scenes and how to draw a new one. `--images FOLDER` mixes in the user's own pictures.
+4. **Storyboard.** `mashtube.py story -p P --title "..."`. Open `P/storyboard.json` and improve it: read the lyrics, understand the story, choose the scene, mood (`morning day dusk night`), `size` (`wide medium close`, one `hero`) and order for each shot. `turn: true` opens a shot with flowers: keep it for a new part of the song. `references/scenes.md` lists the scenes and how to draw a new one. `--images FOLDER` mixes in the user's own pictures.
 5. **Characters.** `mashtube.py pictures -p P [--style-image USER.jpg]` writes `P/pictures_to_make.md`: one ready prompt for every scene the video needs. The default look is grown-up, semi-realistic digital illustration. Never fall back to the simple drawn figures in a finished video unless the user asks for them: users find them childish.
    - Make the pictures with the image maker the user prefers. All in one chat or with one fixed character text, so faces stay the same. If the user gave a style picture, attach it as style only, never copy the person in it.
    - Save each as `P/pictures/SCENE.jpg`. `render` turns them into living pictures: people cut out, background rebuilt, depth, sway and nod on the beat, breathing, blinking, petals, rain, fireflies.
@@ -37,8 +37,18 @@ Two jobs: (A) song + lyrics + reference link in, finished karaoke video out. (B)
    - A little red left in a parting can also be recoloured to plain skin brown instead of making the picture again.
    - Missing scenes borrow the closest finished picture. 12 to 20 pictures make a full song feel rich. Change the characters in `scenes/pictures.json`.
    - Using the user's own account for an image maker, or many downloads, needs their yes first. If a site shows a bot check, stop and use another tool.
-6. **Look.** `mashtube.py stills -p P --at 5,60,120` and view them: readable lyrics, nothing cut off, right scene for the line. Fix, then
-7. **Render.** `mashtube.py render -p P` gives the karaoke version (no singer) and the sing-along version, 1920x1080, -14 LUFS, subtitles inside. On two CPU cores the filming takes about twice the length of the song.
+6. **Look.** `mashtube.py stills -p P --at 5,60,120` and view them: right scene for the line, faces clear of the lyrics, nothing cut off. `--tall` shows the phone shape. `--look warm|cool|rose|film` gives the whole video one colour mood; leave it out unless asked. Then `mashtube.py check -p P`: fix every `FIX` line, judge every `LOOK` line.
+7. **Render.** `mashtube.py render -p P` gives the karaoke version (main singer out) and the sing-along version, 1920x1080, -14 LUFS, subtitles inside, and checks both files. On two CPU cores the filming takes five to seven times the length of the song: start it in the background, read the log after two minutes, then wait. Every scene is drawn once before filming starts, and finished pieces are kept: if it stops, run the same command again and it goes on.
+8. **For every platform.** `mashtube.py shorts -p P` films the strongest minute as 1080x1920 (`--part 57,110` to choose it, `--length 30`). `mashtube.py pack -p P --title "File name"` makes `P/upload`: cover 1280x720, YouTube title, chapters, tags, subtitles (`--at 62` picks the moment for the cover). Look at the cover before sending it.
+9. **Last check.** `mashtube.py check -p P` again, open the contact sheets `check - *.jpg`, and watch ten seconds of the first chorus against the sound.
+
+## Lyrics on screen: house style
+- **Never a box, panel, pill or bar behind the lyrics.** They sit straight on the picture.
+- Three lines at a time: the sung line leaving above, the active line large in the middle, the next one waiting below. Only the active line is lit. It fills with gold word by word.
+- They are readable because of size (132 px, shrinks only when a line is too long), a thin dark edge, a soft shadow, and the lower part of the picture getting a little darker, more on bright pictures. `check` measures this.
+- Four dots count in before the first line of each part. In music breaks the lyrics are gone and the gold sound bars grow.
+- Top left: song title and brand. Bottom: sound bars and a thin time line. End: thanks, brand, like/share/subscribe.
+- All of it is in `scenes/lyrics.js`; `LOOKS` holds sizes and places for the wide and the tall shape.
 
 `mashtube.py make SONG --lyrics L.txt --ref LINK --title "..." -p P` does everything except the character pictures. Use it for a quick draft; use the steps for a finished piece.
 
@@ -57,3 +67,6 @@ Two jobs: (A) song + lyrics + reference link in, finished karaoke video out. (B)
 - Taal detection separates the 6-beat family (dadra) from the 8-beat family (keherwa). For jhaptal, rupak, teentaal and others say so and set it by ear with the user.
 - The reference is only measured. Never copy its audio, pictures, logo or lyrics into the user's video.
 - The user needs the right to use the song they upload. Say it once when it is someone else's song.
+
+## Where the ideas come from
+`references/openmontage.md` lists what was learned from OpenMontage and what was left out on purpose.

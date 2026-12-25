@@ -5,6 +5,6 @@
 ["dopati",["দোপাটি","ফুল","বাগান","বকুল","শিউলি","গোলাপ","flower","garden","rose","फूल"]],["churi",["চুড়ি","কাঁচের","bangle","चूड़ी"]],["nolok",["নোলক","নাকের","nose"]],["anklet",["মল","নূপুর","নুপুর","ঘুঙুর","পায়েতে","পায়ে","anklet","पायल"]],
 ["gold",["গয়না","সোনা","gold","jewel","सोना"]],["smile",["হাসো","হাসি","smile","laugh","मुस्क"]],["sit",["বসো","কাছে","পাশে","near me","beside","पास"]],["swing",["দোল","দুলুনি","swing","झूला"]],["comb",["চিরুনি","comb"]],
 ["haat",["হাট","বাজার","মেলা","market","बाज़ार"]],["maan",["মান","অভিমান","রাগ","প্রেম","প্রিয়া","ভালোবাসা","ভালবাসা","love","heart","प्यार","दिल"]],["river",["নদী","নৌকা","মাঝি","ঢেউ","গাঙ","river","boat","sea","नदी"]],["dance",["নাচ","dance","नाच"]]],
-"repeat":{"maan":["maan","smile","maan","sit"],"swing":["swing","swing","dance"]},
+"repeat":{"maan":["maan","smile","maan","sit"],"swing":["swing","swing","dance"],"comb":["comb","comb","khopa"],"haat":["haat","haat","churi"]},
 "interlude":["river","dance","haat","dopati","swing","khopa","churi","dalim","moon","maan"],
 "verse_fill":["maan","river","dance","swing","sit","moon"]}

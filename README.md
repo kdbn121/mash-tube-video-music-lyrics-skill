@@ -7,7 +7,7 @@
 
 [![Watch the explainer](docs/promo.gif)](docs/promo.mp4)
 
-[Watch the full explainer (56 s)](docs/promo.mp4) · [Install](#install) · [Use](#use) · [How it works](#how-it-works)
+[Watch the full explainer (72 s)](docs/promo.mp4) · [Install](#install) · [Use](#use) · [How it works](#how-it-works)
 
 </div>
 
@@ -18,6 +18,13 @@
 | A song (`.mp3`, `.wav`, `.m4a`) | Karaoke MP4 without the singer, and a sing-along MP4 with the singer, 1920x1080 |
 | Lyrics (`.txt`, `.srt`). No lyrics? It writes a rough draft by ear for you to correct | `.srt`, `.vtt` and word-timed `.lrc` |
 | A reference link or file | The same loy (BPM), taal and scale on your song |
+| Nothing more | A 1080x1920 short of the strongest minute, a YouTube cover, title, chapters and tags |
+
+## Lyrics straight on the picture
+
+![Lyrics on the picture: the active line is large and fills with gold, the next one waits](docs/lyrics.jpg)
+
+No box, no panel. Three lines at a time: the last one leaving, the active one large and filling with gold word by word, the next one waiting. The picture darkens a little under bright scenes, and `check` measures that every line can be read.
 
 ## What it does well
 
@@ -27,6 +34,9 @@
 - **Scenes from your words.** দোল brings a swing, হাট a village market, চাঁদ a moonlit river. 20 scenes, cut on the beat.
 - **Living pictures.** Give it character pictures in your own art style. People sway, breathe, nod on the beat and blink, with real depth behind them. It writes the picture prompts for you.
 - **Suno and Mozart AI prompts.** Point it at a song or link: it finds loy, taal, scale, instruments, style and singing style, and writes a prompt you can paste.
+- **Directed, not a slide show.** Wide, medium and close shots, one hero moment on the strongest line, flowers only where a new part of the song begins, gold bars that follow the real sound.
+- **Checks its own work.** Before filming: variety, reading speed, contrast. After: black or frozen picture, silence, loudness, sound length. Every problem comes with its fix. A render that is stopped goes on where it was.
+- **Ready for every screen.** `shorts` films the best minute in the phone shape with the faces in the middle. `pack` makes the cover and the upload text.
 - **Private and free.** Runs on your computer. No accounts, no fees per video.
 
 ## Tune it by ear
@@ -85,7 +95,7 @@ Or run it yourself:
 ```
 python mashtube.py make song.mp3 --lyrics lyrics.txt --ref LINK --title "দোল দোল দুলুনি" -p my_video
 ```
-Step by step: `ref`, `srt`, `match`, `story`, `pictures`, `stills`, `render`. Run `mashtube.py --help`.
+Step by step: `ref`, `srt`, `parts`, `tune`, `match`, `story`, `pictures`, `stills`, `check`, `render`, `shorts`, `pack`. Run `mashtube.py --help`.
 
 **Get a music prompt**
 ```
@@ -106,6 +116,8 @@ Make the listed pictures in any image maker, save them in `my_video/pictures`, t
 | `--images FOLDER` | mix your own pictures into the video |
 | `--no-check` | keep the lyrics exactly as written |
 | `--brand "NAME"` | your name in the corner |
+| `--look warm` | one colour mood for the whole video: `warm cool rose film` |
+| `--tall` | stills and check in the phone shape |
 
 ## How it works
 
@@ -133,7 +145,7 @@ flowchart LR
 
 - Live sound in the tuner: [Signalsmith Stretch](https://signalsmith-audio.co.uk/code/stretch), MIT. MP3 and OGG files: [wasm-media-encoders](https://github.com/arseneyr/wasm-media-encoders) (MIT) with LAME (LGPL) and libvorbis (BSD). Main singer split: Mel-Band RoFormer karaoke model by aufr33 and viperx, run through [audio-separator](https://github.com/nomadkaraoke/python-audio-separator); bass and drums: KUIELab MDX-Net. Taal bols checked against [geetabitan.com](https://www.geetabitan.com/taal/index.html) and [ragajunglism.org](https://ragajunglism.org/ragas/talas).
 
-The code here is original. Ideas were studied in these projects, no code was copied: [claude-video](https://github.com/bradautomates/claude-video), [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft), [hyperframes](https://github.com/heygen-com/hyperframes), [openmotion](https://github.com/nexu-io/openmotion), [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar), [ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill), [better-lyrics](https://github.com/better-lyrics/better-lyrics), [Lyricify](https://github.com/WXRIW/Lyricify-App), [LyricsX](https://github.com/ddddxxx/LyricsX), [lyrics.ovh](https://github.com/NTag/lyrics.ovh), [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [whisper.cpp](https://github.com/ggml-org/whisper.cpp), [Bunnys Caption](https://github.com/uday629/Bunnys-Caption-Plugin), [BanglaSongLyricsScraper](https://github.com/KhanShaheb34/BanglaSongLyricsScraper).
+The code here is original. Ideas were studied in these projects, no code was copied: [OpenMontage](https://github.com/OpenMontageInc/OpenMontage) (quality checks, shot grammar, platform sizes; see [what was used and what was left out](skills/mash-tube-video-skill/references/openmontage.md)), [claude-video](https://github.com/bradautomates/claude-video), [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft), [hyperframes](https://github.com/heygen-com/hyperframes), [openmotion](https://github.com/nexu-io/openmotion), [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar), [ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill), [better-lyrics](https://github.com/better-lyrics/better-lyrics), [Lyricify](https://github.com/WXRIW/Lyricify-App), [LyricsX](https://github.com/ddddxxx/LyricsX), [lyrics.ovh](https://github.com/NTag/lyrics.ovh), [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [whisper.cpp](https://github.com/ggml-org/whisper.cpp), [Bunnys Caption](https://github.com/uday629/Bunnys-Caption-Plugin), [BanglaSongLyricsScraper](https://github.com/KhanShaheb34/BanglaSongLyricsScraper).
 
 Downloaded by `setup`: [Omnilingual ASR](https://github.com/facebookresearch/omnilingual-asr) (Apache-2.0) in the [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) build, the Kim Vocal 2 separation model from the [UVR](https://github.com/Anjok07/ultimatevocalremovergui) community, [CED](https://github.com/RicherMans/CED) audio tagging, [Depth Anything V2 Small](https://github.com/DepthAnything/Depth-Anything-V2), ISNet from [rembg](https://github.com/danielgatis/rembg) and [YuNet](https://github.com/opencv/opencv_zoo). Fonts: Baloo Da 2 and Galada (SIL OFL).
 

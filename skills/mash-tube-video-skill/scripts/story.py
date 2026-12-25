@@ -16,7 +16,21 @@ def scene_for(text):
     return None
 
 
-def build(lines, duration, bpm, first, title, subtitle="", facts="", brand="MASHWOOD CREATIONS", thanks="ধন্যবাদ", interlude="♪ বাজনা ♪", images=None):
+def direct(shots, lines, loud=None):
+    """Film grammar: sizes change from shot to shot, a new part of the song opens with flowers, the strongest line gets the hero push-in."""
+    order = ["wide", "medium", "close", "medium", "wide", "close"]; hero = None
+    if lines and loud:
+        faces = {round(s["start"], 1) for s in shots if "line" in s and s["scene"] not in ("anklet", "khopa", "dalim", "image")}; late = [i for i, l in enumerate(lines) if l["start"] > lines[-1]["end"] * .45 and any(abs(l["start"] - f) < .3 for f in faces)] or range(len(lines)); hero = lines[max(late, key=lambda i: loud[i])]["start"]
+    k = 0; prev = None
+    for i, s in enumerate(shots):
+        s["size"] = "wide" if s["scene"] in ("title", "river", "bird") else order[k % len(order)]; k += 1
+        s["turn"] = bool(i and (("line" in s) != ("line" in shots[i - 1]) or s["scene"] == "title"))
+        if hero is not None and "line" in s and abs(s["start"] - hero) < .3: s["size"] = "hero"; hero = None
+        if s["size"] == prev and s["size"] != "wide": s["size"] = "wide" if prev != "wide" else "medium"
+        prev = s["size"]
+
+
+def build(lines, duration, bpm, first, title, subtitle="", facts="", brand="MASHWOOD CREATIONS", thanks="ধন্যবাদ", interlude="♪ বাজনা ♪", images=None, loud=None, cta="লাইক  •  শেয়ার  •  সাবস্ক্রাইব"):
     beat = 60 / bpm; shots = []; used = {}; seen = {}; fill = 0; vf = 0
     title_end = min(9.0, max(4.0, lines[0]["start"] * .3)); outro = 6.0
     snap = lambda t: first + round((t - first) / beat) * beat
@@ -54,5 +68,6 @@ def build(lines, duration, bpm, first, title, subtitle="", facts="", brand="MASH
     if shots[-1]["end"] - shots[-1]["start"] > outro + 3: shots[-1]["end"] = round(duration - outro, 3); add("title", duration - outro, duration, secs[-1])
     elif "line" not in shots[-1]: shots[-1]["scene"] = "title"
     for x, y in zip(shots, shots[1:]): x["end"] = y["start"]
-    return dict(title=title, subtitle=subtitle, facts=facts, brand=brand, thanks=thanks, interlude=interlude, duration=round(duration, 3), titleEnd=round(title_end, 2), outro=outro,
+    direct(shots, lines, loud)
+    return dict(title=title, subtitle=subtitle, facts=facts, brand=brand, thanks=thanks, cta=cta, interlude=interlude, duration=round(duration, 3), titleEnd=round(title_end, 2), outro=outro,
                 beat=round(beat, 5), first=round(first, 4), style=dict(font="BD"), lines=lines, shots=shots)
