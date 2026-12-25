@@ -36,7 +36,7 @@ function frame(t){let i=0;while(i<shots.length-1&&t>=shots[i+1].start)i++;const 
   /* cinema dissolve: the next shot fades in over 1.2 s, no wipes, no flying objects */
   if(i>0&&l<x){shot(shots[i-1],t);shot(s,t,other);const k=ease(l/x);c.save();c.globalAlpha=k;c.drawImage(other,0,0);c.restore();}
   else shot(s,t);
-  c.drawImage(cached('vig',W,H,()=>{c.fillStyle=(()=>{const g=c.createRadialGradient(960,480,560,960,540,1260);g.addColorStop(0,'rgba(20,0,20,0)');g.addColorStop(1,'rgba(20,0,20,.5)');return g;})();c.fillRect(0,0,W,H);}),0,0);
+  c.drawImage(cached('vig',W,H,()=>{c.fillStyle=(()=>{const g=c.createRadialGradient(960,480,560,960,540,1260);g.addColorStop(0,'rgba(8,6,14,0)');g.addColorStop(.55,'rgba(8,6,14,.12)');g.addColorStop(1,'rgba(8,6,14,.62)');return g;})();c.fillRect(0,0,W,H);}),0,0);
   panel(t);title(t);brand(t);
   const f=max(1-t/.6,(t-(J.duration-1.2))/1.2);if(f>0){c.globalAlpha=clamp(f);c.fillStyle='#000';c.fillRect(0,0,W,H);c.globalAlpha=1;}}
 function shotJpeg(t,q=.92){frame(t);return document.getElementById('k').toDataURL('image/jpeg',q);}

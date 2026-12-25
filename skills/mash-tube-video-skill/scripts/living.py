@@ -20,6 +20,21 @@ def cover(im, fy=.42):
     return cv2.addWeighted(im, 1.35, cv2.GaussianBlur(im, (0, 0), 1.6), -.35, 0) if s > 1.05 else im
 
 
+def grade(im):
+    """Cinematic light: about half a stop darker, a gentle film S-curve, highlights that roll off instead of glowing,
+    cool teal shadows and warm highlights, a little less saturation. Calm and rich, never too bright."""
+    x = im.astype("f") / 255
+    lum = x @ np.array([.114, .587, .299], "f")
+    x = x * .80                                                     # exposure down, about a third of a stop
+    x = np.where(x > .62, .62 + (x - .62) * .55, x)                 # highlights roll off instead of glowing
+    x = np.clip(.42 + (x - .42) * 1.10, 0, 1)                       # mild contrast around the mid-tones
+    g = x @ np.array([.114, .587, .299], "f")
+    x = g[..., None] + (x - g[..., None]) * .88                     # slightly less saturation
+    sh = np.clip(1 - lum * 1.8, 0, 1)[..., None]; hi = np.clip((lum - .55) * 2.2, 0, 1)[..., None]
+    x = x + sh * np.array([.035, .012, -.02], "f") + hi * np.array([-.025, .0, .03], "f")   # BGR: teal shadows, warm highlights
+    return (np.clip(x, 0, 1) * 255 + .5).astype("u1")
+
+
 def depth(im, model):
     x = cv2.cvtColor(cv2.resize(im, (518, 518), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2RGB).astype("f") / 255
     d = _run(model, ((x - [.485, .456, .406]) / [.229, .224, .225]).transpose(2, 0, 1)[None])[0]
@@ -74,7 +89,7 @@ def prepare(path, out, models, flat=False):
     """flat=True: a view without people (one layer, depth only)."""
     os.makedirs(out, exist_ok=True); name = os.path.splitext(os.path.basename(path))[0]; j = os.path.join(out, name + ".json")
     if os.path.exists(j) and os.path.getmtime(j) > os.path.getmtime(path): return json.load(open(j))
-    im = cover(cv2.imdecode(np.fromfile(path, "u1"), 1)); f = faces(im, models["face"]); m = people(im, models["cut"]) if f and not flat else None
+    im = grade(cover(cv2.imdecode(np.fromfile(path, "u1"), 1))); f = faces(im, models["face"]); m = people(im, models["cut"]) if f and not flat else None
     if m is not None:
         hp = os.path.join(os.path.dirname(path), "helpers.json"); tip = json.load(open(hp, encoding="utf8")).get(name) if os.path.exists(hp) else None
         m = firm(im, m, tip); on = lambda q: m[int(max(0, q["box"][1])):int(q["box"][1] + q["box"][3]), int(max(0, q["box"][0])):int(q["box"][0] + q["box"][2])]
