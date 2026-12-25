@@ -12,11 +12,8 @@
   python mashtube.py story -p P --title "..."                build P/storyboard.json (edit it freely)
   python mashtube.py pictures -p P --style-image MY.jpg      list of character pictures to make, with ready prompts
   python mashtube.py prompt LINK_OR_FILE -p P                ready prompt for Suno, Mozart AI and others
-  python mashtube.py stills -p P --at 5,60,120               look before rendering (--tall for the phone shape)
-  python mashtube.py check  -p P                             quality check: the plan, the lyrics, the finished files
+  python mashtube.py stills -p P --at 5,60,120               look before rendering
   python mashtube.py render -p P                             film it, add the sound
-  python mashtube.py shorts -p P                             the strongest minute as 1080x1920 for Shorts, Reels, TikTok
-  python mashtube.py pack   -p P                             thumbnail, title, chapters and tags, ready for YouTube
   python mashtube.py make  SONG --lyrics L.txt --ref LINK --title "..." -p P     all of the above
 """
 import argparse, json, os, shutil, subprocess, sys, tarfile, urllib.request
@@ -95,7 +92,19 @@ def do_srt(song, lyrics, P, lang=None, check=True):
     import srtengine as E, numpy as np
     stems(song, P); raw = subprocess.run(["ffmpeg", "-v", "error", "-i", P + "/voice.wav", "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True, check=True).stdout
     v = np.frombuffer(raw, "f4").copy(); rep = {}
-    if lyrics and lyrics.lower().endswith((".srt", ".vtt")): L = E.read_srt(lyrics)
+    if lyrics and lyrics.lower().endswith((".srt", ".vtt")):
+        L = E.read_srt(lyrics)  # the line times in the file are kept exactly
+        try:  # place each word by ear inside the line's own time, so the marker follows the singer
+            A = E.align(v, [l["text"] for l in L], ASR, lang, drop_unsung=False)
+            n = 0
+            for l, a in zip(L, A if len(A) == len(L) else []):
+                aw = a.get("words") or []
+                if len(aw) != len(l["words"]) or not a["end"] > a["start"] or abs(a["start"] - l["start"]) > 2.5: continue
+                k = (l["end"] - l["start"]) / (a["end"] - a["start"]); f = lambda x: round(l["start"] + (x - a["start"]) * k, 3)
+                l["words"] = [dict(w, start=f(x["start"]), end=f(x["end"])) for w, x in zip(l["words"], aw)]; n += 1
+            rep["words_by_ear"] = n
+        except Exception as e:
+            rep["words_note"] = f"words spread by letters ({type(e).__name__})"
     elif lyrics:
         L = E.align(v, E.read_lyrics(lyrics), ASR, lang, report=rep)
         if check: L = E.verify(v, L, ASR, lang, report=rep)
@@ -142,8 +151,7 @@ def do_story(P, title, subtitle, brand, thanks, images):
     m = load(P + "/match.json"); k = m["key"]
     facts = f"লয় {str(round(m['bpm'])).translate(BN)} BPM  •  তাল {next((t['bn'] for t in B.taals()['taals'] if t['id'] == m['taal']), m['taal'])}  •  স্কেল {k['tonic']} {'মাইনর' if k['mode'] == 'minor' else 'মেজর'}"
     pics = ["file://" + os.path.abspath(os.path.join(images, f)) for f in sorted(os.listdir(images)) if f.lower().endswith((".jpg", ".jpeg", ".png", ".webp"))] if images else None
-    L = load(P + "/lines_new.json"); import sound
-    save(story.build(L, sf.info(P + "/karaoke.wav").duration, m["bpm"], m["first"], title, subtitle, facts, brand, thanks, images=pics, loud=sound.loud(P + "/singalong.wav", [(l["start"], l["end"]) for l in L])), P + "/storyboard.json")
+    save(story.build(load(P + "/lines_new.json"), sf.info(P + "/karaoke.wav").duration, m["bpm"], m["first"], title, subtitle, facts, brand, thanks, images=pics), P + "/storyboard.json")
     say("storyboard ready:", P + "/storyboard.json")
 
 
@@ -180,65 +188,18 @@ def do_prompt(src, P, lang, theme, lyrics, extra):
     save(d, P + "/music_facts.json"); open(P + "/music_prompt.md", "w", encoding="utf8").write(Q.report(d, p)); say(Q.report(d, p)); say("saved", P + "/music_prompt.md")
 
 
-def ready(P, look=None, tall=False, voice="karaoke", bars=False):
-    """Storyboard + pictures + channel logo, ready to film. Sound bars only when asked."""
-    import sound, base64
-    S = with_pictures(P, load(P + "/storyboard.json")); S["sound"] = sound.bars(f"{P}/{voice}.wav") if bars or S.get("bars") else None; g = P + "/logo.png"; S["logo"] = "data:image/png;base64," + base64.b64encode(open(g, "rb").read()).decode() if os.path.exists(g) else None; S["look"] = look or S.get("look"); S["format"] = "tall" if tall else "wide"; return S
-
-
-def tags(S): return dict(title=f"{S['title']} - {S['subtitle']}", artist=S["brand"], comment="Made with MASH Tube Video Skill")
-
-
-def do_render(P, name, fps, look, bars=False):
-    import render, check
-    S = ready(P, look, bars=bars); bad = check.plan(S); say("plan:\n" + check.report(bad))
-    if any(b["level"] == "fix" for b in bad): raise SystemExit("Fix the FIX lines in storyboard.json first.")
-    say("filming", round(S["duration"] * fps), "frames"); render.film(S, P + "/film.mp4", fps)
-    for a, t in (("karaoke", "Karaoke"), ("singalong", "Sing-along")): o = f"{P}/{name} - {t}.mp4"; render.mux(P + "/film.mp4", f"{P}/{a}.wav", o, P + "/karaoke.srt", tags=tags(S)); i, bad = check.film(o); say("done:", o, i, "\n" + check.report(bad))
-
-
-def do_shorts(P, name, fps, look, part, length, bars=False):
-    import render, check, sound
-    S = ready(P, look, True, "singalong", bars); S["clip"] = [float(x) for x in part.split(",")] if part else list(sound.best_part(S["lines"], P + "/singalong.wav", length, S["beat"])); say(f"best part: {S['clip'][0]} to {S['clip'][1]} s"); render.film(S, P + "/short.mp4", fps)
-    o = f"{P}/{name} - Short.mp4"; render.mux(P + "/short.mp4", P + "/singalong.wav", o, tags=tags(S), clip=S["clip"]); i, bad = check.film(o); say("done:", o, i, "\n" + check.report(bad))
-
-
-def do_check(P, look, tall):
-    import render, check
-    S = ready(P, look, tall); L = S["lines"]; step = max(1, len(L) // 20); at = [round((l["start"] + l["end"]) / 2, 2) for l in L[::step]]; bad = check.plan(S)
-    for t, r in zip(at, render.stills(S, at, P, ask="contrast")):
-        if min(r["white"], r["gold"]) < 3: bad.append(dict(level="fix", what=f"lyrics hard to read at {t} s (contrast {min(r.values())})", fix="use a calmer picture there, or a darker mood"))
-    for f in sorted(os.listdir(P)):
-        if f.endswith((" - Karaoke.mp4", " - Sing-along.mp4", " - Short.mp4")): i, b = check.film(P + "/" + f); say(i); bad += b; check.sheet(P + "/" + f, P + "/check - " + f[:-4] + ".jpg")
-    save(bad, P + "/check.json"); say(check.report(bad)); return bad
-
-
-def do_pack(P, name, thumb_at):
-    """Everything the upload page asks for, in one folder."""
+def do_render(P, name, fps):
     import render
-    S = ready(P); U = P + "/upload"; os.makedirs(U, exist_ok=True); m = load(P + "/match.json"); pic = S.get("pictures") or {}
-    def face(s): f = pic.get(s.get("picture"), {}).get("faces", []); return (("line" in s) + min(2, len(f)) + 3 * max([q["r"] for q in f], default=0) + (s["scene"] in ("sit", "smile", "swing", "dance", "ribbon"))) if f and s["scene"] not in ("lonely", "maan", "moon") else 0
-    hero = max(S["shots"], key=face)          # a cover needs a happy face
-    f = render.stills(S, [thumb_at or (hero["start"] + hero["end"]) / 2 + .3], U, fn="thumb", name="thumbnail.jpg")[0]; ch = [(0, "শুরু")]; L = S["lines"]
-    for i, l in enumerate(L):
-        g = l["start"] - (L[i - 1]["end"] if i else 0)
-        if g > 9:
-            if i and L[i - 1]["end"] - ch[-1][0] >= 10: ch.append((L[i - 1]["end"], S["interlude"].strip("♪ ")))
-            if l["start"] - 1 - ch[-1][0] >= 10: ch.append((l["start"] - 1, l["text"]))
-    c = "\n".join(f"{int(t // 60)}:{int(t % 60):02d} {n}" for t, n in ch) if len(ch) > 2 else ""; k = m["key"]
-    open(U + "/youtube.txt", "w", encoding="utf8").write(f"TITLE\n{S['title']} | {S['subtitle']} | Karaoke with Bangla Lyrics\n\nDESCRIPTION\n{S['title']} - {S['subtitle']}\n{S['facts']}\nScale: {k['tonic']} {k['mode']}   Tempo: {round(m['bpm'])} BPM   Taal: {m['taal'].title()}\n\nSinger:\nLyrics:\nMusic:\n\n{c}\n\n{S['brand']}\n\nTAGS\n{S['title']}, {name} karaoke, bangla karaoke, বাংলা কারাওকে, karaoke with lyrics, {k['tonic']} {k['mode']} karaoke, {m['taal']} taal\n\nBEFORE YOU PRESS PUBLISH\n1. Fill in singer, lyrics and music. You need the right to use the song.\n2. Upload the .srt file as Bangla subtitles.\n3. If the voice or the pictures were made with AI and look real, turn on 'Altered or synthetic content'.\n")
-    shutil.copy(P + "/karaoke.srt", U + "/subtitles.srt"); say("ready:", U, os.listdir(U))
+    S = with_pictures(P, load(P + "/storyboard.json")); say("filming", round(S["duration"] * fps), "frames"); render.film(S, P + "/film.mp4", fps)
+    for a, t in (("karaoke", "Karaoke"), ("singalong", "Sing-along")): render.mux(P + "/film.mp4", f"{P}/{a}.wav", f"{P}/{name} - {t}.mp4", P + "/karaoke.srt"); say("done:", f"{P}/{name} - {t}.mp4")
 
 
 def main():
-    p = argparse.ArgumentParser(formatter_class=argparse.RawDescriptionHelpFormatter, description=__doc__); p.add_argument("cmd", choices="doctor setup ref srt parts match tune story pictures prompt stills check render shorts pack make lyrics".split()); p.add_argument("src", nargs="?")
+    p = argparse.ArgumentParser(formatter_class=argparse.RawDescriptionHelpFormatter, description=__doc__); p.add_argument("cmd", choices="doctor setup ref srt parts match tune story pictures prompt stills render make lyrics".split()); p.add_argument("src", nargs="?")
     p.add_argument("-p", "--project", default="mashtube_project"); p.add_argument("--lyrics"); p.add_argument("--ref"); p.add_argument("--lang"); p.add_argument("--title", default="কারাওকে"); p.add_argument("--artist", default="")
     p.add_argument("--subtitle", default="কারাওকে"); p.add_argument("--brand", default="MASHWOOD CREATIONS"); p.add_argument("--thanks", default="ধন্যবাদ"); p.add_argument("--images"); p.add_argument("--at", default="5"); p.add_argument("--fps", type=int, default=30); p.add_argument("--choice", help="choice.json saved from the tuner"); p.add_argument("--parts", action="store_true", help="with setup: also the models that split a song into six parts"); p.add_argument("--serve", action="store_true", help="open the tuner here and save straight into the project"); p.add_argument("--keep-taal", action="store_true", help="change scale and loy only")
     p.add_argument("--style-image"); p.add_argument("--theme", default=""); p.add_argument("--facts", help="JSON with corrections for the music prompt: instruments, genre, mood, singer, era, production"); p.add_argument("--no-check", action="store_true", help="keep the lyrics file order even where the singer differs")
-    p.add_argument("--look", choices="none warm cool rose film".split()); p.add_argument("--tall", action="store_true", help="stills and check in the phone shape"); p.add_argument("--part", help="shorts: from,to in seconds"); p.add_argument("--length", type=float, default=58, help="shorts: longest length in seconds")
-    p.add_argument("--logo", help="the user's own channel logo; its background is taken away and it stays in the project"); p.add_argument("--bars", action="store_true", help="sound bars that move with the music (off by default)")
     a = p.parse_args(); P = a.project; os.makedirs(P, exist_ok=True); name = "".join(ch if ch.isalnum() or ch in " ._-" or 0x0980 <= ord(ch) <= 0x09FF else " " for ch in a.title).strip() or "karaoke"
-    if a.logo: import logo; say("logo ready:", logo.clean(a.logo, P + "/logo.png"))
     if a.cmd == "doctor": sys.exit(0 if doctor() else 1)
     if a.cmd == "setup": return setup(a.parts)
     if a.cmd in ("ref", "srt", "parts", "match", "make", "prompt") and not a.src: p.error("give a file or link")
@@ -261,11 +222,8 @@ def main():
     if a.cmd in ("story", "make"): do_story(P, a.title, a.subtitle, a.brand, a.thanks, a.images)
     if a.cmd == "stills":
         import render
-        for f in render.stills(ready(P, a.look, a.tall), [float(x) for x in a.at.split(",")], P, name="still_tall_{:07.2f}.jpg" if a.tall else "still_{:07.2f}.jpg"): say(f)
-    if a.cmd == "check": sys.exit(1 if any(b["level"] == "fix" for b in do_check(P, a.look, a.tall)) else 0)
-    if a.cmd == "shorts": return do_shorts(P, name, a.fps, a.look, a.part, a.length, a.bars)
-    if a.cmd == "pack": return do_pack(P, name, float(a.at) if a.at != "5" else None)
-    if a.cmd in ("render", "make"): do_render(P, name, a.fps, a.look, a.bars)
+        for f in render.stills(with_pictures(P, load(P + "/storyboard.json")), [float(x) for x in a.at.split(",")], P): say(f)
+    if a.cmd in ("render", "make"): do_render(P, name, a.fps)
 
 
 if __name__ == "__main__": main()
