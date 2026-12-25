@@ -38,7 +38,11 @@
 - **Loy:** 50 to 180 beats a minute.
 - **Taal:** 26, with bols: popular, classical, Rabindrik and rare. "Fits" taals only add tabla. The others also reshape the beat of the song.
 - **Scale:** all 24 names, in a higher or lower voice.
-- Repeat a part, compare with the original, save as many choices as you like, download the song.
+- **Every part on its own slider:** main singer, backing vocals, chorus, music, bass, drums, and the added tabla. Silence one, or hear only one. "Karaoke" takes out the main singer and keeps the backing vocals and the chorus.
+- **Download** the mix, one part, or all parts in a ZIP, as MP3 (320k or small), WAV (16 or 24 bit), FLAC or OGG.
+- Repeat a part, compare with the original, save as many choices as you like.
+
+Split the song first with `setup --parts` (once) and `parts SONG -p my_project`. For the cleanest voice split run `pip install torch audio-separator` before the setup.
 
 Then `match SONG --choice choice.json` makes the final song, on the same beat as the page (within about 10 ms, measured).
 
@@ -127,7 +131,7 @@ flowchart LR
 
 ## Credits
 
-- Live sound in the tuner: [Signalsmith Stretch](https://signalsmith-audio.co.uk/code/stretch), MIT. Taal bols checked against [geetabitan.com](https://www.geetabitan.com/taal/index.html) and [ragajunglism.org](https://ragajunglism.org/ragas/talas).
+- Live sound in the tuner: [Signalsmith Stretch](https://signalsmith-audio.co.uk/code/stretch), MIT. MP3 and OGG files: [wasm-media-encoders](https://github.com/arseneyr/wasm-media-encoders) (MIT) with LAME (LGPL) and libvorbis (BSD). Main singer split: Mel-Band RoFormer karaoke model by aufr33 and viperx, run through [audio-separator](https://github.com/nomadkaraoke/python-audio-separator); bass and drums: KUIELab MDX-Net. Taal bols checked against [geetabitan.com](https://www.geetabitan.com/taal/index.html) and [ragajunglism.org](https://ragajunglism.org/ragas/talas).
 
 The code here is original. Ideas were studied in these projects, no code was copied: [claude-video](https://github.com/bradautomates/claude-video), [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft), [hyperframes](https://github.com/heygen-com/hyperframes), [openmotion](https://github.com/nexu-io/openmotion), [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar), [ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill), [better-lyrics](https://github.com/better-lyrics/better-lyrics), [Lyricify](https://github.com/WXRIW/Lyricify-App), [LyricsX](https://github.com/ddddxxx/LyricsX), [lyrics.ovh](https://github.com/NTag/lyrics.ovh), [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [whisper.cpp](https://github.com/ggml-org/whisper.cpp), [Bunnys Caption](https://github.com/uday629/Bunnys-Caption-Plugin), [BanglaSongLyricsScraper](https://github.com/KhanShaheb34/BanglaSongLyricsScraper).
 

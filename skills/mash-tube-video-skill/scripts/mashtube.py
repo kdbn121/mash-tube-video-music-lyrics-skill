@@ -5,6 +5,7 @@
   python mashtube.py setup                                   download the models (once, about 1 GB)
   python mashtube.py ref   LINK_OR_FILE -p P                 loy, taal, scale, captions and look of a reference
   python mashtube.py srt   SONG [--lyrics L.txt] -p P        make .srt .vtt .lrc (no lyrics file = listen and write)
+  python mashtube.py parts SONG -p P                         split it: main singer, backing vocals, chorus, music, bass, drums (setup --parts once)
   python mashtube.py match SONG --ref ref.json -p P          give the song the scale, loy and taal of the reference
   python mashtube.py tune  -p P --ref ref.json               live page: change loy, taal and scale while the song plays, save your choice
   python mashtube.py match SONG --choice P/choice.json -p P  make the song from the saved choice
@@ -30,6 +31,8 @@ URLS = {TAG: f"https://github.com/k2-fsa/sherpa-onnx/releases/download/audio-tag
         PIC["face"]: "https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx",
         VOC: "https://github.com/TRvlvr/model_repo/releases/download/all_public_uvr_models/Kim_Vocal_2.onnx",
         ASR: f"https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/{ASR_NAME}.tar.bz2"}
+UVR = "https://github.com/TRvlvr/model_repo/releases/download/all_public_uvr_models/"
+PARTS = dict(strong=os.path.join(HOME, "mel_band_roformer_karaoke_aufr33_viperx_sdr_10.1956.ckpt"), kara=os.path.join(HOME, "UVR_MDXNET_KARA_2.onnx"), drums=os.path.join(HOME, "kuielab_b_drums.onnx"), bass=os.path.join(HOME, "kuielab_b_bass.onnx"))
 BN = str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
 SUR = {"C": "C", "C#": "C#", "D": "D", "D#": "D#", "E": "E", "F": "F", "F#": "F#", "G": "G", "G#": "G#", "A": "A", "A#": "A#", "B": "B"}
 
@@ -50,9 +53,13 @@ def doctor():
     say("\nReady." if ok else "\nFix the MISS lines first."); return ok
 
 
-def setup():
+def setup(with_parts=False):
     os.makedirs(HOME, exist_ok=True)
-    for p, u in URLS.items():
+    try: import torch, audio_separator; strong = True
+    except ImportError: strong = False
+    extra = {PARTS[k]: UVR + os.path.basename(PARTS[k]) for k in (("strong" if strong else "kara"), "drums", "bass")} if with_parts else {}
+    if with_parts and not strong: say("lighter voice model. For the strongest split first run: pip install torch audio-separator")
+    for p, u in {**URLS, **extra}.items():
         if os.path.exists(p): continue
         say("downloading", os.path.basename(p)); t = p + ".part"
         with urllib.request.urlopen(u) as r, open(t, "wb") as f: shutil.copyfileobj(r, f, 1 << 20)
@@ -69,6 +76,16 @@ def stems(song, P):
     if not os.path.exists(P + "/voice.wav"):
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", song, "-map", "0:a:0", "-ar", "44100", "-ac", "2", w], check=True)
         say("splitting singer and music"); separate.split(w, VOC, P + "/voice.wav", P + "/music.wav", say)
+
+
+def do_parts(song, P):
+    """Main singer, backing vocals, chorus, music, bass, drums."""
+    import parts
+    stems(song, P)
+    if parts.ready(P): return say("parts are ready in", P + "/parts")
+    miss = [k for k in ("drums", "bass") if not os.path.exists(PARTS[k])] + ([] if os.path.exists(PARTS["strong"]) or os.path.exists(PARTS["kara"]) else ["kara"])
+    if miss: raise SystemExit("Models missing: run mashtube.py setup --parts")
+    i = parts.split(P, PARTS, say); say(f"parts: {P}/parts   main singer by {i['main_singer']}\ngroup singing at: " + (", ".join(f"{a} to {b} s" for a, b in i["chorus"]) or "nowhere"))
 
 
 def do_srt(song, lyrics, P, lang=None, check=True):
@@ -92,7 +109,7 @@ def wanted(a, r, choice, keep_taal, sam):
     import match as M
     if choice:
         c = load(choice); own = c.get("taal", "own") == "own"
-        return dict(bpm=c["bpm"], semitones=c["semitones"], key=dict(c["key"]), pc=c["key"]["pc"], taal=a["taal"] if own else c["taal"], reshape=not own, tabla=c.get("tabla", 0), sam=c.get("sam", sam))
+        return dict(bpm=c["bpm"], semitones=c["semitones"], key=dict(c["key"]), pc=c["key"]["pc"], taal=a["taal"] if own else c["taal"], reshape=not own, tabla=c.get("tabla", 0), sam=c.get("sam", sam), mix=c.get("mix"))
     keep = keep_taal or r["taal"] == a["taal"]; s = M.semitones(a["key"], r["key"]) if r.get("key") else 0
     pc = (a["key"]["pc"] + s) % 12; import beats as B
     return dict(bpm=r["bpm"], semitones=s, key=dict(tonic=B.NAMES[pc], mode=a["key"]["mode"], pc=pc), pc=pc, taal=a["taal"] if keep else r["taal"], reshape=not keep, tabla=0 if keep else .42, sam=sam)
@@ -104,9 +121,10 @@ def do_match(song, ref, P, keep_taal=False, choice=None):
     sam = M.find_sam(load(P + "/lines.json") if os.path.exists(P + "/lines.json") else [], a["beats"]); d = sf.info(P + "/song.wav").duration
     r = load(ref) if ref else {k: a[k] for k in ("bpm", "taal", "key")}; w = wanted(a, r, choice, keep_taal, sam)
     say(f"song      {a['bpm']} BPM  {a['taal']}  {a['key']['tonic']} {a['key']['mode']}\n{'choice   ' if choice else 'reference'} {w['bpm']} BPM  {w['taal']}  {w['key']['tonic']} {w['key']['mode']}")
-    if ref or choice: c = M.convert(P + "/music.wav", P + "/voice.wav", a, w, P, d)
-    else: c = dict(music=P + "/music.wav", voice=P + "/voice.wav", map=[(0, 0), (d, d)], lead=a["beats"][0])
-    M.mix(c["music"], c["voice"], P, w, c["lead"])
+    G = M.groups(P, w)
+    if ref or choice: c = M.convert(G, a, w, P, d)
+    else: c = dict(files={k: f for k, (f, _) in G.items()}, map=[(0, 0), (d, d)], lead=a["beats"][0])
+    M.mix(c["files"], P, w, c["lead"])
     m = np.array(c["map"]); f = lambda x: round(float(np.interp(x, m[:, 0], m[:, 1])), 3)
     if os.path.exists(P + "/lines.json"):
         L = [dict(l, start=f(l["start"]), end=f(l["end"]), words=[dict(w, start=f(w["start"]), end=f(w["end"])) for w in l["words"]]) for l in load(P + "/lines.json")]
@@ -160,14 +178,14 @@ def do_render(P, name, fps):
 
 
 def main():
-    p = argparse.ArgumentParser(formatter_class=argparse.RawDescriptionHelpFormatter, description=__doc__); p.add_argument("cmd", choices="doctor setup ref srt match tune story pictures prompt stills render make lyrics".split()); p.add_argument("src", nargs="?")
+    p = argparse.ArgumentParser(formatter_class=argparse.RawDescriptionHelpFormatter, description=__doc__); p.add_argument("cmd", choices="doctor setup ref srt parts match tune story pictures prompt stills render make lyrics".split()); p.add_argument("src", nargs="?")
     p.add_argument("-p", "--project", default="mashtube_project"); p.add_argument("--lyrics"); p.add_argument("--ref"); p.add_argument("--lang"); p.add_argument("--title", default="কারাওকে"); p.add_argument("--artist", default="")
-    p.add_argument("--subtitle", default="কারাওকে"); p.add_argument("--brand", default="MASHWOOD CREATIONS"); p.add_argument("--thanks", default="ধন্যবাদ"); p.add_argument("--images"); p.add_argument("--at", default="5"); p.add_argument("--fps", type=int, default=30); p.add_argument("--choice", help="choice.json saved from the tuner"); p.add_argument("--serve", action="store_true", help="open the tuner here and save straight into the project"); p.add_argument("--keep-taal", action="store_true", help="change scale and loy only")
+    p.add_argument("--subtitle", default="কারাওকে"); p.add_argument("--brand", default="MASHWOOD CREATIONS"); p.add_argument("--thanks", default="ধন্যবাদ"); p.add_argument("--images"); p.add_argument("--at", default="5"); p.add_argument("--fps", type=int, default=30); p.add_argument("--choice", help="choice.json saved from the tuner"); p.add_argument("--parts", action="store_true", help="with setup: also the models that split a song into six parts"); p.add_argument("--serve", action="store_true", help="open the tuner here and save straight into the project"); p.add_argument("--keep-taal", action="store_true", help="change scale and loy only")
     p.add_argument("--style-image"); p.add_argument("--theme", default=""); p.add_argument("--facts", help="JSON with corrections for the music prompt: instruments, genre, mood, singer, era, production"); p.add_argument("--no-check", action="store_true", help="keep the lyrics file order even where the singer differs")
     a = p.parse_args(); P = a.project; os.makedirs(P, exist_ok=True); name = "".join(ch if ch.isalnum() or ch in " ._-" or 0x0980 <= ord(ch) <= 0x09FF else " " for ch in a.title).strip() or "karaoke"
     if a.cmd == "doctor": sys.exit(0 if doctor() else 1)
-    if a.cmd == "setup": return setup()
-    if a.cmd in ("ref", "srt", "match", "make", "prompt") and not a.src: p.error("give a file or link")
+    if a.cmd == "setup": return setup(a.parts)
+    if a.cmd in ("ref", "srt", "parts", "match", "make", "prompt") and not a.src: p.error("give a file or link")
     if a.cmd in ("ref", "make") or (a.cmd == "match" and a.ref and not a.ref.endswith(".json")):
         import reference
         r = a.src if a.cmd == "ref" else a.ref
@@ -181,6 +199,7 @@ def main():
         r = reference.find_lyrics(a.artist, a.title); 
         if not r: sys.exit("No free lyrics found. Give a lyrics file, or run srt without one.")
         f = P + ("/found.lrc" if r[1] else "/found.txt"); open(f, "w", encoding="utf8").write(r[0]); return say("saved", f, "- lyrics belong to their writers, check you may use them")
+    if a.cmd == "parts": return do_parts(a.src, P)
     if a.cmd in ("srt", "make"): do_srt(a.src, a.lyrics, P, a.lang, not a.no_check)
     if a.cmd in ("match", "make"): do_match(a.src, a.ref, P, a.keep_taal, a.choice)
     if a.cmd in ("story", "make"): do_story(P, a.title, a.subtitle, a.brand, a.thanks, a.images)

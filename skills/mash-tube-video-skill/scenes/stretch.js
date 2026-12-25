@@ -60,6 +60,12 @@ function registerWorkletProcessor(Module, audioNodeKey) {
 				setUpdateInterval: seconds => {
 					this.timeIntervalSamples = sampleRate*seconds;
 				},
+				/* added by MASHWOOD CREATIONS: parts as 16 bit samples, [[left, right], [left, right], ...], all equally long */
+				stemSet: list => {
+					this.stems = list; this.mix = list.map(_ => 1);
+					this.audioBuffers = [list[0]]; this.audioBuffersStart = 0; this.audioBuffersEnd = list[0][0].length;
+				},
+				mixSet: g => { this.mix = g; },
 				/* added by MASHWOOD CREATIONS: replace everything from `from` on with a list of segments, so loy and taal can follow a whole beat map */
 				plan: (from, segments) => {
 					while (this.timeMap.length && this.timeMap[this.timeMap.length - 1].output >= from) this.timeMap.pop();
@@ -321,6 +327,17 @@ function registerWorkletProcessor(Module, audioNodeKey) {
 					let count = Math.min(audioBuffer[0].length - startIndex, inputSamplesEnd - inputSamples);
 					if (count > 0) {
 						buffers.forEach((buffer, c) => {
+							if (this.stems) { // several parts in one node, each with its own volume, mixed before the stretch
+								let g = this.mix, st = this.stems, n = st.length;
+								for (let i = 0; i < count; ++i) buffer[blockSamples + i] = 0;
+								for (let k = 0; k < n; ++k) {
+									let v = g[k]/32767;
+									if (!v) continue;
+									let q = st[k][c%st[k].length];
+									for (let i = 0; i < count; ++i) buffer[blockSamples + i] += q[startIndex + i]*v;
+								}
+								return;
+							}
 							let channelBuffer = audioBuffer[c%audioBuffer.length];
 							buffer.subarray(blockSamples).set(channelBuffer.subarray(startIndex, startIndex + count));
 						});

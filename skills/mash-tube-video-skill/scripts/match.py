@@ -123,36 +123,44 @@ def loud(src, dst, lufs=-14):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-af", f"loudnorm=I={lufs}:TP=-1.2:LRA=11:measured_I={j['input_i']}:measured_TP={j['input_tp']}:measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']}:linear=true", "-ar", "48000", dst], check=True)
 
 
-def mix(music, voice, out_dir, want, lead):
-    """Karaoke (no singer) and sing-along (with singer) masters."""
-    m, sr = sf.read(music, always_2d=True); v, _ = sf.read(voice, always_2d=True)
-    n = min(len(m), len(v)); m, v = m[:n], v[:n]
+def groups(P, want):
+    """Files to convert: band, choir (backing vocals and chorus) and lead, with the volumes the user chose. Works with only voice and music too."""
+    rd = lambda f: sf.read(f, dtype="float32", always_2d=True)[0]; g = want.get("mix") or {}; v = lambda k: float(g.get(k, 1))
+    if not all(os.path.exists(f"{P}/parts/{k}.wav") for k in ("lead", "back", "chorus", "music", "bass", "drums")): return dict(band=(P + "/music.wav", False), lead=(P + "/voice.wav", True))
+    r = {}
+    for name, ks, f in (("band", ("music", "bass", "drums"), False), ("choir", ("back", "chorus"), True), ("lead", ("lead",), True)):
+        vol = {k: v(k) for k in ks}
+        if name == "lead" and vol["lead"] == 0: vol["lead"] = 1.0        # the sing-along version always has the singer
+        if any(vol.values()): sf.write(f"{P}/{name}_in.wav", sum(rd(f"{P}/parts/{k}.wav") * vol[k] for k in ks), SR); r[name] = (f"{P}/{name}_in.wav", f)
+    return r
+
+
+def mix(files, out_dir, want, lead):
+    """Karaoke (backing vocals and chorus stay, main singer out) and sing-along masters."""
+    A = {k: sf.read(f, always_2d=True)[0] for k, f in files.items()}; sr = sf.info(next(iter(files.values()))).samplerate; n = min(len(a) for a in A.values()); A = {k: a[:n] for k, a in A.items()}; m = A.get("band", np.zeros((n, 2)))
     if want["tabla"] > 0:
-        A = B.taals(); T = next(t for t in A["taals"] if t["id"] == want["taal"]); e = level(m, sr)
-        g = theka(T, A["hits"], n / sr, lead, want["bpm"], want["pc"], want["sam"], lambda t: float(np.interp(t * 20, np.arange(len(e)), e)))[:n]
+        Q = B.taals(); T = next(t for t in Q["taals"] if t["id"] == want["taal"]); e = level(m, sr)
+        g = theka(T, Q["hits"], n / sr, lead, want["bpm"], want["pc"], want["sam"], lambda t: float(np.interp(t * 20, np.arange(len(e)), e)))[:n]
         g *= want["tabla"] * np.sqrt((m ** 2).mean()) / (np.sqrt((g ** 2).mean()) + 1e-9); m = m * .94 + g
-    sf.write(out_dir + "/k_raw.wav", (m / max(1, abs(m).max())).astype("f"), sr)
-    s = m * .92 + v * 1.06
-    sf.write(out_dir + "/s_raw.wav", (s / max(1, abs(s).max())).astype("f"), sr)
-    loud(out_dir + "/k_raw.wav", out_dir + "/karaoke.wav"); loud(out_dir + "/s_raw.wav", out_dir + "/singalong.wav")
-    for f in ("/k_raw.wav", "/s_raw.wav"): os.remove(out_dir + f)
+    k = m * .92 + (A["choir"] * 1.06 if "choir" in A else 0); s = k + A["lead"] * 1.06
+    for x, name in ((k, "karaoke"), (s, "singalong")):
+        sf.write(out_dir + "/raw.wav", (x / max(1, abs(x).max())).astype("f"), sr); loud(out_dir + "/raw.wav", f"{out_dir}/{name}.wav")
+    os.remove(out_dir + "/raw.wav")
 
 
-def convert(music, voice, song, want, work, total):
-    """want: bpm, semitones, taal, reshape (False = the song keeps its own groove), sam. Returns the files and the voice time map."""
+def convert(files, song, want, work, total):
+    """files: name -> (path, is it a voice). want: bpm, semitones, taal, reshape (False = the song keeps its own groove), sam. Returns the new files and the voice time map."""
     import warp as W
     from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor
-    A = B.taals(); T = next(t for t in A["taals"] if t["id"] == want["taal"]); sp = B.TAAL[song["taal"]]["pulse"]; semis = want["semitones"]
+    A = B.taals(); T = next(t for t in A["taals"] if t["id"] == want["taal"]); sp = B.TAAL[song["taal"]]["pulse"]
     even = time_map(song["beats"], total, want["bpm"]); k = np.array(even); lead = even[1][1]
-    j = [(music, work + "/music_even.wav", even, semis, False), (voice, work + "/voice_even.wav", even, semis, True)]
-    with ThreadPoolExecutor(2) as e: list(e.map(lambda q: rubber(*q), j))
-    if not want["reshape"] or all(x == sp for x in T["beats"]): return dict(music=j[0][1], voice=j[1][1], map=even, lead=lead)
+    with ThreadPoolExecutor(2) as e: list(e.map(lambda q: rubber(q[1][0], f"{work}/{q[0]}_even.wav", even, want["semitones"], q[1][1]), files.items()))
+    if not want["reshape"] or all(x == sp for x in T["beats"]): return dict(files={n: f"{work}/{n}_even.wav" for n in files}, map=even, lead=lead)
     tm = reshape(song["beats"], total, want["bpm"], sp, T, want["sam"], 1.0, A["inner"]); tv = reshape(song["beats"], total, want["bpm"], sp, T, want["sam"], .75, A["inner"])
     f = lambda pts: [(float(np.interp(s, k[:, 0], k[:, 1])), d) for s, d in pts]
     with ProcessPoolExecutor(2) as e:
-        r = [e.submit(W.warp_file, work + "/music_even.wav", work + "/music_new.wav", f(tm), True), e.submit(W.warp_file, work + "/voice_even.wav", work + "/voice_new.wav", f(tv), False)]
-        [x.result() for x in r]
-    return dict(music=work + "/music_new.wav", voice=work + "/voice_new.wav", map=tv, lead=lead)
+        for x in [e.submit(W.warp_file, f"{work}/{n}_even.wav", f"{work}/{n}_new.wav", f(tv if vo else tm), not vo) for n, (_, vo) in files.items()]: x.result()
+    return dict(files={n: f"{work}/{n}_new.wav" for n in files}, map=tv, lead=lead)
 
 
 def find_sam(lines, beats):
