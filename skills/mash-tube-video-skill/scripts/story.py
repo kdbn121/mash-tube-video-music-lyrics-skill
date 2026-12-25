@@ -25,6 +25,7 @@ def direct(shots, lines, loud=None):
     for i, s in enumerate(shots):
         s["size"] = "wide" if s["scene"] in ("title", "river", "bird") else order[k % len(order)]; k += 1
         if hero is not None and "line" in s and s["start"] - .3 <= hero < s["end"] - .3: s["size"] = "hero"; hero = None
+        if i > 1 and s["scene"] != "title" and s["size"] == prev == shots[i - 2]["size"]: s["size"] = "medium"      # never three alike
         if s["size"] == prev and s["size"] != "wide": s["size"] = "wide" if prev != "wide" else "medium"
         prev = s["size"]
 
