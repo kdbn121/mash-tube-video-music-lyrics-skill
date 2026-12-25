@@ -5,11 +5,21 @@
 **Your Bangla song goes in. A finished karaoke video comes out.**
 গান দিন, লিরিক্স দিন, একটা ইউটিউব লিংক দিন। কারাওকে ভিডিও নিন।
 
-[![Watch the explainer](docs/promo.gif)](docs/promo.mp4)
+![A finished sing-along video: semi-realistic village pictures with a slow cinema camera, Bangla words lighting up as they are sung](docs/media/scenes.webp)
 
 [Watch the full explainer (72 s)](docs/promo.mp4) · [Install](#install) · [Use](#use) · [How it works](#how-it-works)
 
 </div>
+
+## Watch it
+
+[![Watch the 72 second explainer](docs/promo-poster.jpg)](docs/promo.mp4)
+
+72 seconds, with sound: click the picture. [Download it in full size](https://github.com/kdbn121/mash-tube-video-music-lyrics-skill/raw/main/docs/promo.mp4).
+
+## What comes out
+
+![A finished karaoke video, with the words filling with colour as they are sung](docs/media/karaoke.webp)
 
 `/mash-tube-video-skill` is a skill for Claude Code and other agents that read `SKILL.md`. It also works as a plain command line tool.
 
@@ -26,22 +36,38 @@
 
 No box, no panel. Three lines at a time: the last one leaving, the active one large and filling with gold word by word, the next one waiting. The picture darkens a little under bright scenes, and `check` measures that every line can be read.
 
+## One song, every screen
+
+| Phone version, 1080x1920 | YouTube cover, 1280x720 |
+|---|---|
+| ![The strongest minute of the song in the phone shape](docs/media/short.webp) | ![A cover with the song title over a happy couple by the river](docs/cover.jpg) |
+
 ## What it does well
 
 - **Bangla first.** Reads and writes Bangla script, keeps conjuncts whole, times every word. The speech model covers 1600+ languages, so Hindi, English and others use the same engine.
 - **Checks the lyrics against the voice.** Singers repeat, skip and swap verses. The engine scores every line in every slot and corrects the order.
 - **Scale, loy and taal.** Measures the reference, moves your song to it, then measures again and prints both. With `--keep-taal` your song keeps its own style and only the speed and scale move.
 - **Scenes from your words.** দোল brings a swing, হাট a village market, চাঁদ a moonlit river. 20 scenes, cut on the beat.
-- **Living pictures.** Give it character pictures in your own art style. People sway, breathe, nod on the beat and blink, with real depth behind them. It writes the picture prompts for you.
+- **Living pictures, cinema calm.** Semi-realistic character pictures in your own style (a built-in set is included). One slow camera push per shot, soft dissolves, people breathe and blink, crisp depth behind them. No shaking, no sudden zooms, and no code-drawn figures. It writes the picture prompts for you.
 - **Suno and Mozart AI prompts.** Point it at a song or link: it finds loy, taal, scale, instruments, style and singing style, and writes a prompt you can paste.
-- **Directed, not a slide show.** Wide, medium and close shots, one hero moment on the strongest line, flowers only where a new part of the song begins, gold bars that follow the real sound.
+- **Directed, not a slide show.** Wide, medium and close shots, one hero moment on the strongest line, calm shots of about five seconds, gold bars that follow the real sound.
 - **Checks its own work.** Before filming: variety, reading speed, contrast. After: black or frozen picture, silence, loudness, sound length. Every problem comes with its fix. A render that is stopped goes on where it was.
 - **Ready for every screen.** `shorts` films the best minute in the phone shape with the faces in the middle. `pack` makes the cover and the upload text.
 - **Private and free.** Runs on your computer. No accounts, no fees per video.
 
+## Every word lands on the voice
+
+![Bangla words dropping into place under the sound wave](docs/media/timing.webp)
+
 ## Tune it by ear
 
-![The tuner: Loy, Taal and Scale cards with a list open](docs/tuner.png)
+https://github.com/user-attachments/assets/2b6ec490-04ab-45f8-8d47-85ae1d8b82cf
+
+53 seconds, no sound. It is the real tuner, with a song made by `demo/make_song.py`. [Download it in full size](https://github.com/kdbn121/mash-tube-video-music-lyrics-skill/raw/main/docs/media/tuner-film.mp4).
+
+| Turn any part up, down or off | Change taal, loy and scale while it plays |
+|---|---|
+| ![The singer is taken out, then the bass plays alone](docs/media/mixer.webp) | ![Khemta is picked from the list and the bols change on the beat](docs/media/taal.webp) |
 
 `python scripts/mashtube.py tune -p my_project --ref ref.json --title "My song"` makes one page with your song in it. Open it in Chrome or Edge, press play, click a card and pick from the list. The song changes while it plays.
 

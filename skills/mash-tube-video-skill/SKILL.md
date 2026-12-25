@@ -28,10 +28,10 @@ Two jobs: (A) song + lyrics + reference link in, finished karaoke video out. (B)
    **Let the user tune it.** After every match, and whenever the user wants to choose loy, taal or scale by ear: `mashtube.py tune -p P --ref P/reference/ref.json --title "..."` builds `P/tuner.html`, one file to send. The user opens it in Chrome or Edge, presses play, clicks a card (Loy 50 to 180, 26 taals, 24 scales), moves the slider of every part, hears the change at once, saves it, and downloads the mix or single parts as MP3, WAV, FLAC or OGG. They send back the text from "Copy for Claude" or `choice.json`. On the user's own computer `--serve` saves straight into the project.
    **Use the saved choice.** Put it in `P/choice.json`, then `mashtube.py match SONG --choice P/choice.json -p P`, and go on with step 4. The choice beats the reference.
    The song stays private: never put `tuner.html` in a public repo, the whole song is inside it.
-4. **Storyboard.** `mashtube.py story -p P --title "..."`. Open `P/storyboard.json` and improve it: read the lyrics, understand the story, choose the scene, mood (`morning day dusk night`), `size` (`wide medium close`, one `hero`) and order for each shot. `turn: true` opens a shot with flowers: keep it for a new part of the song. `references/scenes.md` lists the scenes and how to draw a new one. `--images FOLDER` mixes in the user's own pictures.
-5. **Characters.** `mashtube.py pictures -p P [--style-image USER.jpg]` writes `P/pictures_to_make.md`: one ready prompt for every scene the video needs. The default look is grown-up, semi-realistic digital illustration. Never fall back to the simple drawn figures in a finished video unless the user asks for them: users find them childish.
+4. **Storyboard.** `mashtube.py story -p P --title "..."`. Open `P/storyboard.json` and improve it: read the lyrics, understand the story, choose the scene, mood (`morning day dusk night`), `size` (`wide medium close`, one `hero`) and order for each shot. `references/scenes.md` lists the scenes and how to draw a new one. `--images FOLDER` mixes in the user's own pictures.
+5. **Characters.** `mashtube.py pictures -p P [--style-image USER.jpg]` writes `P/pictures_to_make.md`: one ready prompt for every scene the video needs. The only look is grown-up, semi-realistic digital painting (warm Bangla village, saree, moonlight, like `scenes/pack/`). **Drawn figures are removed from the skill: never draw people with code.** Without own pictures the built-in set in `scenes/pack/` is used.
    - Make the pictures with the image maker the user prefers. All in one chat or with one fixed character text, so faces stay the same. If the user gave a style picture, attach it as style only, never copy the person in it.
-   - Save each as `P/pictures/SCENE.jpg`. `render` turns them into living pictures: people cut out, background rebuilt, depth, sway and nod on the beat, breathing, blinking, petals, rain, fireflies.
+   - Save each as `P/pictures/SCENE.jpg`. `render` turns them into living pictures with calm cinema motion: one slow push-in per shot (never a zoom-out, never a pulse on the beat), a little depth, breathing and blinking, crisp rebuilt background, 1.2 s dissolves between shots, soft fireflies, birds or rain. No sway, nod, bob, wind warp or fast wipes: they tire the eyes.
    - **House rule: never sindoor.** No character ever has sindoor (red vermilion in the hair parting), in pictures, drawings or prompts. Every picture prompt ends with the "never" line from `scenes/pictures.json`. Zoom in on the hair of every finished picture; if there is any red in the parting, have it redone before using it.
    - Look at a still of every scene. If part of a person is cut away (a flower in the hand, swing ropes, dark cloth), or the background was cut out with them, add `P/pictures/helpers.json`, see `references/scenes.md`.
    - A little red left in a parting can also be recoloured to plain skin brown instead of making the picture again.
@@ -46,6 +46,7 @@ Two jobs: (A) song + lyrics + reference link in, finished karaoke video out. (B)
 - **Never a box, panel, pill or bar behind the lyrics.** They sit straight on the picture.
 - Three lines at a time: the sung line leaving above, the active line large in the middle, the next one waiting below. Only the active line is lit. It fills with gold word by word.
 - They are readable because of size (132 px, shrinks only when a line is too long), a thin dark edge, a soft shadow, and the lower part of the picture getting a little darker, more on bright pictures. `check` measures this.
+- A small gold dot hops over the word being sung.
 - Four dots count in before the first line of each part. In music breaks the lyrics are gone and the gold sound bars grow.
 - Top left: song title and brand. Bottom: sound bars and a thin time line. End: thanks, brand, like/share/subscribe.
 - All of it is in `scenes/lyrics.js`; `LOOKS` holds sizes and places for the wide and the tall shape.
@@ -59,6 +60,10 @@ Two jobs: (A) song + lyrics + reference link in, finished karaoke video out. (B)
 3. Show the user the prompt boxes in full, ready to copy, then a short table: what was measured, what is a guess.
 4. Never put an artist name, song title or somebody else's lyrics into the prompt. Describe the sound. The result is a new song in that feel, not a copy.
 5. Suno limits: Styles 1000 characters (200 on v4 and older). Say when limits may have changed.
+
+## Look and motion (house style)
+- Directed, not decorated: slow steady camera, gentle dissolves, nothing sudden. Check with `stills` and a frame-to-frame change test (no spikes outside dissolves).
+- New picture sets: same semi-realistic style, bare hair parting (recolour any red in the parting before use).
 
 ## Say it honestly
 - You cannot hear. Instruments and singer come from a sound classifier; low scores are guesses.

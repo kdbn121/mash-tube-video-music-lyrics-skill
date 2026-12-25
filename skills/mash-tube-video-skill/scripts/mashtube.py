@@ -147,12 +147,17 @@ def do_story(P, title, subtitle, brand, thanks, images):
     say("storyboard ready:", P + "/storyboard.json")
 
 
+PACK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scenes", "pack")
+
+
 def with_pictures(P, S):
-    """Turn the storyboard into the picture version when P/pictures has pictures."""
+    """Every shot is a living picture. Own pictures in P/pictures; without them the built-in picture set (semi-realistic,
+    no drawn figures ever)."""
     import pictures
     F = P + "/pictures"
-    if not pictures.found(F): say("No character pictures yet: using scenery and simple drawn figures. For real characters run: mashtube.py pictures -p " + P); return S
-    S["pictures"], lent = pictures.attach(S, F, P + "/pictures/_ready", PIC); say(f"living pictures: {len(S['pictures'])}" + (". Borrowed for missing scenes: " + ", ".join(f"{a} uses {b}" for a, b in lent.items()) if lent else "")); return S
+    if not pictures.found(F):
+        F = PACK; say("No own pictures: using the built-in picture set. For your own characters run: mashtube.py pictures -p " + P)
+    os.makedirs(P + "/pictures", exist_ok=True); S["pictures"], lent = pictures.attach(S, F, P + "/pictures/_ready", PIC); say(f"living pictures: {len(S['pictures'])}" + (". Borrowed for missing scenes: " + ", ".join(f"{a} uses {b}" for a, b in lent.items()) if lent else "")); return S
 
 
 def do_pictures(P, style):

@@ -7,8 +7,8 @@
 |---|---|
 | Lyric overlay without a panel, short fades, no two lines stacked | `scenes/lyrics.js`: three lines on the picture, active one lit |
 | Slideshow risk and variation checks | `check.py plan`: same scene twice, three equal shot sizes, a scene used too often, shots that stay too long |
-| Shot size, camera movement, hero frame | `size` in the storyboard: wide, medium, close, and one `hero` push-in on the strongest line |
-| Few kinds of transition | flowers only where a new part of the song begins, a short melt everywhere else |
+| Shot size, camera movement, hero frame | `size` in the storyboard: wide, medium, close, and one `hero` shot on the strongest line |
+| Few kinds of transition, no flashy cuts | one kind only: a soft dissolve. Two short lines share one shot, so a shot lasts about five seconds |
 | Reading speed, safe zones, text contrast | text size shrinks to fit, 21 characters a second limit, contrast measured on the real picture, phone layout keeps clear of the buttons |
 | Reviewer: every problem needs a fix | each line of `check` ends with what to do; `FIX` stops the render, `LOOK` is advice |
 | Visual check of the finished file | black picture, frozen picture, silence, sound length, loudness, peak, contact sheet |

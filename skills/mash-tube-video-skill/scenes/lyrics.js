@@ -24,6 +24,7 @@ function putLine(l,d,t,a){ // d: 0 active, 1 waiting below, -1 leaving above
   const x=sweepX(l,t);if(x>0){const w=s.gold.width,h=s.gold.height;if(!cut2)cut2=document.createElement('canvas');if(cut2.width<w||cut2.height<h){cut2.width=max(w,cut2.width);cut2.height=max(h,cut2.height);}const g=cut2.getContext('2d');g.globalCompositeOperation='source-over';g.clearRect(0,0,cut2.width,cut2.height);g.drawImage(s.gold,0,0);
     if(x<l.w-1){const e=s.pad+x,q=g.createLinearGradient(e-16,0,e+16,0);q.addColorStop(0,'#000');q.addColorStop(1,'rgba(0,0,0,0)');g.globalCompositeOperation='destination-in';g.fillStyle=q;g.fillRect(0,0,cut2.width,cut2.height);}
     c.globalAlpha=al*a*(d<-.5?.9:1);c.drawImage(cut2,0,0,w,h,0,0,w,h);}
+  const w=abs(d)<.3&&l.words.find(q=>t>=q.start&&t<q.end);if(w){const bx=s.pad+x,b=s.by-l.fs*1.02-12*abs(sin((t-w.start)*5));c.globalAlpha=a;c.shadowColor='rgba(0,0,0,.8)';c.shadowBlur=10;c.fillStyle='#ffd54f';c.beginPath();c.arc(bx,b,9,0,TAU);c.fill();}
   c.restore();}
 const lyricOn=t=>{let k=0;for(const b of blocks)k=max(k,min(ease((t-b.a)/.5),ease((b.b-t)/.7)));return k;};
 function shade(t){ // no panel: the picture itself gets a little darker towards the bottom, more on bright pictures

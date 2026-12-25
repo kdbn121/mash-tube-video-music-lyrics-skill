@@ -63,7 +63,7 @@ def mux(video, audio, out, srt=None, lang="ben", tags=None, clip=None):
     d = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=duration", "-of", "csv=p=0", video], capture_output=True, text=True, check=True).stdout.strip()
     a = ["ffmpeg", "-v", "error", "-y", "-i", video] + (["-ss", str(clip[0]), "-t", d] if clip else []) + ["-i", audio] + (["-i", srt] if srt else []) + ["-map", "0:v", "-map", "1:a"] + (["-map", "2:s", "-c:s", "mov_text", "-metadata:s:s:0", "language=" + lang] if srt else [])
     for k, v in (tags or {}).items(): a += ["-metadata", f"{k}={v}"]
-    if clip: a += ["-af", f"afade=t=in:d=.25,afade=t=out:st={max(0, float(d) - 1.2)}:d=1.2"]
+    if clip: a += ["-af", f"afade=t=in:d=0.25,afade=t=out:st={max(0, float(d) - 1.2)}:d=1.2"]
     subprocess.run(a + ["-c:v", "copy", "-c:a", "aac", "-b:a", "320k", "-t", d, "-movflags", "+faststart", out], check=True)
 
 

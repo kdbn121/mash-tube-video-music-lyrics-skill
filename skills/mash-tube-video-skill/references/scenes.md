@@ -1,6 +1,6 @@
 # Scenes
 
-A shot in `storyboard.json`: `{"scene":"swing","start":57.3,"end":59.8,"mood":"day","v":1}`. `v` changes sari colour, side and crowd so a repeat looks new. `size` = `wide`, `medium`, `close` or `hero` (slow push-in, once per song). `turn` = open with flowers.
+A shot in `storyboard.json`: `{"scene":"swing","start":57.3,"end":59.8,"mood":"day","v":1}`. `v` changes sari colour, side and crowd so a repeat looks new. `size` = `wide`, `medium`, `close` or `hero` (close, with a slightly longer push-in, once per song).
 
 | Scene | Shows | Typical words |
 |---|---|---|

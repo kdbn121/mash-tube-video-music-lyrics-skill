@@ -82,9 +82,9 @@ def prepare(path, out, models, flat=False):
         if not .03 < (m > .5).mean() < .8: m = None
     d = depth(im, models["depth"]); info = dict(name=name, faces=[], layers=1 if m is None else 2)
     if m is not None:
-        # rebuild what is behind the people: fill at small size, then soften, so edges never show a ghost
-        k = 4; hole = cv2.dilate((m > .04).astype("u1"), np.ones((25, 25), "u1")); s = cv2.resize(im, (W // k, H // k), interpolation=cv2.INTER_AREA); hs = cv2.resize(hole, (W // k, H // k), interpolation=cv2.INTER_NEAREST)
-        fill = cv2.GaussianBlur(cv2.inpaint(s, hs, 6, cv2.INPAINT_TELEA), (0, 0), 2.2); fill = cv2.resize(fill, (W, H), interpolation=cv2.INTER_CUBIC)
+        # rebuild what is behind the people at half size with only a light soften: crisp, never a dull smear
+        k = 2; hole = cv2.dilate((m > .04).astype("u1"), np.ones((25, 25), "u1")); s = cv2.resize(im, (W // k, H // k), interpolation=cv2.INTER_AREA); hs = cv2.resize(hole, (W // k, H // k), interpolation=cv2.INTER_NEAREST)
+        fill = cv2.GaussianBlur(cv2.inpaint(s, hs, 6, cv2.INPAINT_TELEA), (0, 0), .8); fill = cv2.resize(fill, (W, H), interpolation=cv2.INTER_CUBIC)
         a = cv2.GaussianBlur(hole.astype("f"), (0, 0), 5)[..., None]; bg = (im * (1 - a) + fill * a).astype("u1")
         # colour bleeds out of the person's edge, not the old background's
         inside = (m > .97).astype("u1"); near = cv2.resize(cv2.inpaint(s, 1 - cv2.erode(cv2.resize(inside, (W // k, H // k), interpolation=cv2.INTER_NEAREST), np.ones((2, 2), "u1")), 3, cv2.INPAINT_NS), (W, H)) if inside.any() else im
