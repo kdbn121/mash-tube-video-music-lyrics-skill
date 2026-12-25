@@ -13,9 +13,9 @@
 
 ## Watch it
 
-[![Play the film: your Bangla song goes in](docs/media/promo-poster.jpg)](docs/promo.mp4)
+https://github.com/user-attachments/assets/97c58dfc-faa1-4e25-89f1-3a5d70a06f0a
 
-**[Play the film](docs/promo.mp4)** (56 seconds, with sound).
+56 seconds, with sound. [Download it in full size](https://github.com/kdbn121/mash-tube-video-music-lyrics-skill/raw/main/docs/promo.mp4).
 
 ## What comes out
 
@@ -45,9 +45,9 @@
 
 ## Tune it by ear
 
-[![Play the tuner film](docs/media/tuner-poster.jpg)](docs/media/tuner-film.mp4)
+https://github.com/user-attachments/assets/2b6ec490-04ab-45f8-8d47-85ae1d8b82cf
 
-**[Play the tuner film](docs/media/tuner-film.mp4)** (53 seconds, no sound). It is the real tuner, with a song made by `demo/make_song.py`.
+53 seconds, no sound. It is the real tuner, with a song made by `demo/make_song.py`. [Download it in full size](https://github.com/kdbn121/mash-tube-video-music-lyrics-skill/raw/main/docs/media/tuner-film.mp4).
 
 | Turn any part up, down or off | Change taal, loy and scale while it plays |
 |---|---|
