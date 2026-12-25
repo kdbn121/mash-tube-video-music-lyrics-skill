@@ -24,7 +24,9 @@
 - **Bangla first.** Reads and writes Bangla script, keeps conjuncts whole, times every word. The speech model covers 1600+ languages, so Hindi, English and others use the same engine.
 - **Checks the lyrics against the voice.** Singers repeat, skip and swap verses. The engine scores every line in every slot and corrects the order.
 - **Scale, loy and taal.** Measures the reference, moves your song to it, then measures again and prints both.
-- **Scenes from your words.** দোল draws a swing, হাট a village market, চাঁদ a moonlit river. 20 animated scenes, cut on the beat, all drawn by code.
+- **Scenes from your words.** দোল brings a swing, হাট a village market, চাঁদ a moonlit river. 20 scenes, cut on the beat.
+- **Living pictures.** Give it character pictures in your own art style. People sway, breathe, nod on the beat and blink, with real depth behind them. It writes the picture prompts for you.
+- **Suno and Mozart AI prompts.** Point it at a song or link: it finds loy, taal, scale, instruments, style and singing style, and writes a prompt you can paste.
 - **Private and free.** Runs on your computer. No accounts, no fees per video.
 
 ## Measured on a real song
@@ -53,7 +55,7 @@ pip install -r requirements.txt
 python skills/mash-tube-video-skill/scripts/mashtube.py setup
 python skills/mash-tube-video-skill/scripts/mashtube.py doctor
 ```
-Also: [ffmpeg](https://ffmpeg.org), [rubberband](https://breakfastquay.com/rubberband/) (`apt install rubberband-cli`, `brew install rubberband`, or the Windows download, with its folder on PATH) and Chrome or Edge. `setup` downloads two models, about 430 MB.
+Also: [ffmpeg](https://ffmpeg.org), [rubberband](https://breakfastquay.com/rubberband/) (`apt install rubberband-cli`, `brew install rubberband`, or the Windows download, with its folder on PATH) and Chrome or Edge. `setup` downloads the models, about 1 GB.
 
 ## Use
 
@@ -66,7 +68,20 @@ Or run it yourself:
 ```
 python mashtube.py make song.mp3 --lyrics lyrics.txt --ref LINK --title "দোল দোল দুলুনি" -p my_video
 ```
-Step by step: `ref`, `srt`, `match`, `story`, `stills`, `render`. Run `mashtube.py --help`.
+Step by step: `ref`, `srt`, `match`, `story`, `pictures`, `stills`, `render`. Run `mashtube.py --help`.
+
+**Get a music prompt**
+```
+/mash-tube-video-skill find out the suno.ai prompt to create similar music to LINK
+python mashtube.py prompt song.mp3 -p my_song
+```
+You get a Styles box, an Exclude box, a Lyrics box with section tags and a one-box version for Mozart AI. It describes the sound, and names no artist.
+
+**Use your own characters**
+```
+python mashtube.py pictures -p my_video --style-image my_style.jpg
+```
+Make the listed pictures in any image maker, save them in `my_video/pictures`, then run `render`.
 
 | Option | What it does |
 |---|---|
@@ -101,6 +116,6 @@ flowchart LR
 
 The code here is original. Ideas were studied in these projects, no code was copied: [claude-video](https://github.com/bradautomates/claude-video), [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft), [hyperframes](https://github.com/heygen-com/hyperframes), [openmotion](https://github.com/nexu-io/openmotion), [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar), [ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill), [better-lyrics](https://github.com/better-lyrics/better-lyrics), [Lyricify](https://github.com/WXRIW/Lyricify-App), [LyricsX](https://github.com/ddddxxx/LyricsX), [lyrics.ovh](https://github.com/NTag/lyrics.ovh), [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [whisper.cpp](https://github.com/ggml-org/whisper.cpp), [Bunnys Caption](https://github.com/uday629/Bunnys-Caption-Plugin), [BanglaSongLyricsScraper](https://github.com/KhanShaheb34/BanglaSongLyricsScraper).
 
-Downloaded by `setup`: [Omnilingual ASR](https://github.com/facebookresearch/omnilingual-asr) (Apache-2.0) in the [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) build, and the Kim Vocal 2 separation model from the [UVR](https://github.com/Anjok07/ultimatevocalremovergui) community. Fonts: Baloo Da 2 and Galada (SIL OFL).
+Downloaded by `setup`: [Omnilingual ASR](https://github.com/facebookresearch/omnilingual-asr) (Apache-2.0) in the [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) build, the Kim Vocal 2 separation model from the [UVR](https://github.com/Anjok07/ultimatevocalremovergui) community, [CED](https://github.com/RicherMans/CED) audio tagging, [Depth Anything V2 Small](https://github.com/DepthAnything/Depth-Anything-V2), ISNet from [rembg](https://github.com/danielgatis/rembg) and [YuNet](https://github.com/opencv/opencv_zoo). Fonts: Baloo Da 2 and Galada (SIL OFL).
 
 MIT licence. MASHWOOD CREATIONS.

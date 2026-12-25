@@ -16,7 +16,7 @@ A shot in `storyboard.json`: `{"scene":"swing","start":57.3,"end":59.8,"mood":"d
 | moon, lonely | moon and stars, man alone in a boat in rain | চাঁদ একা বিরহ |
 | smile, sit | sulk turns to smile, couple by the river | হাসো বসো |
 | dance | girls dancing under lanterns | নাচ, music breaks |
-| image | the user's picture with a slow camera (`"image":"file:///..."`) | anything |
+| image | an extra picture with a slow camera (`"image":"file:///..."`) | anything |
 
 Words are linked to scenes in `scenes/words.json`.
 

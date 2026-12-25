@@ -4,3 +4,4 @@ soundfile
 onnxruntime
 playwright
 yt-dlp
+opencv-python

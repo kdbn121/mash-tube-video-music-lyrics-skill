@@ -2,11 +2,13 @@
 """MASH Tube Video Skill. One command: song + lyrics + reference link -> karaoke video. MASHWOOD CREATIONS
 
   python mashtube.py doctor                                  what is installed, what is missing
-  python mashtube.py setup                                   download the two models (once, about 430 MB)
+  python mashtube.py setup                                   download the models (once, about 1 GB)
   python mashtube.py ref   LINK_OR_FILE -p P                 loy, taal, scale, captions and look of a reference
   python mashtube.py srt   SONG [--lyrics L.txt] -p P        make .srt .vtt .lrc (no lyrics file = listen and write)
   python mashtube.py match SONG --ref ref.json -p P          give the song the scale, loy and taal of the reference
   python mashtube.py story -p P --title "..."                build P/storyboard.json (edit it freely)
+  python mashtube.py pictures -p P --style-image MY.jpg      list of character pictures to make, with ready prompts
+  python mashtube.py prompt LINK_OR_FILE -p P                ready prompt for Suno, Mozart AI and others
   python mashtube.py stills -p P --at 5,60,120               look before rendering
   python mashtube.py render -p P                             film it, add the sound
   python mashtube.py make  SONG --lyrics L.txt --ref LINK --title "..." -p P     all of the above
@@ -18,7 +20,13 @@ HOME = os.environ.get("MASHTUBE_HOME", os.path.join(os.path.expanduser("~"), ".m
 VOC = os.path.join(HOME, "Kim_Vocal_2.onnx")
 ASR_NAME = "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12"
 ASR = os.path.join(HOME, ASR_NAME)
-URLS = {VOC: "https://github.com/TRvlvr/model_repo/releases/download/all_public_uvr_models/Kim_Vocal_2.onnx",
+TAG_NAME = "sherpa-onnx-ced-base-audio-tagging-2024-04-19"; TAG = os.path.join(HOME, TAG_NAME)
+PIC = dict(depth=os.path.join(HOME, "depth_anything_v2_vits.onnx"), cut=os.path.join(HOME, "isnet-anime.onnx"), face=os.path.join(HOME, "face_detection_yunet_2023mar.onnx"))
+URLS = {TAG: f"https://github.com/k2-fsa/sherpa-onnx/releases/download/audio-tagging-models/{TAG_NAME}.tar.bz2",
+        PIC["depth"]: "https://github.com/fabio-sim/Depth-Anything-ONNX/releases/download/v2.0.0/depth_anything_v2_vits.onnx",
+        PIC["cut"]: "https://github.com/danielgatis/rembg/releases/download/v0.0.0/isnet-anime.onnx",
+        PIC["face"]: "https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx",
+        VOC: "https://github.com/TRvlvr/model_repo/releases/download/all_public_uvr_models/Kim_Vocal_2.onnx",
         ASR: f"https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/{ASR_NAME}.tar.bz2"}
 BN = str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
 TAAL_BN = {"keherwa": "কাহারবা", "dadra": "দাদরা"}
@@ -34,10 +42,10 @@ def doctor():
     ok = True
     for t, why in (("ffmpeg", "sound and video"), ("rubberband", "scale and loy change (rubberband-cli)")):
         f = shutil.which(t); ok &= bool(f); say(("OK   " if f else "MISS ") + t, "-", why)
-    for m in ("numpy", "scipy", "soundfile", "onnxruntime", "playwright", "yt_dlp"):
+    for m in ("numpy", "scipy", "soundfile", "onnxruntime", "playwright", "yt_dlp", "cv2"):
         try: __import__(m); say("OK   python", m)
         except ImportError: ok = False; say("MISS python", m, "-> pip install -r requirements.txt")
-    for p in (VOC, ASR): e = os.path.exists(p); ok &= e; say(("OK   " if e else "MISS ") + "model", os.path.basename(p), "" if e else "-> mashtube.py setup")
+    for p in URLS: e = os.path.exists(p); ok &= e; say(("OK   " if e else "MISS ") + "model", os.path.basename(p), "" if e else "-> mashtube.py setup")
     say("\nReady." if ok else "\nFix the MISS lines first."); return ok
 
 
@@ -105,25 +113,55 @@ def do_story(P, title, subtitle, brand, thanks, images):
     say("storyboard ready:", P + "/storyboard.json")
 
 
+def with_pictures(P, S):
+    """Turn the storyboard into the picture version when P/pictures has pictures."""
+    import pictures
+    F = P + "/pictures"
+    if not pictures.found(F): say("No character pictures yet: using scenery and simple drawn figures. For real characters run: mashtube.py pictures -p " + P); return S
+    S["pictures"], lent = pictures.attach(S, F, P + "/pictures/_ready", PIC); say(f"living pictures: {len(S['pictures'])}" + (". Borrowed for missing scenes: " + ", ".join(f"{a} uses {b}" for a, b in lent.items()) if lent else "")); return S
+
+
+def do_pictures(P, style):
+    import pictures
+    F = P + "/pictures"; os.makedirs(F, exist_ok=True); need, miss = pictures.write_list(load(P + "/storyboard.json"), F, P + "/pictures_to_make.md")
+    say(f"{len(need)} pictures needed, {len(need) - len(miss)} ready. Missing: {', '.join(miss) or 'none'}\nprompts: {P}/pictures_to_make.md" + (f"\nstyle picture to attach: {style}" if style else ""))
+
+
+def do_prompt(src, P, lang, theme, lyrics, extra):
+    import musicprompt as Q, tempfile
+    names = {"bn": "Bangla", "hi": "Hindi", "en": "English", "ur": "Urdu", "ta": "Tamil", "ne": "Nepali", "as": "Assamese", "ar": "Arabic"}; tmp = None; info = {}
+    if not os.path.exists(src):
+        import reference; tmp = tempfile.mkdtemp(); src, info = reference.sound(src, tmp)
+    try:
+        import tempfile as T; w = T.mkdtemp(); stems(src, w)
+        d = Q.study(src, TAG, w + "/voice.wav", w + "/music.wav", info or {"title": os.path.basename(src)}); shutil.rmtree(w, ignore_errors=True)
+    finally:
+        if tmp: shutil.rmtree(tmp, ignore_errors=True)
+    p = Q.write(d, names.get(lang or "bn", lang or "Bangla"), theme, open(lyrics, encoding="utf-8-sig").read() if lyrics else None, load(extra) if extra else None)
+    save(d, P + "/music_facts.json"); open(P + "/music_prompt.md", "w", encoding="utf8").write(Q.report(d, p)); say(Q.report(d, p)); say("saved", P + "/music_prompt.md")
+
+
 def do_render(P, name, fps):
     import render
-    S = load(P + "/storyboard.json"); say("filming", round(S["duration"] * fps), "frames"); render.film(S, P + "/film.mp4", fps)
+    S = with_pictures(P, load(P + "/storyboard.json")); say("filming", round(S["duration"] * fps), "frames"); render.film(S, P + "/film.mp4", fps)
     for a, t in (("karaoke", "Karaoke"), ("singalong", "Sing-along")): render.mux(P + "/film.mp4", f"{P}/{a}.wav", f"{P}/{name} - {t}.mp4", P + "/karaoke.srt"); say("done:", f"{P}/{name} - {t}.mp4")
 
 
 def main():
-    p = argparse.ArgumentParser(formatter_class=argparse.RawDescriptionHelpFormatter, description=__doc__); p.add_argument("cmd", choices="doctor setup ref srt match story stills render make lyrics".split()); p.add_argument("src", nargs="?")
+    p = argparse.ArgumentParser(formatter_class=argparse.RawDescriptionHelpFormatter, description=__doc__); p.add_argument("cmd", choices="doctor setup ref srt match story pictures prompt stills render make lyrics".split()); p.add_argument("src", nargs="?")
     p.add_argument("-p", "--project", default="mashtube_project"); p.add_argument("--lyrics"); p.add_argument("--ref"); p.add_argument("--lang"); p.add_argument("--title", default="কারাওকে"); p.add_argument("--artist", default="")
     p.add_argument("--subtitle", default="কারাওকে"); p.add_argument("--brand", default="MASHWOOD CREATIONS"); p.add_argument("--thanks", default="ধন্যবাদ"); p.add_argument("--images"); p.add_argument("--at", default="5"); p.add_argument("--fps", type=int, default=30); p.add_argument("--keep-taal", action="store_true", help="change scale and loy only")
-    p.add_argument("--no-check", action="store_true", help="keep the lyrics file order even where the singer differs")
+    p.add_argument("--style-image"); p.add_argument("--theme", default=""); p.add_argument("--facts", help="JSON with corrections for the music prompt: instruments, genre, mood, singer, era, production"); p.add_argument("--no-check", action="store_true", help="keep the lyrics file order even where the singer differs")
     a = p.parse_args(); P = a.project; os.makedirs(P, exist_ok=True); name = "".join(ch if ch.isalnum() or ch in " ._-" or 0x0980 <= ord(ch) <= 0x09FF else " " for ch in a.title).strip() or "karaoke"
     if a.cmd == "doctor": sys.exit(0 if doctor() else 1)
     if a.cmd == "setup": return setup()
-    if a.cmd in ("ref", "srt", "match", "make") and not a.src: p.error("give a file or link")
+    if a.cmd in ("ref", "srt", "match", "make", "prompt") and not a.src: p.error("give a file or link")
     if a.cmd in ("ref", "make") or (a.cmd == "match" and a.ref and not a.ref.endswith(".json")):
         import reference
         r = a.src if a.cmd == "ref" else a.ref
         if r and not r.endswith(".json"): x = reference.study(r, P + "/reference", a.lang or "bn"); say(f"reference: {x['bpm']} BPM, {x['taal']}, {x['key']['tonic']} {x['key']['mode']}"); a.ref = P + "/reference/ref.json"
+    if a.cmd == "prompt": return do_prompt(a.src, P, a.lang, a.theme, a.lyrics, a.facts)
+    if a.cmd == "pictures": return do_pictures(P, a.style_image)
     if a.cmd == "lyrics":
         import reference
         r = reference.find_lyrics(a.artist, a.title); 
@@ -134,7 +172,7 @@ def main():
     if a.cmd in ("story", "make"): do_story(P, a.title, a.subtitle, a.brand, a.thanks, a.images)
     if a.cmd == "stills":
         import render
-        for f in render.stills(load(P + "/storyboard.json"), [float(x) for x in a.at.split(",")], P): say(f)
+        for f in render.stills(with_pictures(P, load(P + "/storyboard.json")), [float(x) for x in a.at.split(",")], P): say(f)
     if a.cmd in ("render", "make"): do_render(P, name, a.fps)
 
 

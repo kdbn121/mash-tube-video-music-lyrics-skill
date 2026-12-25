@@ -1,14 +1,14 @@
 ---
 name: mash-tube-video-skill
-description: Make a karaoke or music video from a song, with word-timed subtitles, Bangla first. Use for "/mash-tube-video-skill", "make a karaoke video", "make .srt for my Bangla song", "same scale, loy, taal as this YouTube link", "lyric video from my mp3", in Bangla, Hindi, English or other languages. Reads a reference link or file (loy/BPM, taal, scale, captions, look), gives the user's song the same feel, writes .srt/.vtt/.lrc, draws scenes from the lyrics and exports MP4.
+description: Make a karaoke or music video from a song, with word-timed subtitles, Bangla first, or write a ready Suno / Mozart AI prompt from any song or link. Use for "/mash-tube-video-skill", "make a karaoke video", "make .srt for my Bangla song", "same scale, loy, taal as this YouTube link", "lyric video from my mp3", "what is the Suno prompt for this song", "find the instruments, loy, taal and singing style of this video", in Bangla, Hindi, English or other languages. Reads a reference link or file (loy/BPM, taal, scale, captions, look), gives the user's song the same feel, writes .srt/.vtt/.lrc, draws scenes from the lyrics and exports MP4.
 ---
 
 # MASH Tube Video Skill
 
-Song + lyrics + reference link in, finished karaoke video out. Everything runs on the machine you are on. `S` below is this folder's `scripts/`.
+Two jobs: (A) song + lyrics + reference link in, finished karaoke video out. (B) song or link in, ready music prompt out, see "Music prompt". Everything runs on the machine you are on. `S` below is this folder's `scripts/`.
 
 ## Before the first run
-`python S/mashtube.py doctor`, then install what it lists: `pip install -r requirements.txt`, ffmpeg, rubberband-cli, Chrome or `python -m playwright install chromium`. `python S/mashtube.py setup` downloads two models (about 430 MB, once). Tell the user the size before downloading on their computer.
+`python S/mashtube.py doctor`, then install what it lists: `pip install -r requirements.txt`, ffmpeg, rubberband-cli, Chrome or `python -m playwright install chromium`. `python S/mashtube.py setup` downloads the models (about 1 GB, once). Tell the user the size before downloading on their computer.
 
 ## What the user may give you
 | They give | You do |
@@ -25,13 +25,27 @@ Song + lyrics + reference link in, finished karaoke video out. Everything runs o
 2. **Subtitles.** `mashtube.py srt SONG --lyrics L.txt -p P`. Read the report. The engine compares every line with the voice and corrects the order where the singer sings something else. Tell the user every change. "Weak lines" need a look; `--no-check` keeps the file order.
 3. **Match.** `mashtube.py match SONG --ref P/reference/ref.json -p P`. It prints song, reference and measured result. All three numbers of the result must agree with the reference. If the taal families differ (6 beats against 8) the groove is rebuilt and a dholak-tabla layer is added; `--keep-taal` changes only scale and loy.
 4. **Storyboard.** `mashtube.py story -p P --title "..."`. Open `P/storyboard.json` and improve it: read the lyrics, understand the story, choose the scene, mood (`morning day dusk night`) and order for each shot. `references/scenes.md` lists the scenes and how to draw a new one. `--images FOLDER` mixes in the user's own pictures.
-5. **Look.** `mashtube.py stills -p P --at 5,60,120` and view them: readable lyrics, nothing cut off, right scene for the line. Fix, then
-6. **Render.** `mashtube.py render -p P` gives the karaoke version (no singer) and the sing-along version, 1920x1080, -14 LUFS, subtitles inside. On two CPU cores the filming takes about twice the length of the song.
+5. **Characters.** `mashtube.py pictures -p P [--style-image USER.jpg]` writes `P/pictures_to_make.md`: one ready prompt for every scene the video needs. The default look is grown-up, semi-realistic digital illustration. Never fall back to the simple drawn figures in a finished video unless the user asks for them: users find them childish.
+   - Make the pictures with the image maker the user prefers. All in one chat or with one fixed character text, so faces stay the same. If the user gave a style picture, attach it as style only, never copy the person in it.
+   - Save each as `P/pictures/SCENE.jpg`. `render` turns them into living pictures: people cut out, background rebuilt, depth, sway and nod on the beat, breathing, blinking, petals, rain, fireflies.
+   - Missing scenes borrow the closest finished picture. 12 to 20 pictures make a full song feel rich. Change the characters in `scenes/pictures.json`.
+   - Using the user's own account for an image maker, or many downloads, needs their yes first. If a site shows a bot check, stop and use another tool.
+6. **Look.** `mashtube.py stills -p P --at 5,60,120` and view them: readable lyrics, nothing cut off, right scene for the line. Fix, then
+7. **Render.** `mashtube.py render -p P` gives the karaoke version (no singer) and the sing-along version, 1920x1080, -14 LUFS, subtitles inside. On two CPU cores the filming takes about twice the length of the song.
 
-`mashtube.py make SONG --lyrics L.txt --ref LINK --title "..." -p P` does all six. Use it for a quick draft; use the steps for a finished piece.
+`mashtube.py make SONG --lyrics L.txt --ref LINK --title "..." -p P` does everything except the character pictures. Use it for a quick draft; use the steps for a finished piece.
+
+## Music prompt (Suno, Mozart AI and others)
+`mashtube.py prompt LINK_OR_FILE -p P [--lang hi] [--theme "..."] [--lyrics L.txt]` listens and writes `P/music_prompt.md`: Styles box, Exclude box, Lyrics box with section tags, a one-box version, and the facts behind them (loy, taal, scale, instruments, style, mood, singer type, range, glide, vibrato, long notes).
+1. Run it. If the link will not open, ask for the song file, or measure loy, taal and scale with the browser probe and say that instruments were not heard.
+2. Improve it: search the web for the song's year, genre and known instruments, listen to what the user says, and put corrections in a JSON file: `{"instruments":["dotara"],"genre":["Bangla modern folk"],"mood":["longing"],"era":"early 2000s","singer":"powerful male tenor lead vocal","production":"warm live band mix"}`. Run again with `--facts that.json`.
+3. Show the user the prompt boxes in full, ready to copy, then a short table: what was measured, what is a guess.
+4. Never put an artist name, song title or somebody else's lyrics into the prompt. Describe the sound. The result is a new song in that feel, not a copy.
+5. Suno limits: Styles 1000 characters (200 on v4 and older). Say when limits may have changed.
 
 ## Say it honestly
-- You cannot hear. Report what was measured (BPM, taal pulse, scale, timing error) and ask the user to listen to the first chorus.
+- You cannot hear. Instruments and singer come from a sound classifier; low scores are guesses.
+-  Report what was measured (BPM, taal pulse, scale, timing error) and ask the user to listen to the first chorus.
 - A scale move above 3 semitones or a changed taal can colour the voice. Offer the `--keep-taal` version as well.
 - Taal detection separates the 6-beat family (dadra) from the 8-beat family (keherwa). For jhaptal, rupak, teentaal and others say so and set it by ear with the user.
 - The reference is only measured. Never copy its audio, pictures, logo or lyrics into the user's video.

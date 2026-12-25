@@ -4,6 +4,7 @@ const other=(()=>{const o=document.createElement('canvas');o.width=W;o.height=H;
 async function init(d){J=d;shots=d.shots;const S=d.style||{};
   await Promise.all(['700 60px BD','400 60px GL'].map(f=>document.fonts.load(f,'দোলabc')));
   for(const s of shots)if(s.image&&!imgs[s.image]){const i=new Image();i.src=s.image;await i.decode();imgs[s.image]=i;}
+  await livingInit(d.pictures);
   c=document.getElementById('k').getContext('2d');layout();return shots.length;}
 function layout(){ // two lines on screen, like a studio karaoke track; the pair stays put while it is sung
   const L=J.lines;pages=[];const m=document.createElement('canvas').getContext('2d');const fam=(J.style&&J.style.font)||'BD';
@@ -30,7 +31,7 @@ function brand(t){c.textAlign='right';c.font='700 30px BD';c.fillStyle='rgba(0,0
 function big(txt,x,y,fs,font,f,k,st='#5a0d20',lw=22){c.save();c.translate(x,y);c.scale(k,k);c.font=font.replace('$',fs);c.textAlign='center';c.lineJoin='round';c.strokeStyle=st;c.lineWidth=lw;c.strokeText(txt,0,0);c.fillStyle=f;c.fillText(txt,0,0);c.restore();}
 function title(t){const e=J.titleEnd;if(t<e+.6){const a=clamp((e+.6-t)/.6);c.globalAlpha=a;const k=back((t-.6)/.9);if(t>.6){c.save();c.translate(0,-60*(1-a));big(J.title,960,400+8*sin(t*2),210,'400 $px GL',lin(0,-170,0,30,'#fff6c8','#ffc23a','#ff7a2e'),max(.01,k));if(t>1.6)big(J.subtitle,960,560,64,'800 $px BD','#fff',back((t-1.6)/.7),'#5a0d20',14);if(t>2.4&&J.facts)big(J.facts,960,650,40,'700 $px BD','#ffe9b8',back((t-2.4)/.7),'#5a0d20',10);c.restore();}c.globalAlpha=1;}
   const end=J.duration-J.outro;if(t>end){const u=clamp((t-end)/1);big(J.thanks,960,430,130,'400 $px GL',lin(0,-110,0,20,'#fff6c8','#ffc23a'),max(.01,back(u)));big(J.brand,960,560,58,'800 $px BD','#fff',max(.01,back((t-end-.7)/1)),'#5a0d20',14);}}
-function shot(s,t,canvas){const p=c;if(canvas)c=canvas.getContext('2d');c.save();c.setTransform(1,0,0,1,0,0);const l=t-s.start,u=clamp(l/(s.end-s.start));SC[s.scene](t,u,{mood:s.mood,v:s.v||0,b:(t-J.first)/J.beat,l,img:s.image&&imgs[s.image]});c.restore();if(canvas)c=p;}
+function shot(s,t,canvas){const p=c;if(canvas)c=canvas.getContext('2d');c.save();c.setTransform(1,0,0,1,0,0);const l=t-s.start,u=clamp(l/(s.end-s.start));const D={mood:s.mood,v:s.v||0,b:(t-J.first)/J.beat,l,img:s.image&&imgs[s.image]};if(s.picture&&LV.pics[s.picture])living(s.picture,s.scene,t,u,D);else SC[s.scene](t,u,D);c.restore();if(canvas)c=p;}
 function frame(t){let i=0;while(i<shots.length-1&&t>=shots[i+1].start)i++;const s=shots[i],l=t-s.start,x=.34;c.setTransform(1,0,0,1,0,0);
   if(i>0&&l<x){shot(shots[i-1],t);shot(s,t,other);const k=ease(l/x);c.save();const m=i%3;c.beginPath();if(m===0){c.arc(960,480,k*1250,0,TAU);}else if(m===1){const e=k*2500-300;c.moveTo(-10,-10);c.lineTo(e+300,-10);c.lineTo(e,H+10);c.lineTo(-10,H+10);}else{const e=W-(k*2500-300);c.moveTo(W+10,-10);c.lineTo(e-300,-10);c.lineTo(e,H+10);c.lineTo(W+10,H+10);}c.closePath();c.clip();c.drawImage(other,0,0);c.restore();
     if(m){const e=m===1?k*2500-300:W-(k*2500-300);for(let q=0;q<14;q++){const yy=q*84,ex=e+(m===1?1:-1)*(300-yy*.277);flower(ex+20*R(q),yy,34+20*R(q,2),q%2?ROSE:MARI,'#ffd24a',6,t*4+q);}}else for(let q=0;q<22;q++){const a=q*TAU/22+t;flower(960+cos(a)*k*1250,480+sin(a)*k*1250,40,q%2?ROSE:MARI,'#ffd24a',6,t*4);}}

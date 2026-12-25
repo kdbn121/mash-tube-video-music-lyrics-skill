@@ -7,4 +7,7 @@
 5. [x] Scene kit, 20 scenes, karaoke panel, storyboard from lyrics
 6. [x] Render: karaoke and sing-along MP4
 7. [x] Explainer video, README, plugin files
-8. [ ] Next: more taals (jhaptal, rupak, teentaal), vertical 1080x1920 for Shorts and Reels
+8. [x] Living pictures: characters in the user's own art style, with depth, sway, blink
+9. [x] Music prompt maker for Suno and Mozart AI
+10. [ ] New karaoke film and explainer with the new characters
+11. [ ] Next: more taals (jhaptal, rupak, teentaal), vertical 1080x1920 for Shorts and Reels

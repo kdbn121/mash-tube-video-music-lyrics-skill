@@ -26,6 +26,14 @@ def study(src, out_dir, lang="bn", frames=True):
     finally: shutil.rmtree(tmp, ignore_errors=True)
 
 
+def sound(link, tmp):
+    """Sound of a link into a temporary folder, for measuring only. The caller deletes it."""
+    r = _ytdlp(["--no-playlist", "-f", "ba/b", "--write-info-json", "-o", tmp + "/snd.%(ext)s", link]); m = [f for f in glob.glob(tmp + "/snd.*") if not f.endswith(".json")]
+    if not m: raise SystemExit("Could not open the link from this computer.\n" + r.stderr[-400:] + "\nGive the song file instead, or use references/browser-probe.md for loy, taal and scale.")
+    j = glob.glob(tmp + "/*.info.json"); d = json.load(open(j[0], encoding="utf8")) if j else {}
+    return m[0], {k: d.get(k) for k in ("title", "uploader", "description", "tags")}
+
+
 def find_lyrics(artist, title, seconds=None):
     """Free lyric services: LRCLIB (often has times) then lyrics.ovh. Returns (text, is_timed) or None."""
     import urllib.parse, urllib.request
