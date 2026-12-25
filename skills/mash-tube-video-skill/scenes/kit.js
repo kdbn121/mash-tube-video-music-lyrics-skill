@@ -102,7 +102,7 @@ function headF(t,o={}){ // girl, front
   at(0,0,()=>path(o.neck||SKIN2,'M-27 50 L27 50 L31 142 L-31 142Z'),1,-(o.tilt||0));ell(-82,8,12,20,SKIN2);ell(82,8,12,20,SKIN2);face(o);
   path(nh,'M0 -100 C -52 -100 -92 -64 -86 4 C -80 -34 -52 -62 0 -78 C 52 -62 80 -34 86 4 C 92 -64 52 -100 0 -100Z');path(null,'M0 -98 L0 -78','#5b3a2f',3);
   jhumka(-84,28,t);jhumka(84,28,t);ell(0,-42,8,8,'#d3182c');
-  if(o.tikli){path(null,'M0 -96 L0 -66',GOLD[1],3);ell(0,-60,9,11,GOLD[1]);ell(0,-59,4,5,'#d3182c');}
+  
   if(o.nolok){c.strokeStyle=GOLD[1];c.lineWidth=4.5;c.beginPath();c.arc(0,52,11+(o.big||0),-.5,PI+.5);c.stroke();ell(0,64+(o.big||0),4.6,4.6,'#d3182c');}
   },1,o.tilt||0);}
 function headM(t,o={}){at(0,0,()=>{at(0,0,()=>path(SKIN2,'M-31 50 L31 50 L37 152 L-37 152Z'),1,-(o.tilt||0));ell(-82,4,12,20,SKIN2);ell(82,4,12,20,SKIN2);face({...o,man:1,stache:1});

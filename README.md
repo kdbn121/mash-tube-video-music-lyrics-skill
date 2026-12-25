@@ -5,11 +5,21 @@
 **Your Bangla song goes in. A finished karaoke video comes out.**
 গান দিন, লিরিক্স দিন, একটা ইউটিউব লিংক দিন। কারাওকে ভিডিও নিন।
 
-[![Watch the explainer](docs/promo.gif)](docs/promo.mp4)
+![Eight Bangla words, each turning into its own moving scene: river, swing, market, moon, cuckoo, bangles, flowers, dance](docs/media/scenes.webp)
 
-[Watch the full explainer (56 s)](docs/promo.mp4) · [Install](#install) · [Use](#use) · [How it works](#how-it-works)
+[Install](#install) · [Use](#use) · [How it works](#how-it-works)
 
 </div>
+
+## Watch it
+
+[![Play the film: your Bangla song goes in](docs/media/promo-poster.jpg)](docs/promo.mp4)
+
+**[Play the film](docs/promo.mp4)** (56 seconds, with sound).
+
+## What comes out
+
+![A finished karaoke video, with the words filling with colour as they are sung](docs/media/karaoke.webp)
 
 `/mash-tube-video-skill` is a skill for Claude Code and other agents that read `SKILL.md`. It also works as a plain command line tool.
 
@@ -29,9 +39,19 @@
 - **Suno and Mozart AI prompts.** Point it at a song or link: it finds loy, taal, scale, instruments, style and singing style, and writes a prompt you can paste.
 - **Private and free.** Runs on your computer. No accounts, no fees per video.
 
+## Every word lands on the voice
+
+![Bangla words dropping into place under the sound wave](docs/media/timing.webp)
+
 ## Tune it by ear
 
-![The tuner: Loy, Taal and Scale cards with a list open](docs/tuner.png)
+[![Play the tuner film](docs/media/tuner-poster.jpg)](docs/media/tuner-film.mp4)
+
+**[Play the tuner film](docs/media/tuner-film.mp4)** (53 seconds, no sound). It is the real tuner, with a song made by `demo/make_song.py`.
+
+| Turn any part up, down or off | Change taal, loy and scale while it plays |
+|---|---|
+| ![The singer is taken out, then the bass plays alone](docs/media/mixer.webp) | ![Khemta is picked from the list and the bols change on the beat](docs/media/taal.webp) |
 
 `python scripts/mashtube.py tune -p my_project --ref ref.json --title "My song"` makes one page with your song in it. Open it in Chrome or Edge, press play, click a card and pick from the list. The song changes while it plays.
 
