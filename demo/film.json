@@ -1,0 +1,79 @@
+{
+ "title": "MASH Tube|Video Skill",
+ "colors": [
+  "#0a5cff",
+  "#05ffbd"
+ ],
+ "cool": true,
+ "sound": true,
+ "scenes": [
+  {
+   "seconds": 4.8,
+   "world": "structure",
+   "big": "গান দিন।\nকারাওকে নিন।",
+   "style": [
+    "chisel",
+    "steel"
+   ],
+   "color": [
+    null,
+    "orange"
+   ]
+  },
+  {
+   "seconds": 6.8,
+   "world": "metal",
+   "cards": [
+    [
+     "Loy",
+     "The beat, from 50 to 180."
+    ],
+    [
+     "Taal",
+     "26 to choose from."
+    ],
+    [
+     "Scale",
+     "24 to choose from."
+    ]
+   ],
+   "cardColor": "red"
+  },
+  {
+   "seconds": 10.6,
+   "world": "ribs",
+   "screen": "mixer.mp4",
+   "text": "Take the *singer* out.",
+   "accent": "orange"
+  },
+  {
+   "seconds": 10.8,
+   "world": "ribs",
+   "screen": "taal.mp4",
+   "text": "Change the *taal* while it plays.",
+   "accent": "gold"
+  },
+  {
+   "seconds": 6.2,
+   "world": "ribs",
+   "screen": "karaoke.mp4",
+   "text": "Each word *lights up*.",
+   "accent": "gold"
+  },
+  {
+   "seconds": 5,
+   "world": "metal",
+   "big": "MASH Tube\nVideo Skill",
+   "style": [
+    "steel",
+    "gloss"
+   ],
+   "color": [
+    null,
+    "red"
+   ],
+   "text": "Free and open source. MASHWOOD CREATIONS",
+   "small": true
+  }
+ ]
+}

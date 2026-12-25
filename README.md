@@ -11,23 +11,21 @@
 
 </div>
 
-<!-- space:start -->
-## Step inside
+<!-- film:start -->
+## See it in glass
 
-https://github.com/user-attachments/assets/74db51fb-3e48-47ca-881c-a8fd3ff7d597
+https://github.com/user-attachments/assets/3e127dfe-90bb-4f01-a695-dfe0706bda36
 
-Turn the sound on. 24 seconds. [Download it in full size](https://github.com/kdbn121/mash-tube-video-music-lyrics-skill/raw/main/docs/media/space.mp4).
+Turn the sound on. 44 seconds. The tuner is the real one, with a song made by `demo/make_song.py`. [Download it in full size](https://github.com/kdbn121/mash-tube-video-music-lyrics-skill/raw/main/docs/media/glass-film.mp4).
 
 | | |
 |---|---|
-| ![A song as a wave of golden light over a dark sea](docs/media/space-1.webp) | ![A flight through a tunnel of light to the Bangla word for song](docs/media/space-2.webp) |
-| **1. Your song**<br>Give it the song, and the lyrics if you have them. | **2. It dives into the beat**<br>It finds the loy, the taal and the scale, and where each word falls. |
-| ![The real tuner floats in space](docs/media/space-3.webp) | ![Two lines of Bangla turn gold from left to right](docs/media/space-4.webp) |
+| ![Give a song, take a karaoke video, in Bangla letters of blue and orange glass](docs/media/glass-1.webp) | ![Three glass signs: loy, taal and scale](docs/media/glass-2.webp) |
+| **1. Your song**<br>Give it the song, and the lyrics if you have them. | **2. It finds the beat**<br>The loy, the taal and the scale, and where each word falls. |
+| ![The singer is taken out in the real tuner](docs/media/glass-3.webp) | ![Bangla words fill with gold on a picture of a woman on a swing](docs/media/glass-4.webp) |
 | **3. Tune every part**<br>Turn the singer, drums or bass up and down by ear. | **4. Each word lights up**<br>The words fill with colour as they are sung. |
 
-The light shapes are drawn. The floating screen is the real one, with real clicks.
-
-<!-- space:end -->
+<!-- film:end -->
 
 ## Watch it
 
@@ -78,10 +76,6 @@ No box, no panel. Three lines at a time: the active one large and filling with g
 ![Bangla words dropping into place under the sound wave](docs/media/timing.webp)
 
 ## Tune it by ear
-
-https://github.com/user-attachments/assets/2b6ec490-04ab-45f8-8d47-85ae1d8b82cf
-
-53 seconds, no sound. It is the real tuner, with a song made by `demo/make_song.py`. [Download it in full size](https://github.com/kdbn121/mash-tube-video-music-lyrics-skill/raw/main/docs/media/tuner-film.mp4).
 
 | Turn any part up, down or off | Change taal, loy and scale while it plays |
 |---|---|
