@@ -11,6 +11,24 @@
 
 </div>
 
+<!-- space:start -->
+## Step inside
+
+https://github.com/user-attachments/assets/74db51fb-3e48-47ca-881c-a8fd3ff7d597
+
+Turn the sound on. 24 seconds. [Download it in full size](https://github.com/kdbn121/mash-tube-video-music-lyrics-skill/raw/main/docs/media/space.mp4).
+
+| | |
+|---|---|
+| ![A song as a wave of golden light over a dark sea](docs/media/space-1.webp) | ![A flight through a tunnel of light to the Bangla word for song](docs/media/space-2.webp) |
+| **1. Your song**<br>Give it the song, and the lyrics if you have them. | **2. It dives into the beat**<br>It finds the loy, the taal and the scale, and where each word falls. |
+| ![The real tuner floats in space](docs/media/space-3.webp) | ![Two lines of Bangla turn gold from left to right](docs/media/space-4.webp) |
+| **3. Tune every part**<br>Turn the singer, drums or bass up and down by ear. | **4. Each word lights up**<br>The words fill with colour as they are sung. |
+
+The light shapes are drawn. The floating screen is the real one, with real clicks.
+
+<!-- space:end -->
+
 ## Watch it
 
 [![Watch the 72 second explainer](docs/promo-poster.jpg)](docs/promo.mp4)
