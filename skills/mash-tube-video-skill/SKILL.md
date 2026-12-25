@@ -23,11 +23,14 @@ Two jobs: (A) song + lyrics + reference link in, finished karaoke video out. (B)
 ## The run
 1. **Reference.** `mashtube.py ref LINK -p P` gives `P/reference/ref.json`, captions if the video has any, and six stills. Look at the stills: lines on screen, colours, sweep. If the link will not open, follow `references/browser-probe.md`.
 2. **Subtitles.** `mashtube.py srt SONG --lyrics L.txt -p P`. Read the report. The engine compares every line with the voice and corrects the order where the singer sings something else. Tell the user every change. "Weak lines" need a look; `--no-check` keeps the file order.
-3. **Match.** `mashtube.py match SONG --ref P/reference/ref.json -p P`. It prints song, reference and measured result. All three numbers of the result must agree with the reference. If the taal families differ (6 beats against 8) the groove is rebuilt and a dholak-tabla layer is added; `--keep-taal` changes only scale and loy.
+3. **Match.** `mashtube.py match SONG --ref P/reference/ref.json -p P`. It prints song, reference and measured result. Loy and scale of the result must agree with the reference, and the taal too when it was changed. **Use `--keep-taal` by default:** the song keeps its own style, taal and instruments, and only loy and scale move to the reference. Leave it out only when the user clearly asks for a new taal: then, if the families differ (6 beats against 8), the groove is rebuilt and a dholak-tabla layer is added.
 4. **Storyboard.** `mashtube.py story -p P --title "..."`. Open `P/storyboard.json` and improve it: read the lyrics, understand the story, choose the scene, mood (`morning day dusk night`) and order for each shot. `references/scenes.md` lists the scenes and how to draw a new one. `--images FOLDER` mixes in the user's own pictures.
 5. **Characters.** `mashtube.py pictures -p P [--style-image USER.jpg]` writes `P/pictures_to_make.md`: one ready prompt for every scene the video needs. The default look is grown-up, semi-realistic digital illustration. Never fall back to the simple drawn figures in a finished video unless the user asks for them: users find them childish.
    - Make the pictures with the image maker the user prefers. All in one chat or with one fixed character text, so faces stay the same. If the user gave a style picture, attach it as style only, never copy the person in it.
    - Save each as `P/pictures/SCENE.jpg`. `render` turns them into living pictures: people cut out, background rebuilt, depth, sway and nod on the beat, breathing, blinking, petals, rain, fireflies.
+   - **House rule: never sindoor.** No character ever has sindoor (red vermilion in the hair parting), in pictures, drawings or prompts. Every picture prompt ends with the "never" line from `scenes/pictures.json`. Zoom in on the hair of every finished picture; if there is any red in the parting, have it redone before using it.
+   - Look at a still of every scene. If part of a person is cut away (a flower in the hand, swing ropes, dark cloth), or the background was cut out with them, add `P/pictures/helpers.json`, see `references/scenes.md`.
+   - A little red left in a parting can also be recoloured to plain skin brown instead of making the picture again.
    - Missing scenes borrow the closest finished picture. 12 to 20 pictures make a full song feel rich. Change the characters in `scenes/pictures.json`.
    - Using the user's own account for an image maker, or many downloads, needs their yes first. If a site shows a bot check, stop and use another tool.
 6. **Look.** `mashtube.py stills -p P --at 5,60,120` and view them: readable lyrics, nothing cut off, right scene for the line. Fix, then
@@ -45,8 +48,8 @@ Two jobs: (A) song + lyrics + reference link in, finished karaoke video out. (B)
 
 ## Say it honestly
 - You cannot hear. Instruments and singer come from a sound classifier; low scores are guesses.
--  Report what was measured (BPM, taal pulse, scale, timing error) and ask the user to listen to the first chorus.
-- A scale move above 3 semitones or a changed taal can colour the voice. Offer the `--keep-taal` version as well.
+- Report what was measured (BPM, taal pulse, scale, timing error) and ask the user to listen to the first chorus.
+- A scale move above 3 semitones or a changed taal can colour the voice. Say so.
 - Taal detection separates the 6-beat family (dadra) from the 8-beat family (keherwa). For jhaptal, rupak, teentaal and others say so and set it by ear with the user.
 - The reference is only measured. Never copy its audio, pictures, logo or lyrics into the user's video.
 - The user needs the right to use the song they upload. Say it once when it is someone else's song.

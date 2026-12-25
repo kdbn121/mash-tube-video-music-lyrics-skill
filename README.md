@@ -23,7 +23,7 @@
 
 - **Bangla first.** Reads and writes Bangla script, keeps conjuncts whole, times every word. The speech model covers 1600+ languages, so Hindi, English and others use the same engine.
 - **Checks the lyrics against the voice.** Singers repeat, skip and swap verses. The engine scores every line in every slot and corrects the order.
-- **Scale, loy and taal.** Measures the reference, moves your song to it, then measures again and prints both.
+- **Scale, loy and taal.** Measures the reference, moves your song to it, then measures again and prints both. With `--keep-taal` your song keeps its own style and only the speed and scale move.
 - **Scenes from your words.** দোল brings a swing, হাট a village market, চাঁদ a moonlit river. 20 scenes, cut on the beat.
 - **Living pictures.** Give it character pictures in your own art style. People sway, breathe, nod on the beat and blink, with real depth behind them. It writes the picture prompts for you.
 - **Suno and Mozart AI prompts.** Point it at a song or link: it finds loy, taal, scale, instruments, style and singing style, and writes a prompt you can paste.
@@ -36,10 +36,10 @@
 | | Reference | Song before | Song after |
 |---|---|---|---|
 | Loy | 96.1 BPM | 111.0 BPM | 96.1 BPM |
-| Taal | keherwa (8) | dadra (6) | keherwa (8) |
+| Taal | keherwa (8) | dadra (6) | dadra (6), kept with `--keep-taal` |
 | Scale | F# minor | D minor | F# minor |
 
-57 lines in the file, 56 sung. The engine found that the singer sang a different verse at 4:00 and corrected three lines. When the converted voice was timed again from scratch, 90% of the 227 words landed within 20 ms of the subtitles.
+57 lines in the file, 56 sung. The engine found that the singer sang a different verse at 4:00 and corrected three lines. When a converted voice was timed again from scratch, 90% of the 227 words landed within 20 ms of the subtitles.
 
 ## Install
 
@@ -81,11 +81,11 @@ You get a Styles box, an Exclude box, a Lyrics box with section tags and a one-b
 ```
 python mashtube.py pictures -p my_video --style-image my_style.jpg
 ```
-Make the listed pictures in any image maker, save them in `my_video/pictures`, then run `render`.
+Make the listed pictures in any image maker, save them in `my_video/pictures`, then run `render`. People are cut out of the picture and move; `pictures/helpers.json` fixes a cut-out by hand when needed. Characters never wear sindoor.
 
 | Option | What it does |
 |---|---|
-| `--keep-taal` | change scale and loy, keep the song's own taal |
+| `--keep-taal` | keep the song's own style and taal, change only scale and loy |
 | `--images FOLDER` | mix your own pictures into the video |
 | `--no-check` | keep the lyrics exactly as written |
 | `--brand "NAME"` | your name in the corner |

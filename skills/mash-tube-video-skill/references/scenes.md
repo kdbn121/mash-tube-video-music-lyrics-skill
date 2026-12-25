@@ -22,4 +22,13 @@ Words are linked to scenes in `scenes/words.json`.
 
 ## Draw a new scene
 Add a function to `SC` in `scenes/scenes.js`: `name(t,u,D){ ... }`. `t` = seconds of the film, `u` = 0 to 1 through the shot, `D.b` = beats so far (use it so movement follows the loy), `D.mood`, `D.v`, `D.l` = seconds into the shot. The stage is 1920x1080; lyrics cover y 764 to 1054. Reuse `kit.js`: `sky hills treeline water hut banyan boat palm lantern flower bird bee bustF bustM sitGirl standGirl standMan backHead sparkles petals hearts`. Then add its words to `words.json` and check with `mashtube.py stills`.
-Draw original people and places only, no film characters, logos or real people.
+No character ever wears sindoor. Draw original people and places only, no film characters, logos or real people.
+
+## Help the cut-out: `pictures/helpers.json`
+Only for pictures where the stills show a fault. Points on a 960x540 grid. Delete `pictures/_ready/SCENE*` after a change.
+```json
+{"swing":{"strokes":[[24,[[272,28],[281,280],[286,372]]]]},
+ "dopati":{"add":[[[530,262],[588,262],[570,345]]]},
+ "haat":{"only":[[425,100],[550,95],[640,260],[560,540],[320,540]]}}
+```
+`strokes` = line width and points, `add` = an area: always part of the person. `only` = a rough outline around the person, for when the background gets cut out too.

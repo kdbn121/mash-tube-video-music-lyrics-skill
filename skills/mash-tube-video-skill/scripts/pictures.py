@@ -14,7 +14,7 @@ def needed(story): return list(dict.fromkeys(s["scene"] for s in story["shots"] 
 
 def prompt(scene, first=False):
     who, what = ART["scenes"][scene]; c = " ".join(ART[k] + "." for k, q in (("girl", "g"), ("boy", "b")) if q in who or first)
-    return f"Wide 16:9 illustration, {ART['style']}. {c} Scene: {what}. Faces and the main subject in the upper two thirds. No text, no letters, no border."
+    return f"Wide 16:9 illustration, {ART['style']}. {c} Scene: {what}. Faces and the main subject in the upper two thirds. No text, no letters, no border. Important: {ART['never']}."
 
 
 def write_list(story, folder, out):
@@ -29,7 +29,7 @@ def attach(story, folder, cache, models):
     import living
     have = found(folder); info = {}
     for n, f in have.items(): info[n] = living.prepare(f, cache, models, flat=n in ART["scenes"] and ART["scenes"][n][0] == "" and n != "anklet")
-    kin = {"smile": ["ribbon", "nolok", "gold"], "sit": ["maan"], "churi": ["gold", "haat"], "dance": ["swing", "ribbon", "dopati"], "river": ["haat", "title"], "lonely": ["moon"], "title": ["dalim", "swing"], "nolok": ["gold"], "khopa": ["comb"], "ribbon": ["dopati"], "bird": ["dalim"], "comb": ["khopa"], "moon": ["swing"]}
+    kin = {"smile": ["ribbon", "nolok", "gold"], "sit": ["maan"], "churi": ["gold", "haat"], "dance": ["swing", "ribbon", "dopati"], "river": ["ribbon", "swing", "haat"], "lonely": ["moon"], "title": ["dalim", "swing"], "nolok": ["gold"], "khopa": ["comb"], "ribbon": ["dopati"], "bird": ["dalim"], "comb": ["khopa"], "moon": ["swing"]}
     last = None; borrowed = {}
     names = list(have)
     for s in story["shots"]:

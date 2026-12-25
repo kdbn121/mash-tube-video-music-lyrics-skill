@@ -32,6 +32,28 @@ def people(im, model):
     return np.clip((m - .12) / .76, 0, 1)
 
 
+def firm(im, m, tip=None):
+    """No half-seen people: every unsure spot is decided by colour and edges, so nobody turns into a ghost and a flower in the hand stays."""
+    k = 2; s = cv2.resize(im, (W // k, H // k), interpolation=cv2.INTER_AREA); q = cv2.resize(m, (W // k, H // k), interpolation=cv2.INTER_AREA)
+    tip = tip or {}; must = np.zeros((H // k, W // k), "u1")
+    for a in tip.get("add", []): cv2.fillPoly(must, [np.array(a, "i4")], 1)
+    for w, a in tip.get("strokes", []): cv2.polylines(must, [np.array(a, "i4")], False, 1, int(w), cv2.LINE_AA)
+    if tip.get("only"): o = np.zeros_like(must); cv2.fillPoly(o, [np.array(tip["only"], "i4")], 1); q = np.where(o > 0, np.minimum(q, .84), 0); q[cv2.erode(o, np.ones((41, 41), "u1")) > 0] = 1
+    if not (q > .85).any(): return m
+    g = np.where(q > .85, 1, np.where(q > .30, 3, np.where(q > .06, 2, 0))).astype("u1")
+    near = cv2.dilate((q > .5).astype("u1"), np.ones((9, 9), "u1")); g[(g == 0) & (near > 0)] = 2
+    b, f = np.zeros((1, 65)), np.zeros((1, 65)); cv2.grabCut(s, g, None, b, f, 4, cv2.GC_INIT_WITH_MASK); r = ((g == 1) | (g == 3)).astype("u1")
+    r = cv2.morphologyEx(cv2.morphologyEx(r, cv2.MORPH_OPEN, np.ones((3, 3), "u1")), cv2.MORPH_CLOSE, np.ones((5, 5), "u1")); r[q > .85] = 1
+    n, lab, st, _ = cv2.connectedComponentsWithStats(r); big = st[1:, 4].max() if n > 1 else 0
+    for i in range(1, n):
+        if st[i, 4] < max(60, big * .004) or st[i, 4] < big * .05 and (q[lab == i] > .85).mean() < .3: r[lab == i] = 0
+    inv, il, ist, _ = cv2.connectedComponentsWithStats(1 - r)            # close pinholes inside a person
+    for i in range(1, inv):
+        if ist[i, 4] < 250 and q[il == i].mean() > .2: r[il == i] = 1
+    r = np.maximum(r, must)
+    return np.clip((cv2.GaussianBlur(cv2.resize(r.astype("f"), (W, H), interpolation=cv2.INTER_CUBIC), (0, 0), 1.5) - .25) / .6, 0, 1)
+
+
 def faces(im, model):
     d = cv2.FaceDetectorYN.create(model, "", (W, H), .55, .3, 20); _, f = d.detect(im); out = []
     for r in (f if f is not None else []):
@@ -53,7 +75,11 @@ def prepare(path, out, models, flat=False):
     os.makedirs(out, exist_ok=True); name = os.path.splitext(os.path.basename(path))[0]; j = os.path.join(out, name + ".json")
     if os.path.exists(j) and os.path.getmtime(j) > os.path.getmtime(path): return json.load(open(j))
     im = cover(cv2.imdecode(np.fromfile(path, "u1"), 1)); f = faces(im, models["face"]); m = people(im, models["cut"]) if f and not flat else None
-    if m is not None and not .03 < (m > .5).mean() < .8: m = None
+    if m is not None:
+        hp = os.path.join(os.path.dirname(path), "helpers.json"); tip = json.load(open(hp, encoding="utf8")).get(name) if os.path.exists(hp) else None
+        m = firm(im, m, tip); on = lambda q: m[int(max(0, q["box"][1])):int(q["box"][1] + q["box"][3]), int(max(0, q["box"][0])):int(q["box"][0] + q["box"][2])]
+        f = [q for q in f if on(q).size and on(q).mean() > .6]            # a face outside the cut-out is a false find
+        if not .03 < (m > .5).mean() < .8: m = None
     d = depth(im, models["depth"]); info = dict(name=name, faces=[], layers=1 if m is None else 2)
     if m is not None:
         # rebuild what is behind the people: fill at small size, then soften, so edges never show a ghost

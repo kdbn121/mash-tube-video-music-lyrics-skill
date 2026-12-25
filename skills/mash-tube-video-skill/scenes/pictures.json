@@ -1,6 +1,7 @@
 {"_help":"Art direction for the people in the video. Change style, maya and rifat here for another look or other characters.",
 "style":"polished modern digital illustration, semi-realistic, smooth soft shading, crisp clean edges, grown-up realistic body proportions, natural detailed adult face, rich teal and warm golden light, editorial quality, not childish, not chibi, not flat cartoon",
-"girl":"MAYA: Bengali woman, 26, warm brown skin, large dark eyes, natural eyebrows, black hair in a low bun with white jasmine flowers, small red bindi, gold jhumka earrings, thin gold nose ring, red saree with gold border and red full blouse",
+"never":"plain bare hair parting, no sindoor, no vermilion, no red powder or red line in the hair",
+"girl":"MAYA: Bengali woman, 26, warm brown skin, large dark eyes, natural eyebrows, black hair in a low bun with white jasmine flowers, plain natural bare hair parting, small red bindi, gold jhumka earrings, thin gold nose ring, red saree with gold border and red full blouse",
 "boy":"RIFAT: Bengali man, 29, short wavy black hair, light trimmed beard, cream panjabi with a red checked gamcha on the shoulder",
 "scenes":{
 "title":["","opening landscape without people, wide Bangladeshi river village at sunrise, empty decorated wooden boat, palm trees, thatched huts, white kash grass, large calm open sky in the upper half for a title"],
@@ -14,7 +15,7 @@
 "dalim":["","no people, close view of a pomegranate branch with bright red blossoms and two ripe pomegranates, honey bees gathering nectar, soft green village background, morning sun"],
 "bird":["g","a grey Indian cuckoo singing on a blossoming branch in the left foreground, Maya on the right on her veranda, silent and a little sulky, eyes lowered, morning light"],
 "anklet":["","close view of a woman's dancing feet with red alta dye and gold anklets with tiny bells, hem of a red saree swirling, white alpona pattern on the courtyard floor"],
-"gold":["g","Maya in a purple silk saree with layered gold necklaces, gold bangles and a tikli on her forehead, touching her necklace, proud happy smile, warm glowing oil lamps behind"],
+"gold":["g","Maya in a purple silk saree with layered gold necklaces, gold bangles, touching her necklace, proud happy smile, warm glowing oil lamps behind"],
 "nolok":["g","close portrait of Maya wearing a traditional gold nolok nose ring, shy smile, eyes looking to the side, green saree draped lightly over her hair, soft glowing background"],
 "moon":["g","night, Maya in a deep blue saree on a riverside veranda looking up at a huge full moon and many bright stars, moonlight on her face and on the river, fireflies"],
 "lonely":["b","rainy night, Rifat sitting alone in a small wooden boat on a dark river, sad longing face, wet hair, one lantern glowing beside him, far away a lit hut on the bank"],
