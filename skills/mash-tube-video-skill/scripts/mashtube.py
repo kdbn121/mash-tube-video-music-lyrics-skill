@@ -6,6 +6,8 @@
   python mashtube.py ref   LINK_OR_FILE -p P                 loy, taal, scale, captions and look of a reference
   python mashtube.py srt   SONG [--lyrics L.txt] -p P        make .srt .vtt .lrc (no lyrics file = listen and write)
   python mashtube.py match SONG --ref ref.json -p P          give the song the scale, loy and taal of the reference
+  python mashtube.py tune  -p P --ref ref.json               live page: change loy, taal and scale while the song plays, save your choice
+  python mashtube.py match SONG --choice P/choice.json -p P  make the song from the saved choice
   python mashtube.py story -p P --title "..."                build P/storyboard.json (edit it freely)
   python mashtube.py pictures -p P --style-image MY.jpg      list of character pictures to make, with ready prompts
   python mashtube.py prompt LINK_OR_FILE -p P                ready prompt for Suno, Mozart AI and others
@@ -29,7 +31,6 @@ URLS = {TAG: f"https://github.com/k2-fsa/sherpa-onnx/releases/download/audio-tag
         VOC: "https://github.com/TRvlvr/model_repo/releases/download/all_public_uvr_models/Kim_Vocal_2.onnx",
         ASR: f"https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/{ASR_NAME}.tar.bz2"}
 BN = str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
-TAAL_BN = {"keherwa": "কাহারবা", "dadra": "দাদরা"}
 SUR = {"C": "C", "C#": "C#", "D": "D", "D#": "D#", "E": "E", "F": "F", "F#": "F#", "G": "G", "G#": "G#", "A": "A", "A#": "A#", "B": "B"}
 
 
@@ -86,28 +87,39 @@ def do_srt(song, lyrics, P, lang=None, check=True):
     return L
 
 
-def do_match(song, ref, P, keep_taal=False):
+def wanted(a, r, choice, keep_taal, sam):
+    """What the song should become: a saved choice from the tuner, or a reference."""
+    import match as M
+    if choice:
+        c = load(choice); own = c.get("taal", "own") == "own"
+        return dict(bpm=c["bpm"], semitones=c["semitones"], key=dict(c["key"]), pc=c["key"]["pc"], taal=a["taal"] if own else c["taal"], reshape=not own, tabla=c.get("tabla", 0), sam=c.get("sam", sam))
+    keep = keep_taal or r["taal"] == a["taal"]; s = M.semitones(a["key"], r["key"]) if r.get("key") else 0
+    pc = (a["key"]["pc"] + s) % 12; import beats as B
+    return dict(bpm=r["bpm"], semitones=s, key=dict(tonic=B.NAMES[pc], mode=a["key"]["mode"], pc=pc), pc=pc, taal=a["taal"] if keep else r["taal"], reshape=not keep, tabla=0 if keep else .42, sam=sam)
+
+
+def do_match(song, ref, P, keep_taal=False, choice=None):
     import beats as B, match as M, srtengine as E, numpy as np, soundfile as sf
-    stems(song, P); a = B.analyse(song); save(a, P + "/song.json")
-    r = load(ref) if ref else {k: a[k] for k in ("bpm", "taal", "key")}
-    say(f"song      {a['bpm']} BPM  {a['taal']}  {a['key']['tonic']} {a['key']['mode']}\nreference {r['bpm']} BPM  {r['taal']}  {r['key']['tonic']} {r['key']['mode']}")
-    tgt = dict(r, taal=a["taal"]) if keep_taal else r
-    if ref: c = M.convert(P + "/music.wav", P + "/voice.wav", a, tgt, P, sf.info(P + "/song.wav").duration)
-    else: d = sf.info(P + "/song.wav").duration; c = dict(music=P + "/music.wav", voice=P + "/voice.wav", map=[(0, 0), (d, d)], first=a["beats"][0], semis=0, retaal=False)
-    M.mix(c["music"], c["voice"], P, tgt["taal"], tgt["bpm"], tgt["key"]["pc"], c["first"] + 60 / tgt["bpm"], retaal=c["retaal"])
+    stems(song, P); a = load(P + "/song.json") if os.path.exists(P + "/song.json") else B.analyse(song); save(a, P + "/song.json")
+    sam = M.find_sam(load(P + "/lines.json") if os.path.exists(P + "/lines.json") else [], a["beats"]); d = sf.info(P + "/song.wav").duration
+    r = load(ref) if ref else {k: a[k] for k in ("bpm", "taal", "key")}; w = wanted(a, r, choice, keep_taal, sam)
+    say(f"song      {a['bpm']} BPM  {a['taal']}  {a['key']['tonic']} {a['key']['mode']}\n{'choice   ' if choice else 'reference'} {w['bpm']} BPM  {w['taal']}  {w['key']['tonic']} {w['key']['mode']}")
+    if ref or choice: c = M.convert(P + "/music.wav", P + "/voice.wav", a, w, P, d)
+    else: c = dict(music=P + "/music.wav", voice=P + "/voice.wav", map=[(0, 0), (d, d)], lead=a["beats"][0])
+    M.mix(c["music"], c["voice"], P, w, c["lead"])
     m = np.array(c["map"]); f = lambda x: round(float(np.interp(x, m[:, 0], m[:, 1])), 3)
     if os.path.exists(P + "/lines.json"):
         L = [dict(l, start=f(l["start"]), end=f(l["end"]), words=[dict(w, start=f(w["start"]), end=f(w["end"])) for w in l["words"]]) for l in load(P + "/lines.json")]
         save(L, P + "/lines_new.json"); E.write_srt(L, P + "/karaoke.srt"); E.write_vtt(L, P + "/karaoke.vtt"); E.write_lrc(L, P + "/karaoke.lrc")
     b = B.analyse(P + "/karaoke.wav"); b.pop("beats")
-    save(dict(bpm=tgt["bpm"], taal=tgt["taal"], key=tgt["key"], first=c["first"], semitones=c["semis"], measured_after=b), P + "/match.json")
-    say(f"result    {b['bpm']} BPM  {b['taal']}  {b['key']['tonic']} {b['key']['mode']}   (moved {c['semis']:+d} semitones)")
+    save(dict(bpm=w["bpm"], taal=w["taal"], key=w["key"], first=c["lead"], sam=w["sam"], tabla=w["tabla"], semitones=w["semitones"], measured_after=b), P + "/match.json")
+    say(f"result    {b['bpm']} BPM  pulse {b['taal']}  {b['key']['tonic']} {b['key']['mode']}   (moved {w['semitones']:+d} semitones)")
 
 
 def do_story(P, title, subtitle, brand, thanks, images):
-    import story, soundfile as sf
+    import story, beats as B, soundfile as sf
     m = load(P + "/match.json"); k = m["key"]
-    facts = f"লয় {str(round(m['bpm'])).translate(BN)} BPM  •  তাল {TAAL_BN.get(m['taal'], m['taal'])}  •  স্কেল {k['tonic']} {'মাইনর' if k['mode'] == 'minor' else 'মেজর'}"
+    facts = f"লয় {str(round(m['bpm'])).translate(BN)} BPM  •  তাল {next((t['bn'] for t in B.taals()['taals'] if t['id'] == m['taal']), m['taal'])}  •  স্কেল {k['tonic']} {'মাইনর' if k['mode'] == 'minor' else 'মেজর'}"
     pics = ["file://" + os.path.abspath(os.path.join(images, f)) for f in sorted(os.listdir(images)) if f.lower().endswith((".jpg", ".jpeg", ".png", ".webp"))] if images else None
     save(story.build(load(P + "/lines_new.json"), sf.info(P + "/karaoke.wav").duration, m["bpm"], m["first"], title, subtitle, facts, brand, thanks, images=pics), P + "/storyboard.json")
     say("storyboard ready:", P + "/storyboard.json")
@@ -148,9 +160,9 @@ def do_render(P, name, fps):
 
 
 def main():
-    p = argparse.ArgumentParser(formatter_class=argparse.RawDescriptionHelpFormatter, description=__doc__); p.add_argument("cmd", choices="doctor setup ref srt match story pictures prompt stills render make lyrics".split()); p.add_argument("src", nargs="?")
+    p = argparse.ArgumentParser(formatter_class=argparse.RawDescriptionHelpFormatter, description=__doc__); p.add_argument("cmd", choices="doctor setup ref srt match tune story pictures prompt stills render make lyrics".split()); p.add_argument("src", nargs="?")
     p.add_argument("-p", "--project", default="mashtube_project"); p.add_argument("--lyrics"); p.add_argument("--ref"); p.add_argument("--lang"); p.add_argument("--title", default="কারাওকে"); p.add_argument("--artist", default="")
-    p.add_argument("--subtitle", default="কারাওকে"); p.add_argument("--brand", default="MASHWOOD CREATIONS"); p.add_argument("--thanks", default="ধন্যবাদ"); p.add_argument("--images"); p.add_argument("--at", default="5"); p.add_argument("--fps", type=int, default=30); p.add_argument("--keep-taal", action="store_true", help="change scale and loy only")
+    p.add_argument("--subtitle", default="কারাওকে"); p.add_argument("--brand", default="MASHWOOD CREATIONS"); p.add_argument("--thanks", default="ধন্যবাদ"); p.add_argument("--images"); p.add_argument("--at", default="5"); p.add_argument("--fps", type=int, default=30); p.add_argument("--choice", help="choice.json saved from the tuner"); p.add_argument("--serve", action="store_true", help="open the tuner here and save straight into the project"); p.add_argument("--keep-taal", action="store_true", help="change scale and loy only")
     p.add_argument("--style-image"); p.add_argument("--theme", default=""); p.add_argument("--facts", help="JSON with corrections for the music prompt: instruments, genre, mood, singer, era, production"); p.add_argument("--no-check", action="store_true", help="keep the lyrics file order even where the singer differs")
     a = p.parse_args(); P = a.project; os.makedirs(P, exist_ok=True); name = "".join(ch if ch.isalnum() or ch in " ._-" or 0x0980 <= ord(ch) <= 0x09FF else " " for ch in a.title).strip() or "karaoke"
     if a.cmd == "doctor": sys.exit(0 if doctor() else 1)
@@ -161,6 +173,8 @@ def main():
         r = a.src if a.cmd == "ref" else a.ref
         if r and not r.endswith(".json"): x = reference.study(r, P + "/reference", a.lang or "bn"); say(f"reference: {x['bpm']} BPM, {x['taal']}, {x['key']['tonic']} {x['key']['mode']}"); a.ref = P + "/reference/ref.json"
     if a.cmd == "prompt": return do_prompt(a.src, P, a.lang, a.theme, a.lyrics, a.facts)
+    if a.cmd == "tune":
+        import tune; f = tune.build(P, a.ref if a.ref and a.ref.endswith(".json") else None, a.title); say("tuner ready:", f); return tune.serve(P, f, say) if a.serve else None
     if a.cmd == "pictures": return do_pictures(P, a.style_image)
     if a.cmd == "lyrics":
         import reference
@@ -168,7 +182,7 @@ def main():
         if not r: sys.exit("No free lyrics found. Give a lyrics file, or run srt without one.")
         f = P + ("/found.lrc" if r[1] else "/found.txt"); open(f, "w", encoding="utf8").write(r[0]); return say("saved", f, "- lyrics belong to their writers, check you may use them")
     if a.cmd in ("srt", "make"): do_srt(a.src, a.lyrics, P, a.lang, not a.no_check)
-    if a.cmd in ("match", "make"): do_match(a.src, a.ref, P, a.keep_taal)
+    if a.cmd in ("match", "make"): do_match(a.src, a.ref, P, a.keep_taal, a.choice)
     if a.cmd in ("story", "make"): do_story(P, a.title, a.subtitle, a.brand, a.thanks, a.images)
     if a.cmd == "stills":
         import render

@@ -29,6 +29,19 @@
 - **Suno and Mozart AI prompts.** Point it at a song or link: it finds loy, taal, scale, instruments, style and singing style, and writes a prompt you can paste.
 - **Private and free.** Runs on your computer. No accounts, no fees per video.
 
+## Tune it by ear
+
+![The tuner: Loy, Taal and Scale cards with a list open](docs/tuner.png)
+
+`python scripts/mashtube.py tune -p my_project --ref ref.json --title "My song"` makes one page with your song in it. Open it in Chrome or Edge, press play, click a card and pick from the list. The song changes while it plays.
+
+- **Loy:** 50 to 180 beats a minute.
+- **Taal:** 26, with bols: popular, classical, Rabindrik and rare. "Fits" taals only add tabla. The others also reshape the beat of the song.
+- **Scale:** all 24 names, in a higher or lower voice.
+- Repeat a part, compare with the original, save as many choices as you like, download the song.
+
+Then `match SONG --choice choice.json` makes the final song, on the same beat as the page (within about 10 ms, measured).
+
 ## Measured on a real song
 
 `Dol Dol Doloni`, 4:23, with a karaoke track as reference:
@@ -113,6 +126,8 @@ flowchart LR
 - Use songs and lyrics you have the right to use. The reference is only measured, nothing from it is copied into your video.
 
 ## Credits
+
+- Live sound in the tuner: [Signalsmith Stretch](https://signalsmith-audio.co.uk/code/stretch), MIT. Taal bols checked against [geetabitan.com](https://www.geetabitan.com/taal/index.html) and [ragajunglism.org](https://ragajunglism.org/ragas/talas).
 
 The code here is original. Ideas were studied in these projects, no code was copied: [claude-video](https://github.com/bradautomates/claude-video), [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft), [hyperframes](https://github.com/heygen-com/hyperframes), [openmotion](https://github.com/nexu-io/openmotion), [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar), [ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill), [better-lyrics](https://github.com/better-lyrics/better-lyrics), [Lyricify](https://github.com/WXRIW/Lyricify-App), [LyricsX](https://github.com/ddddxxx/LyricsX), [lyrics.ovh](https://github.com/NTag/lyrics.ovh), [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [whisper.cpp](https://github.com/ggml-org/whisper.cpp), [Bunnys Caption](https://github.com/uday629/Bunnys-Caption-Plugin), [BanglaSongLyricsScraper](https://github.com/KhanShaheb34/BanglaSongLyricsScraper).
 

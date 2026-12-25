@@ -1,0 +1,1041 @@
+{
+"groups": [
+[
+"Popular",
+"জনপ্রিয়"
+],
+[
+"Classical",
+"শাস্ত্রীয়"
+],
+[
+"Rabindrik",
+"রাবীন্দ্রিক"
+],
+[
+"Rare",
+"বিরল"
+]
+],
+"bn": {
+"Dha": "ধা",
+"Dhin": "ধিন",
+"Dhi": "ধি",
+"Na": "না",
+"Tin": "তিন",
+"Ti": "তি",
+"Ta": "তা",
+"Tu": "তু",
+"Tun": "তুন",
+"Ge": "গে",
+"Gi": "গি",
+"Ka": "কা",
+"Kat": "কৎ",
+"Te": "তে",
+"Tete": "তেটে",
+"Kata": "কতা",
+"Gadi": "গদি",
+"Ghene": "ঘেনে",
+"Dhage": "ধাগে",
+"Tage": "তাগে",
+"Den": "দেন",
+"Dhe": "ধে",
+"Tirakita": "তেরেকেটে",
+"Kita": "কেটে",
+"Nage": "নাগে",
+"Dhidhi": "ধিধি",
+"Nadhi": "নাধি",
+"Dhina": "ধিনা",
+"Tina": "তিনা",
+"Take": "তাকে",
+"Kate": "কাটে",
+"Thun": "থুন",
+"Ga": "গা",
+"-": "-",
+"-Dha": "-ধা",
+"-Ta": "-তা"
+},
+"hits": {
+"Dha": [
+"Dha"
+],
+"Dhin": [
+"Dhi"
+],
+"Dhi": [
+"Dhi"
+],
+"Na": [
+"Na"
+],
+"Tin": [
+"Tu"
+],
+"Ti": [
+"Ti"
+],
+"Ta": [
+"Na"
+],
+"Tu": [
+"Tu"
+],
+"Tun": [
+"Tu"
+],
+"Thun": [
+"Tu"
+],
+"Ge": [
+"Ge"
+],
+"Gi": [
+"Ge"
+],
+"Ga": [
+"Ge"
+],
+"Ka": [
+"Ka"
+],
+"Kat": [
+"Ka"
+],
+"Te": [
+"Ti"
+],
+"Tete": [
+"Ti",
+"Ti"
+],
+"Kata": [
+"Ka",
+"Na"
+],
+"Gadi": [
+"Ge",
+"Dhi"
+],
+"Ghene": [
+"Ge",
+"Na"
+],
+"Dhage": [
+"Dha",
+"Ge"
+],
+"Tage": [
+"Na",
+"Ge"
+],
+"Den": [
+"Dhi"
+],
+"Dhe": [
+"Dhi"
+],
+"Tirakita": [
+"Ti",
+"Ti",
+"Ka",
+"Ti"
+],
+"Kita": [
+"Ka",
+"Ti"
+],
+"Nage": [
+"Na",
+"Ge"
+],
+"Dhidhi": [
+"Dhi",
+"Dhi"
+],
+"Nadhi": [
+"Na",
+"Dhi"
+],
+"Dhina": [
+"Dhi",
+"Na"
+],
+"Tina": [
+"Tu",
+"Na"
+],
+"Take": [
+"Na",
+"Ka"
+],
+"Kate": [
+"Ka",
+"Ti"
+],
+"-": [],
+"-Dha": [
+"",
+"Dha"
+],
+"-Ta": [
+"",
+"Na"
+]
+},
+"inner": {
+"3": {
+"2": [
+0,
+0.5,
+0.75
+],
+"3": [
+0,
+0.3333333333333333,
+0.6666666666666666
+],
+"4": [
+0,
+0.5,
+0.75
+],
+"5": [
+0,
+0.4,
+0.8
+],
+"6": [
+0,
+0.3333333333333333,
+0.6666666666666666
+]
+},
+"4": {
+"2": [
+0,
+0.25,
+0.5,
+0.75
+],
+"3": [
+0,
+0.16666666666666666,
+0.3333333333333333,
+0.6666666666666666
+],
+"4": [
+0,
+0.25,
+0.5,
+0.75
+],
+"5": [
+0,
+0.2,
+0.4,
+0.7
+],
+"6": [
+0,
+0.3333333333333333,
+0.5,
+0.8333333333333333
+]
+}
+},
+"taals": [
+{
+"id": "dadra",
+"en": "Dadra",
+"bn": "দাদরা",
+"group": 0,
+"vibhag": [
+3,
+3
+],
+"bols": [
+"Dha",
+"Dhi",
+"Na",
+"Dha",
+"Tu",
+"Na"
+],
+"beats": [
+3,
+3
+]
+},
+{
+"id": "keherwa",
+"en": "Keherwa",
+"bn": "কাহারবা",
+"group": 0,
+"vibhag": [
+4,
+4
+],
+"bols": [
+"Dha",
+"Ge",
+"Na",
+"Ti",
+"Na",
+"Ka",
+"Dhi",
+"Na"
+],
+"beats": [
+4,
+4
+]
+},
+{
+"id": "khemta",
+"en": "Khemta",
+"bn": "খেমটা",
+"group": 0,
+"vibhag": [
+3,
+3,
+3,
+3
+],
+"bols": [
+"Dha",
+"Te",
+"Te",
+"Na",
+"Dhi",
+"Na",
+"Te",
+"Te",
+"Dhi",
+"Na",
+"Dhi",
+"Na"
+],
+"beats": [
+3,
+3,
+3,
+3
+]
+},
+{
+"id": "rupak",
+"en": "Rupak",
+"bn": "রূপক",
+"group": 0,
+"vibhag": [
+3,
+2,
+2
+],
+"bols": [
+"Tin",
+"Tin",
+"Na",
+"Dhin",
+"Na",
+"Dhin",
+"Na"
+],
+"beats": [
+3,
+4
+]
+},
+{
+"id": "jhaptal",
+"en": "Jhaptal",
+"bn": "ঝাঁপতাল",
+"group": 0,
+"vibhag": [
+2,
+3,
+2,
+3
+],
+"bols": [
+"Dhin",
+"Na",
+"Dhin",
+"Dhin",
+"Na",
+"Tin",
+"Na",
+"Dhin",
+"Dhin",
+"Na"
+],
+"beats": [
+5,
+5
+]
+},
+{
+"id": "ektaal",
+"en": "Ektaal",
+"bn": "একতাল",
+"group": 0,
+"vibhag": [
+2,
+2,
+2,
+2,
+2,
+2
+],
+"bols": [
+"Dhin",
+"Dhin",
+"Dhage",
+"Tirakita",
+"Tu",
+"Na",
+"Kat",
+"Ta",
+"Dhage",
+"Tirakita",
+"Dhin",
+"Na"
+],
+"beats": [
+3,
+3,
+3,
+3
+]
+},
+{
+"id": "teentaal",
+"en": "Teentaal",
+"bn": "তিনতাল",
+"group": 0,
+"vibhag": [
+4,
+4,
+4,
+4
+],
+"bols": [
+"Dha",
+"Dhin",
+"Dhin",
+"Dha",
+"Dha",
+"Dhin",
+"Dhin",
+"Dha",
+"Dha",
+"Tin",
+"Tin",
+"Na",
+"Na",
+"Dhin",
+"Dhin",
+"Dha"
+],
+"beats": [
+4,
+4,
+4,
+4
+]
+},
+{
+"id": "addha",
+"en": "Addha (Sitarkhani)",
+"bn": "আদ্ধা",
+"group": 1,
+"vibhag": [
+4,
+4,
+4,
+4
+],
+"bols": [
+"Dha",
+"Dhin",
+"-",
+"Dha",
+"Dha",
+"Dhin",
+"-",
+"Dha",
+"Dha",
+"Tin",
+"-",
+"Na",
+"Na",
+"Dhin",
+"-",
+"Dha"
+],
+"beats": [
+4,
+4,
+4,
+4
+]
+},
+{
+"id": "tilwada",
+"en": "Tilwada",
+"bn": "তিলওয়াড়া",
+"group": 1,
+"vibhag": [
+4,
+4,
+4,
+4
+],
+"bols": [
+"Dha",
+"Tirakita",
+"Dhin",
+"Dhin",
+"Dha",
+"Dha",
+"Tin",
+"Tin",
+"Ta",
+"Tirakita",
+"Dhin",
+"Dhin",
+"Dha",
+"Dha",
+"Dhin",
+"Dhin"
+],
+"beats": [
+4,
+4,
+4,
+4
+]
+},
+{
+"id": "dipchandi",
+"en": "Dipchandi",
+"bn": "দীপচন্দী",
+"group": 1,
+"vibhag": [
+3,
+4,
+3,
+4
+],
+"bols": [
+"Dha",
+"Dhin",
+"-",
+"Dha",
+"Dha",
+"Tin",
+"-",
+"Ta",
+"Tin",
+"-",
+"Dha",
+"Dha",
+"Dhin",
+"-"
+],
+"beats": [
+3,
+4,
+3,
+4
+]
+},
+{
+"id": "jhumra",
+"en": "Jhumra",
+"bn": "ঝুমরা",
+"group": 1,
+"vibhag": [
+3,
+4,
+3,
+4
+],
+"bols": [
+"Dhin",
+"-Dha",
+"Tirakita",
+"Dhin",
+"Dhin",
+"Dhage",
+"Tirakita",
+"Tin",
+"-Ta",
+"Tirakita",
+"Dhin",
+"Dhin",
+"Dhage",
+"Tirakita"
+],
+"beats": [
+3,
+4,
+3,
+4
+]
+},
+{
+"id": "adachautaal",
+"en": "Ada Chautaal",
+"bn": "আড়া চৌতাল",
+"group": 1,
+"vibhag": [
+2,
+2,
+2,
+2,
+2,
+2,
+2
+],
+"bols": [
+"Dhin",
+"Tirakita",
+"Dhin",
+"Na",
+"Tu",
+"Na",
+"Kat",
+"Ta",
+"Tirakita",
+"Dhin",
+"Na",
+"Dhin",
+"Dhin",
+"Na"
+],
+"beats": [
+4,
+4,
+2,
+4
+]
+},
+{
+"id": "chautaal",
+"en": "Chautaal",
+"bn": "চৌতাল",
+"group": 1,
+"vibhag": [
+2,
+2,
+2,
+2,
+2,
+2
+],
+"bols": [
+"Dha",
+"Dha",
+"Den",
+"Ta",
+"Kita",
+"Dha",
+"Den",
+"Ta",
+"Tete",
+"Kata",
+"Gadi",
+"Ghene"
+],
+"beats": [
+3,
+3,
+3,
+3
+]
+},
+{
+"id": "sultaal",
+"en": "Sultaal",
+"bn": "সুরফাঁকতাল",
+"group": 1,
+"vibhag": [
+2,
+2,
+2,
+2,
+2
+],
+"bols": [
+"Dha",
+"Dha",
+"Den",
+"Ta",
+"Tete",
+"Dha",
+"Tete",
+"Kata",
+"Gadi",
+"Ghene"
+],
+"beats": [
+4,
+6
+]
+},
+{
+"id": "teora",
+"en": "Teora",
+"bn": "তেওড়া",
+"group": 1,
+"vibhag": [
+3,
+2,
+2
+],
+"bols": [
+"Dha",
+"Den",
+"Ta",
+"Tete",
+"Kata",
+"Gadi",
+"Ghene"
+],
+"beats": [
+3,
+4
+]
+},
+{
+"id": "dhamar",
+"en": "Dhamar",
+"bn": "ধামার",
+"group": 1,
+"vibhag": [
+5,
+2,
+3,
+4
+],
+"bols": [
+"Ka",
+"Dhe",
+"Ta",
+"Dhi",
+"Ta",
+"Dha",
+"-",
+"Gi",
+"Ti",
+"Ta",
+"Ti",
+"Te",
+"Ta",
+"-"
+],
+"beats": [
+3,
+4,
+3,
+4
+]
+},
+{
+"id": "jhampak",
+"en": "Jhampak",
+"bn": "ঝম্পক",
+"group": 2,
+"vibhag": [
+3,
+2
+],
+"bols": [
+"Dhi",
+"Dhi",
+"Na",
+"Dhi",
+"Na"
+],
+"beats": [
+3,
+2
+]
+},
+{
+"id": "sasthi",
+"en": "Sasthi",
+"bn": "ষষ্ঠী",
+"group": 2,
+"vibhag": [
+2,
+4
+],
+"bols": [
+"Dhi",
+"Na",
+"Dha",
+"Dhi",
+"Dhi",
+"Na"
+],
+"beats": [
+2,
+4
+]
+},
+{
+"id": "rupakra",
+"en": "Rupakra",
+"bn": "রূপকড়া",
+"group": 2,
+"vibhag": [
+3,
+2,
+3
+],
+"bols": [
+"Dha",
+"Dhi",
+"Na",
+"Dhi",
+"Na",
+"Dhi",
+"Dhi",
+"Na"
+],
+"beats": [
+3,
+5
+]
+},
+{
+"id": "nabataal",
+"en": "Nabataal",
+"bn": "নবতাল",
+"group": 2,
+"vibhag": [
+3,
+2,
+2,
+2
+],
+"bols": [
+"Dha",
+"Den",
+"Ta",
+"Tete",
+"Kata",
+"Gadi",
+"Ghene",
+"Dhage",
+"Tete"
+],
+"beats": [
+5,
+4
+]
+},
+{
+"id": "ekadashi",
+"en": "Ekadashi",
+"bn": "একাদশী",
+"group": 2,
+"vibhag": [
+3,
+2,
+2,
+4
+],
+"bols": [
+"Dha",
+"Den",
+"Ta",
+"Tete",
+"Kata",
+"Gadi",
+"Ghene",
+"Dhage",
+"Tete",
+"Tage",
+"Tete"
+],
+"beats": [
+5,
+6
+]
+},
+{
+"id": "nabapancha",
+"en": "Nabapancha",
+"bn": "নবপঞ্চ",
+"group": 2,
+"vibhag": [
+2,
+4,
+4,
+4,
+4
+],
+"bols": [
+"Dha",
+"Dha",
+"Dhage",
+"Tete",
+"Den",
+"Ta",
+"Tage",
+"Tete",
+"Den",
+"Ta",
+"Tete",
+"Kata",
+"Gadi",
+"Ghene",
+"Dhage",
+"Tete",
+"Tage",
+"Tete"
+],
+"beats": [
+6,
+4,
+4,
+4
+]
+},
+{
+"id": "matta",
+"en": "Matta",
+"bn": "মত্ত",
+"group": 3,
+"vibhag": [
+2,
+1,
+2,
+1,
+1,
+2
+],
+"bols": [
+"Dha",
+"Tete",
+"Nage",
+"Tete",
+"Kata",
+"Kita",
+"Tete",
+"Kata",
+"Ghene"
+],
+"beats": [
+5,
+4
+]
+},
+{
+"id": "rudra",
+"en": "Rudra",
+"bn": "রুদ্র",
+"group": 3,
+"vibhag": [
+3,
+2,
+2,
+2,
+2
+],
+"bols": [
+"Dha",
+"Dhin",
+"Ta",
+"Dhe",
+"Ta",
+"Ka",
+"Ta",
+"Tete",
+"Kata",
+"Gadi",
+"Ghene"
+],
+"beats": [
+5,
+6
+]
+},
+{
+"id": "sawari",
+"en": "Pancham Sawari",
+"bn": "পঞ্চম সওয়ারি",
+"group": 3,
+"vibhag": [
+3,
+4,
+4,
+4
+],
+"bols": [
+"Dhin",
+"Na",
+"Dhidhi",
+"Ka",
+"Dhidhi",
+"Nadhi",
+"Dhina",
+"Ti",
+"Tina",
+"Take",
+"Tina",
+"Ka",
+"Dhidhi",
+"Nadhi",
+"Dhina"
+],
+"beats": [
+3,
+4,
+4,
+4
+]
+},
+{
+"id": "shikhar",
+"en": "Shikhar",
+"bn": "শিখর",
+"group": 3,
+"vibhag": [
+4,
+4,
+3,
+2,
+4
+],
+"bols": [
+"Dha",
+"Ta",
+"Dhin",
+"Na",
+"Thun",
+"Ga",
+"Tin",
+"Na",
+"Dhina",
+"Kate",
+"Ta",
+"Dhin",
+"Dha",
+"Tete",
+"Kata",
+"Gadi",
+"Ghene"
+],
+"beats": [
+4,
+4,
+5,
+4
+]
+}
+]
+}

@@ -12,6 +12,12 @@ TAAL = {"keherwa": dict(matra=8, pulse=4, bols="Dha Ge Na Ti Na Ka Dhi Na", vibh
         "dadra": dict(matra=6, pulse=3, bols="Dha Dhi Na Dha Tu Na", vibhag="3+3")}
 
 
+def taals():
+    """Every taal the engine knows, with bols, vibhag and how many matras each song beat gets (scenes/taals.json)."""
+    import json, os
+    return json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scenes", "taals.json"), encoding="utf8"))
+
+
 def onset(y):
     f = 0
     for b in ((30, 150), (150, 1800), (1800, 15000)):

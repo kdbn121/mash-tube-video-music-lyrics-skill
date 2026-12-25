@@ -13,28 +13,32 @@ def semitones(src, ref):
     return d - 12 if d > 6 else d
 
 
-def warp(pos, src_pulse, dst_pulse, strength):
-    """Move the inner pulses of a beat from one taal family to the other. pos = 0..1 inside the beat."""
-    if src_pulse == dst_pulse or strength == 0: return [(0, 0)]
-    if src_pulse == 3: m = [(0, 0), (1 / 3, 1 / 2), (2 / 3, 3 / 4)]           # 1 . 2 3  ->  1 . & a
-    else: m = [(0, 0), (1 / 4, 1 / 6), (1 / 2, 1 / 3), (3 / 4, 2 / 3)]
-    return [(x, x + (y - x) * strength) for x, y in m]
+def place(i, taal, sam):
+    """Beat number i of the song -> (start in beats, length in beats) inside the avartan of this taal."""
+    b = taal["beats"]; n = len(b); c, q = divmod(i - sam, n); m = n / sum(b)
+    return sam + c * n + sum(b[:q]) * m, b[q] * m
 
 
-def time_map(beats, total, bpm, sp, dp, strength):
-    """[(source second, new second)] with every beat pinned to the new loy."""
-    P = 60 / bpm; b = np.array(beats); lead = b[0] * (P / np.median(np.diff(b))); pts = [(0.0, 0.0)]
+def reshape(beats, total, bpm, sp, taal, sam, strength, inner):
+    """[(source second, new second)]: every beat gets its matras of the taal, the pulses inside move with it."""
+    P = 60 / bpm; b = np.array(beats); med = np.median(np.diff(b)); lead = b[0] * P / med; pts = [(0.0, 0.0)]
     for i in range(len(b) - 1):
-        for x, y in warp(0, sp, dp, strength):
-            pts.append((b[i] + x * (b[i + 1] - b[i]), lead + (i + y) * P))
-    pts.append((b[-1], lead + (len(b) - 1) * P))
-    if total > b[-1]: pts.append((total, pts[-1][1] + (total - b[-1]) * P / np.median(np.diff(b))))
+        a, w = place(i, taal, sam); m = taal["beats"][(i - sam) % len(taal["beats"])]
+        for k in range(sp):
+            even = i + k / sp; new = a + inner[str(sp)][str(m)][k] * w; pts.append((b[i] + (b[i + 1] - b[i]) * k / sp, lead + (even + (new - even) * strength) * P))
+    pts.append((b[-1], lead + (len(b) - 1) * P)); end = pts[-1][1] + max(0, total - b[-1]) * P / med
+    if total > b[-1]: pts.append((total, end))
     out = [pts[0]]
     for p in pts[1:]:
         if p[0] <= total and p[0] > out[-1][0] + .02 and p[1] > out[-1][1] + .02: out.append(p)
-    if total - out[-1][0] > .02: out.append((total, out[-1][1] + (total - out[-1][0]) * P / np.median(np.diff(b))))
+    if total - out[-1][0] > .02: out.append((total, out[-1][1] + (total - out[-1][0]) * P / med))
     else: out[-1] = (total, out[-1][1])
     return out
+
+
+def time_map(beats, total, bpm):
+    """Even stretch: every beat pinned to the new loy."""
+    one = dict(beats=[1]); return reshape(beats, total, bpm, 1, one, 0, 0, {"1": {"1": [0]}})
 
 
 def rubber(src, dst, tm, semis, formant):
@@ -75,29 +79,41 @@ def shaker():
     return nz * e * .16
 
 
-def theka(taal, total, first, bpm, tonic, level_at):
-    """Render the taal for the whole song. level_at(time) -> 0..1 follows the music so quiet parts stay quiet."""
-    T = B.TAAL[taal]; step = 60 / bpm / T["pulse"]; f0 = 440 * 2 ** ((tonic - 9) / 12)
-    while f0 > 420: f0 /= 2
-    while f0 < 260: f0 *= 2
-    S = {"Dha": [(bayan(1), .95), (dayan(f0, "na"), .75)], "Dhi": [(bayan(.6), .8), (dayan(f0, "tin"), .55)], "Dhin": [(bayan(.6), .8), (dayan(f0, "tin"), .55)],
-         "Ge": [(bayan(1.6, .2), .55)], "Na": [(dayan(f0, "na"), .62)], "Ti": [(dayan(f0, "ti"), .5)], "Ka": [(dayan(f0 * .6, "ti"), .5)],
-         "Tu": [(dayan(f0, "tin"), .7)]}
-    bols = T["bols"].split(); acc = [1, .62, .8, .6, .85, .6, .95, .72] if taal == "keherwa" else [1, .7, .75, .9, .7, .75]
-    out = np.zeros((int((total + 1) * SR), 2)); sh = shaker(); rng = np.random.default_rng(7)
-    i = 0; t = first
-    while t > step * len(bols): t -= step * len(bols)
-    while t < total - .3:
-        g = level_at(t)
-        if g > .02:
-            q = i % len(bols); j = int((t + rng.normal(0, .002)) * SR); j = max(0, j)
-            for s, a in S[bols[q]]:
-                m = min(len(s), len(out) - j); v = s[:m] * a * acc[q] * g * (1 + rng.normal(0, .05))
-                pan = .5 if s is S.get("Ge", [(0,)])[0][0] else .56
-                out[j:j + m, 0] += v * (1 - pan) * 1.4; out[j:j + m, 1] += v * pan * 1.4
-            m = min(len(sh), len(out) - j); v = sh[:m] * g * (.9 if q % 2 == 0 else .55); out[j:j + m, 0] += v * .5; out[j:j + m, 1] += v * .9
-        i += 1; t += step
+def strokes(f0):
+    return {"Dha": [(bayan(1), .95), (dayan(f0, "na"), .75)], "Dhi": [(bayan(.6), .8), (dayan(f0, "tin"), .55)], "Ge": [(bayan(1.6, .2), .55)], "Na": [(dayan(f0, "na"), .62)],
+            "Ti": [(dayan(f0, "ti"), .5)], "Ka": [(dayan(f0 * .6, "ti"), .5)], "Tu": [(dayan(f0, "tin"), .7)]}
+
+
+def drum_pitch(pc):
+    f = 440 * 2 ** ((pc - 9) / 12)
+    while f > 420: f /= 2
+    while f < 260: f *= 2
+    return f
+
+
+def theka(taal, hits, total, lead, bpm, pc, sam, level_at):
+    """Render the taal for the whole song. level_at(new second) -> 0..1 follows the music so quiet parts stay quiet."""
+    P = 60 / bpm; bols = taal["bols"]; mat = len(taal["beats"]) * P / len(bols); S = strokes(drum_pitch(pc)); sh = shaker(); rng = np.random.default_rng(7)
+    head = set(np.cumsum([0] + taal["vibhag"][:-1]).tolist()); out = np.zeros((int((total + 1) * SR), 2)); n = len(bols); start = lead + sam * P
+    i = -int(start / mat)
+    while start + i * mat < total - .3:
+        t0 = start + i * mat; q = i % n; h = hits[bols[q]]; g0 = level_at(t0)
+        for k, name in enumerate(h):
+            t = t0 + k * mat / len(h); g = level_at(t)
+            if t < 0 or g < .02 or not name: continue
+            j = max(0, int((t + rng.normal(0, .002)) * SR)); acc = (1 if q == 0 else .88 if q in head else .72) * (1 if len(h) == 1 else .8)
+            for s, a in S[name]:
+                m = min(len(s), len(out) - j); v = s[:m] * a * acc * g * (1 + rng.normal(0, .05)); out[j:j + m, 0] += v * .64; out[j:j + m, 1] += v * .76
+        if g0 > .02 and t0 >= 0:
+            j = int(t0 * SR); m = min(len(sh), len(out) - j); v = sh[:m] * g0 * (.9 if q % 2 == 0 else .55); out[j:j + m, 0] += v * .5; out[j:j + m, 1] += v * .9
+        i += 1
     return out[:int(total * SR)]
+
+
+def level(m, sr):
+    """How full the music is, 20 times a second."""
+    h = sr // 20; k = len(m) // h; e = np.sqrt((m[:k * h].reshape(k, -1) ** 2).mean(1))
+    e = np.convolve(np.pad(e, 10, "edge"), np.ones(21) / 21, "valid"); return np.clip(e / (np.percentile(e, 80) + 1e-9), 0, 1.15)
 
 
 def loud(src, dst, lufs=-14):
@@ -107,16 +123,14 @@ def loud(src, dst, lufs=-14):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-af", f"loudnorm=I={lufs}:TP=-1.2:LRA=11:measured_I={j['input_i']}:measured_TP={j['input_tp']}:measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']}:linear=true", "-ar", "48000", dst], check=True)
 
 
-def mix(music, voice, out_dir, taal, bpm, tonic, first, groove=.42, retaal=True):
+def mix(music, voice, out_dir, want, lead):
     """Karaoke (no singer) and sing-along (with singer) masters."""
     m, sr = sf.read(music, always_2d=True); v, _ = sf.read(voice, always_2d=True)
     n = min(len(m), len(v)); m, v = m[:n], v[:n]
-    h = sr // 20; k = n // h
-    e = np.sqrt((m[:k * h].reshape(k, -1) ** 2).mean(1)); e = np.convolve(np.pad(e, 10, "edge"), np.ones(21) / 21, "valid"); e = np.clip(e / (np.percentile(e, 80) + 1e-9), 0, 1.15)
-    if retaal:
-        g = theka(taal, n / sr, first, bpm, tonic, lambda t: float(np.interp(t * 20, np.arange(k), e)))[:n]
-        g *= groove * np.sqrt((m ** 2).mean()) / (np.sqrt((g ** 2).mean()) + 1e-9)
-        m = m * .94 + g
+    if want["tabla"] > 0:
+        A = B.taals(); T = next(t for t in A["taals"] if t["id"] == want["taal"]); e = level(m, sr)
+        g = theka(T, A["hits"], n / sr, lead, want["bpm"], want["pc"], want["sam"], lambda t: float(np.interp(t * 20, np.arange(len(e)), e)))[:n]
+        g *= want["tabla"] * np.sqrt((m ** 2).mean()) / (np.sqrt((g ** 2).mean()) + 1e-9); m = m * .94 + g
     sf.write(out_dir + "/k_raw.wav", (m / max(1, abs(m).max())).astype("f"), sr)
     s = m * .92 + v * 1.06
     sf.write(out_dir + "/s_raw.wav", (s / max(1, abs(s).max())).astype("f"), sr)
@@ -124,19 +138,24 @@ def mix(music, voice, out_dir, taal, bpm, tonic, first, groove=.42, retaal=True)
     for f in ("/k_raw.wav", "/s_raw.wav"): os.remove(out_dir + f)
 
 
-def convert(music, voice, song, ref, work, total, retaal=True):
-    """Stretch evenly and change scale with rubberband, then reshape each beat with the exact warp. Returns the voice time map."""
+def convert(music, voice, song, want, work, total):
+    """want: bpm, semitones, taal, reshape (False = the song keeps its own groove), sam. Returns the files and the voice time map."""
     import warp as W
     from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor
-    semis = semitones(song["key"], ref["key"]); sp, dp = B.TAAL[song["taal"]]["pulse"], B.TAAL[ref["taal"]]["pulse"]
-    even = time_map(song["beats"], total, ref["bpm"], sp, sp, 0); k = np.array(even)
+    A = B.taals(); T = next(t for t in A["taals"] if t["id"] == want["taal"]); sp = B.TAAL[song["taal"]]["pulse"]; semis = want["semitones"]
+    even = time_map(song["beats"], total, want["bpm"]); k = np.array(even); lead = even[1][1]
     j = [(music, work + "/music_even.wav", even, semis, False), (voice, work + "/voice_even.wav", even, semis, True)]
     with ThreadPoolExecutor(2) as e: list(e.map(lambda q: rubber(*q), j))
-    first = even[1][1]
-    if sp == dp or not retaal: return dict(music=work + "/music_even.wav", voice=work + "/voice_even.wav", map=even, first=first, semis=semis, retaal=False)
-    tm = time_map(song["beats"], total, ref["bpm"], sp, dp, 1.0); tv = time_map(song["beats"], total, ref["bpm"], sp, dp, .75)
+    if not want["reshape"] or all(x == sp for x in T["beats"]): return dict(music=j[0][1], voice=j[1][1], map=even, lead=lead)
+    tm = reshape(song["beats"], total, want["bpm"], sp, T, want["sam"], 1.0, A["inner"]); tv = reshape(song["beats"], total, want["bpm"], sp, T, want["sam"], .75, A["inner"])
     f = lambda pts: [(float(np.interp(s, k[:, 0], k[:, 1])), d) for s, d in pts]
     with ProcessPoolExecutor(2) as e:
         r = [e.submit(W.warp_file, work + "/music_even.wav", work + "/music_new.wav", f(tm), True), e.submit(W.warp_file, work + "/voice_even.wav", work + "/voice_new.wav", f(tv), False)]
         [x.result() for x in r]
-    return dict(music=work + "/music_new.wav", voice=work + "/voice_new.wav", map=tv, first=first, semis=semis, retaal=True)
+    return dict(music=work + "/music_new.wav", voice=work + "/voice_new.wav", map=tv, lead=lead)
+
+
+def find_sam(lines, beats):
+    """The sam: the beat (1 of 4) where most sung lines begin."""
+    b = np.array(beats); r = [int(round(float(np.interp(l["start"], b, np.arange(len(b)))))) % 4 for l in lines]
+    return max(range(4), key=r.count) if r else 1
