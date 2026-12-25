@@ -1,4 +1,5 @@
-/* Living pictures: a still becomes a shot. Background moves in depth, people sway, breathe, nod and blink. MASHWOOD CREATIONS */
+/* Living pictures: a still becomes a cinema shot. One slow, steady camera push with a little depth; people only breathe and blink.
+   No beat-driven sway, nod, bob or zoom pulses, no wind warping, no zoom-outs: calm, eye-friendly motion. MASHWOOD CREATIONS */
 const LV={gl:null,pics:{},cv:null};
 const VS='attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}';
 const FS=`precision highp float;varying vec2 v;uniform sampler2D B,F,D;uniform float t,two,wind,breath,blink,sway;uniform vec2 cam,piv;uniform float zoom;
@@ -8,7 +9,7 @@ void main(){vec2 u=(v-.5)/zoom+.5;
  vec2 b=u;for(int i=0;i<4;i++){float d=texture2D(D,b).r;b=u-cam*(.25+d*.9);}
  b=(b-.5)*.965+.5;vec3 q=texture2D(B,b).rgb;float g=smoothstep(.02,.16,max(q.g-q.b,q.r-q.b))*(1.-smoothstep(.25,.75,texture2D(D,b).r));
  b+=wind*g*vec2(sin(t*1.7+b.y*23.+b.x*9.),.6*sin(t*2.1+b.x*31.))*.0022;vec3 col=texture2D(B,b).rgb;
- if(two>.5){vec2 f=(u-.5)/1.02+.5-cam*1.55;f=rot(f,piv,sway);float low=smoothstep(piv.y-.75,piv.y,f.y);f.y=piv.y-(piv.y-f.y)/(1.+breath*.006);f.x+=.0011*sin(t*2.2+f.y*17.)*low;
+ if(two>.5){vec2 f=(u-.5)/1.02+.5-cam*1.55;f=rot(f,piv,sway);float low=smoothstep(piv.y-.75,piv.y,f.y);f.y=piv.y-(piv.y-f.y)/(1.+breath*.0035);
   for(int i=0;i<3;i++){if(float(i)>=nf)break;vec4 h=face[i];vec2 o=(f-h.xy)*vec2(A,1.);float w=1.-smoothstep(h.z*.8,h.z*2.1,length(o));f=mix(f,rot(f,h.xy+vec2(0.,h.z*1.1),nod*h.w),w);}
   vec4 p=texture2D(F,f);float in_=step(0.,f.x)*step(f.x,1.)*step(0.,f.y)*step(f.y,1.);
   if(blink>.01)for(int i=0;i<6;i++){vec4 e=eye[i];if(e.z<=0.)continue;float r=e.w;vec2 o=(f-e.xy)*vec2(A,1.);float s=sin(-r),k=cos(-r);o=vec2(o.x*k-o.y*s,o.x*s+o.y*k)/e.z;
@@ -23,21 +24,21 @@ async function livingInit(pics){if(!pics||!Object.keys(pics).length)return;const
  const tex=async s=>{const i=new Image();i.src=s;await i.decode();const x=g.createTexture();g.bindTexture(g.TEXTURE_2D,x);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,i);for(const[k,q]of[[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR]])g.texParameteri(g.TEXTURE_2D,k,q);return x;};
  for(const k in pics){const p=pics[k];LV.pics[k]={...p,tb:await tex(p.bg),td:await tex(p.d),tf:p.fg?await tex(p.fg):null,bg:0,d:0,fg:0};}}
 /* how each scene moves: sway (degrees), nod, camera path, effects on top */
-const MOVE={swing:{sway:2.6,piv:[.39,.05],cam:[1.3,.2],fx:['petalsRed','motes']},comb:{nod:1,cam:[1,.3],zoom:.06,fx:['motes','spark']},haat:{nod:1.2,bob:1,cam:[1.7,.1],fx:['motes','petalsGold']},maan:{nod:.8,cam:[1.2,.1],zoom:.05,fx:['petalsRed','hearts']},khopa:{sway:.6,cam:[1.1,.2],zoom:.07,fx:['petalsPink','spark']},dopati:{nod:1,cam:[1.4,.2],fx:['butterfly','petalsPink']},
- ribbon:{sway:.7,nod:1,cam:[1.5,.1],fx:['petalsRed','motes']},dalim:{cam:[1.6,.5],zoom:.07,fx:['bees','motes']},bird:{nod:.4,cam:[1.4,.2],fx:['notes','petalsPink']},anklet:{sway:1.1,bob:1.4,cam:[1,.2],zoom:.05,fx:['spark','petalsRed']},gold:{nod:.9,cam:[1,.2],zoom:.08,fx:['spark','motes']},nolok:{nod:.7,cam:[.8,.2],zoom:.10,fx:['spark','motes']},
- moon:{nod:.5,cam:[1.2,.4],fx:['stars','fireflies']},lonely:{sway:1.3,cam:[1,.3],fx:['rain']},smile:{nod:1.4,cam:[1,.2],zoom:.08,fx:['petalsPink','hearts']},sit:{nod:.9,cam:[1.2,.2],zoom:.05,fx:['fireflies','hearts']},churi:{nod:1,cam:[1.2,.1],zoom:.06,fx:['spark','motes']},dance:{sway:1.5,bob:1.6,cam:[1.4,.2],fx:['petalsGold','fireflies']},river:{sway:1,cam:[1.9,.2],fx:['birds','motes']},title:{cam:[1.6,.4],zoom:.05,fx:['birds','petalsGold']}};
-const FX={petalsRed:(t)=>petals(t,20,['#e8321f','#ff6a4a','#c4171c'],{wind:55}),petalsGold:(t)=>petals(t,16,['#ffd34d','#ff9a2e'],{wind:45}),petalsPink:(t)=>petals(t,18,['#ff8ab8','#fff','#ffc0d8'],{wind:40}),
+const MOVE={moon:{fx:['stars','fireflies']},lonely:{fx:['rain']},sit:{fx:['fireflies']},river:{fx:['birds','motes']},title:{fx:['birds','motes']},swing:{fx:['petalsSoft','motes']},dance:{fx:['petalsSoft','motes']}};
+const FX={petalsSoft:(t)=>petals(t,10,['#ffd0c0','#fff3e8','#ffc4a8'],{wind:25}),petalsRed:(t)=>petals(t,20,['#e8321f','#ff6a4a','#c4171c'],{wind:55}),petalsGold:(t)=>petals(t,16,['#ffd34d','#ff9a2e'],{wind:45}),petalsPink:(t)=>petals(t,18,['#ff8ab8','#fff','#ffc0d8'],{wind:40}),
  motes:(t)=>{for(let i=0;i<34;i++){const x=(R(i)*2100+t*(8+14*R(i,2)))%2100-90,y=(R(i,3)*1080-t*(6+10*R(i,4))%1080+1080)%1080,r=5+13*R(i,5);c.globalAlpha=(.18+.35*R(i,6))*(.5+.5*sin(t*1.1+i));c.fillStyle=rad(x,y,r,'rgba(255,240,190,.95)','rgba(255,220,140,0)');c.fillRect(x-r,y-r,2*r,2*r);}c.globalAlpha=1;},
  spark:(t)=>sparkles(t,9,380,60,1160,640,24),hearts:(t,u)=>{if(u>.45)hearts(t,7,960,560,700);},stars:(t)=>{for(let i=0;i<16;i++)sparkle(R(i,31)*W,R(i,32)*360,7+8*R(i,33),.25+.75*abs(sin(t*1.4+i*1.9)),'#fff');},fireflies:(t)=>fireflies(t,18),
  rain:(t)=>{c.strokeStyle='rgba(200,222,255,.34)';c.lineWidth=2.2;for(let i=0;i<130;i++){const y=(R(i,2)*1200+t*1150*(1+.3*R(i,3)))%1240-80,x=((R(i)*2200-t*150)%2200+2200)%2200-100;c.beginPath();c.moveTo(x,y);c.lineTo(x-10,y+36);c.stroke();}},
  butterfly:(t)=>{for(let i=0;i<4;i++)butterfly([230,520,1420,1700][i]+90*sin(t*.8+i*2),210+110*sin(t*1.2+i*2.3),.62,t,i);},bees:(t)=>{for(let i=0;i<5;i++){const a=t*(1+.2*R(i))+i*1.7;bee([420,820,1180,1520,980][i]+130*sin(a),[300,420,260,460,560][i]+60*sin(a*2),.62,t+i,cos(a)>0?1:-1);}},
  notes:(t)=>{for(let i=0;i<6;i++){const p=(t*.4+i/6)%1;note(620+p*560,330-150*sin(p*2.4),.9,sin(p*PI)*.9,i,'#fff3c4');}},birds:(t)=>{for(let i=0;i<6;i++){const x=(i*360+t*52)%2300-200,y=120+R(i)*150+18*sin(t+i),f=11*sin(t*6+i);path(null,`M${x-20} ${y-f} Q ${x-8} ${y-9} ${x} ${y} Q ${x+8} ${y-9} ${x+20} ${y-f}`,'rgba(50,30,40,.75)',3.4);}}};
-function living(key,scene,t,u,D){const g=LV.gl,p=LV.pics[key],m=MOVE[scene]||{nod:.8,cam:[1.2,.2],fx:['motes']},q=n=>LV.u(n),dir=D.v%2?-1:1;const e=ease(u)*2-1,beat=D.b*PI;
+function living(key,scene,t,u,D){const g=LV.gl,p=LV.pics[key],m=MOVE[scene]||{fx:['motes']},q=n=>LV.u(n);
+ /* one slow camera move per shot: always pushing in, never out; drift side to side alternates gently between shots */
+ const s=u*u*(3-2*u),dir=D.v%2?-1:1,Z=1.035+.035*s;
  const tx=[p.tb,p.tf||p.tb,p.td];tx.forEach((x,i)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,x);});
- g.uniform1f(q('t'),t);g.uniform1f(q('two'),p.layers===2?1:0);g.uniform1f(q('wind'),1);g.uniform2f(q('cam'),dir*e*.0085*m.cam[0],(.006*m.cam[1])*sin(t*.5)+(m.bob?-.0045*m.bob*abs(sin(beat)):0));
- g.uniform1f(q('zoom'),1.035+(m.zoom||.03)*(D.v%3===2?1-u:u)+.004*Math.pow(max(0,cos(beat*2)),6));g.uniform1f(q('sway'),(m.sway||.25)*PI/180*sin(beat/2));const pv=m.piv||[p.person?(p.person[0]+p.person[2])/2:.5,p.person?min(1.05,p.person[3]+.02):1];g.uniform2f(q('piv'),pv[0],pv[1]);
- g.uniform1f(q('breath'),sin(t*1.9));const f=(p.faces||[]).slice(0,3);g.uniform1f(q('nf'),f.length);const fa=new Float32Array(12),ey=new Float32Array(24),sk=new Float32Array(9);f.forEach((h,i)=>{fa.set([h.c[0],h.c[1],h.r*1.7778*.62,i%2?-1:1],i*4);sk.set(h.skin||[.75,.5,.35],i*3);if(h.blink)h.eyes.forEach((z,k)=>ey.set([z[0],z[1],h.gap*1.7778*.33,h.tilt],(i*2+k)*4));});
- g.uniform4fv(q('face'),fa);g.uniform4fv(q('eye'),ey);g.uniform3fv(q('skin'),sk);g.uniform1f(q('nod'),(m.nod||.5)*1.35*PI/180*sin(beat/2+.6));const bl=(t*.31+D.v*.37)%1;g.uniform1f(q('blink'),bl>.945?sin((bl-.945)/.055*PI):0);
- g.drawArrays(g.TRIANGLE_STRIP,0,4);c.drawImage(LV.cv,0,0);const zz=1.02*(1.035+(m.zoom||.03)*(D.v%3===2?1-u:u));
+ g.uniform1f(q('t'),t);g.uniform1f(q('two'),p.layers===2?1:0);g.uniform1f(q('wind'),0);g.uniform2f(q('cam'),dir*(s*2-1)*.0028,0);
+ g.uniform1f(q('zoom'),Z);g.uniform1f(q('sway'),0);const pv=[p.person?(p.person[0]+p.person[2])/2:.5,p.person?min(1.05,p.person[3]+.02):1];g.uniform2f(q('piv'),pv[0],pv[1]);
+ g.uniform1f(q('breath'),sin(t*1.25));const f=(p.faces||[]).slice(0,3);g.uniform1f(q('nf'),f.length);const fa=new Float32Array(12),ey=new Float32Array(24),sk=new Float32Array(9);f.forEach((h,i)=>{fa.set([h.c[0],h.c[1],h.r*1.7778*.62,i%2?-1:1],i*4);sk.set(h.skin||[.75,.5,.35],i*3);if(h.blink)h.eyes.forEach((z,k)=>ey.set([z[0],z[1],h.gap*1.7778*.33,h.tilt],(i*2+k)*4));});
+ g.uniform4fv(q('face'),fa);g.uniform4fv(q('eye'),ey);g.uniform3fv(q('skin'),sk);g.uniform1f(q('nod'),.18*PI/180*sin(t*.45));const bl=(t*.23+D.v*.37)%1;g.uniform1f(q('blink'),bl>.955?sin((bl-.955)/.045*PI):0);
+ g.drawArrays(g.TRIANGLE_STRIP,0,4);c.drawImage(LV.cv,0,0);const zz=1.02*Z;
  for(const x of m.fx){if(!/petal|heart|spark|note|butter|bees/.test(x)||!f.length){FX[x](t,u);continue;}c.save();c.beginPath();c.rect(0,0,W,H);/* nothing floats over a face: it passes behind the head */
   for(const h of f){const X=((h.c[0]-.5)*zz+.5)*W,Y=((h.c[1]-.5)*zz+.5)*H,r=h.r*W*zz;c.moveTo(X+r*.72,Y);c.ellipse(X,Y,r*.72,r*.95,0,0,7);}c.clip('evenodd');FX[x](t,u);c.restore();}}

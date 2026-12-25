@@ -5,7 +5,7 @@
 **Your Bangla song goes in. A finished karaoke video comes out.**
 গান দিন, লিরিক্স দিন, একটা ইউটিউব লিংক দিন। কারাওকে ভিডিও নিন।
 
-![Eight Bangla words, each turning into its own moving scene: river, swing, market, moon, cuckoo, bangles, flowers, dance](docs/media/scenes.webp)
+![A finished sing-along video: semi-realistic village pictures with a slow cinema camera, Bangla words lighting up as they are sung](docs/media/scenes.webp)
 
 [Install](#install) · [Use](#use) · [How it works](#how-it-works)
 
@@ -35,7 +35,7 @@ https://github.com/user-attachments/assets/97c58dfc-faa1-4e25-89f1-3a5d70a06f0a
 - **Checks the lyrics against the voice.** Singers repeat, skip and swap verses. The engine scores every line in every slot and corrects the order.
 - **Scale, loy and taal.** Measures the reference, moves your song to it, then measures again and prints both. With `--keep-taal` your song keeps its own style and only the speed and scale move.
 - **Scenes from your words.** দোল brings a swing, হাট a village market, চাঁদ a moonlit river. 20 scenes, cut on the beat.
-- **Living pictures.** Give it character pictures in your own art style. People sway, breathe, nod on the beat and blink, with real depth behind them. It writes the picture prompts for you.
+- **Living pictures, cinema calm.** Semi-realistic character pictures in your own style (a built-in set is included). One slow camera push per shot, soft dissolves, people breathe and blink, crisp depth behind them. No shaking, no sudden zooms, and no code-drawn figures. It writes the picture prompts for you.
 - **Suno and Mozart AI prompts.** Point it at a song or link: it finds loy, taal, scale, instruments, style and singing style, and writes a prompt you can paste.
 - **Private and free.** Runs on your computer. No accounts, no fees per video.
 
