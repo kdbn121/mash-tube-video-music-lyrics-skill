@@ -22,6 +22,7 @@ def plan(S):
     if not any(s.get("size") == "hero" for s in sh): add("look", "no hero moment", "give the strongest line size hero")
     for a, b in zip(L, L[1:]):
         if b["start"] < a["end"] - .02: add("fix", f"lines overlap at {b['start']} s: {b['text']}", "end the first line earlier")
+    if L and S["duration"] - S["outro"] < L[-1]["end"]: add("fix", "the thank-you card comes before the last word is sung", "make outro shorter in storyboard.json")
     for l in L:
         d = l["end"] - l["start"]
         if d < .5: add("look", f"line on screen only {d:.2f} s: {l['text']}", "check its time in the .srt")

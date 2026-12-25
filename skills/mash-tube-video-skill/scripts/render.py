@@ -38,7 +38,7 @@ def film(story, out, fps=30, workers=None, crf=19, preset="veryfast", page=None,
     """Film in pieces of ten seconds. A piece that is ready is kept, so a stopped render goes on where it was."""
     from multiprocessing import Queue
     from playwright.sync_api import sync_playwright
-    custom = page is not None; page = page or os.path.join(HERE, "../scenes/stage.html"); workers = workers or max(1, min(6, os.cpu_count() or 2)); a, z = story.get("clip") or (0, story["duration"]); a, n = int(round(a * fps)), int(round((z - a) * fps))
+    custom = page is not None; page = page or os.path.join(HERE, "../scenes/stage.html"); workers = workers or max(1, min(6, os.cpu_count() or 2)); a, z = story.get("span") or story.get("clip") or (0, story["duration"]); a, n = int(round(a * fps)), int(round((z - a) * fps))
     if not custom:
         with sync_playwright() as p: b, g = _open(p, page, story); say = g.evaluate("dry()"); b.close(); print(f"tested {say} pictures, all scenes draw", flush=True)
     code = b"".join(open(os.path.join(os.path.dirname(page), f), "rb").read() for f in sorted(os.listdir(os.path.dirname(os.path.abspath(page)))) if f.endswith((".js", ".html")))

@@ -32,7 +32,7 @@ def direct(shots, lines, loud=None):
 
 def build(lines, duration, bpm, first, title, subtitle="", facts="", brand="MASHWOOD CREATIONS", thanks="ধন্যবাদ", interlude="♪ মিউজিক ♪", images=None, loud=None, cta="লাইক  •  শেয়ার  •  সাবস্ক্রাইব"):
     beat = 60 / bpm; shots = []; used = {}; seen = {}; fill = 0; vf = 0
-    title_end = min(9.0, max(4.0, lines[0]["start"] * .3)); outro = 6.0
+    title_end = min(9.0, max(4.0, lines[0]["start"] * .3)); outro = max(2.5, min(6.0, duration - lines[-1]["end"] - 1.0))     # the thank-you waits until the last word is sung
     snap = lambda t: first + round((t - first) / beat) * beat
     secs = [0]
     for a, b in zip(lines, lines[1:]): secs.append(secs[-1] + (b["start"] - a["end"] > 12))
