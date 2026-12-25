@@ -62,6 +62,7 @@ Two jobs: (A) song + lyrics + reference link in, finished karaoke video out. (B)
 5. Suno limits: Styles 1000 characters (200 on v4 and older). Say when limits may have changed.
 
 ## Look and motion (house style)
+- Every picture gets a cinema light grade by itself (`grade` in `living.py`): a little darker, soft highlights. Do not brighten pictures afterwards.
 - Directed, not decorated: slow steady camera, gentle dissolves, nothing sudden. Check with `stills` and a frame-to-frame change test (no spikes outside dissolves).
 - New picture sets: same semi-realistic style, bare hair parting (recolour any red in the parting before use).
 

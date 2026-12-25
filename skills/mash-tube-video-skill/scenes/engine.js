@@ -21,7 +21,7 @@ function onScreen(s,t,a){ // one shot on the output: the whole picture, or for a
   const o=screen_;c=stage.getContext('2d');shot(s,t);c=o;c.globalAlpha=a;if(LK===LOOKS.wide)c.drawImage(stage,0,0);else{const w=H*LK.w/LK.h;c.drawImage(stage,clamp(centre(s,t)-w/2,0,W-w),0,w,H,0,0,LK.w,LK.h);}c.globalAlpha=1;}
 function backdrop(t){c=screen_;c.setTransform(1,0,0,1,0,0);const i=at_(t),l=t-shots[i].start,d=melt(i);if(i&&l<d){onScreen(shots[i-1],t,1);onScreen(shots[i],t,ease(l/d));}else onScreen(shots[i],t,1);
   if(TINT[J.look]){c.save();c.globalCompositeOperation='soft-light';c.fillStyle=TINT[J.look];c.fillRect(0,0,LK.w,LK.h);c.restore();}
-  c.drawImage(cached('vig'+LK.w,LK.w,LK.h,()=>{const g=c.createRadialGradient(LK.w/2,LK.h*.45,LK.h*.5,LK.w/2,LK.h/2,Math.hypot(LK.w,LK.h)*.57);g.addColorStop(0,'rgba(20,0,20,0)');g.addColorStop(1,'rgba(20,0,20,.5)');c.fillStyle=g;c.fillRect(0,0,LK.w,LK.h);}),0,0);}
+  c.drawImage(cached('vig'+LK.w,LK.w,LK.h,()=>{const g=c.createRadialGradient(LK.w/2,LK.h*.45,LK.h*.5,LK.w/2,LK.h/2,Math.hypot(LK.w,LK.h)*.57);g.addColorStop(0,'rgba(8,6,14,0)');g.addColorStop(.55,'rgba(8,6,14,.12)');g.addColorStop(1,'rgba(8,6,14,.62)');c.fillStyle=g;c.fillRect(0,0,LK.w,LK.h);}),0,0);}
 function centre(s,t){const u=clamp((t-s.start)/(s.end-s.start));return s.picture&&LV.pics[s.picture]?faceX(s.picture,s.scene,u,s):960;}
 function frame(t){backdrop(t);const A=J.clip?J.clip[0]:0,B=J.clip?J.clip[1]:J.duration;light(t);shade(t);
   const show=LK===LOOKS.tall?1:min(clamp((t-1)/1.5),clamp((B-t-.8)/1));spectrum(t,show);progress(t);lyrics(t);if(LK===LOOKS.wide){interlude(t);title(t);}badge(t);
