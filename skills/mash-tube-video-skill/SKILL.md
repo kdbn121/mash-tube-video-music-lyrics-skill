@@ -51,7 +51,7 @@ Before the first video for a user, ask: **"Do you have a channel logo and a chan
 - They are readable because of size (132 px, shrinks only when a line is too long), a thin dark edge, a soft shadow, and the lower part of the picture getting a little darker, more on bright pictures. `check` measures this.
 - A small gold dot hops over the word being sung.
 - Four dots count in before the first line of each part. In music breaks the lyrics are gone and a small "♪ মিউজিক ♪" shows. Never write "বাজনা", it is old-fashioned.
-- Top left: the channel logo with the channel name under it, 40% see-through, in wide and phone shape. Never the song name there: it belongs only on the opening card and the cover. End: thanks, brand, like/share/subscribe.
+- Top left: one column, all the same width: the channel logo, under it the first word of the channel name, under that the second word. 60% see-through, same corner in the wide and the phone shape, clear of the edges that phones cut off (`logoAlpha` in the storyboard changes it: 0.4 = 60% see-through). Never the song name there: it belongs only on the opening card and the cover. End: thanks, brand, like/share/subscribe.
 - No sound bars and no time line. Only when the user asks for bars: `--bars` with `render`, `shorts`.
 - All of it is in `scenes/lyrics.js`; `LOOKS` holds sizes and places for the wide and the tall shape.
 

@@ -1,6 +1,6 @@
 /* Lyrics straight on the picture, never in a box. Three lines: the active one large and filling with gold word by word, the next one below it, and the one after that waiting for its place. A sung line leaves at once. MASHWOOD CREATIONS */
-const LOOKS={wide:{w:1920,h:1080,y:[836,950,1032],fs:132,max:1700,small:[.47,.40],logo:[56,40,140],bars:[1066,40,110],dots:620},
-             tall:{w:1080,h:1920,y:[1330,1456,1546],fs:124,max:960,small:[.52,.44],logo:[56,116,156],bars:[1640,56,130],dots:1110}};
+const LOOKS={wide:{w:1920,h:1080,y:[836,950,1032],fs:132,max:1700,small:[.47,.40],logo:[80,46,164],bars:[1066,40,110],dots:620},
+             tall:{w:1080,h:1920,y:[1330,1456,1546],fs:118,max:870,small:[.52,.44],logo:[104,124,204],bars:[1640,56,130],dots:1110}};
 let LK=LOOKS.wide,blocks=[],cut2=null;const sprites=new Map();
 const FAM=()=>(J.style&&J.style.font)||'BD';
 function halve(L,m,big){ // a long line on a tall screen becomes two, at the comma or near the middle, timed by its own words
@@ -29,7 +29,7 @@ function putLine(l,d,t,a){ // d: 0 active, 1 next, 2 waiting for the place of th
   c.restore();}
 const lyricOn=t=>{let k=0;for(const b of blocks)k=max(k,min(ease((t-b.a)/.5),ease((b.b-t)/.7)));return k;};
 function shade(t){ // no panel: the picture itself gets a little darker towards the bottom, more on bright pictures
-  const k=max(lyricOn(t),.35),lum=typeof brightness==='function'?brightness(t):.5,a=k*lerp(.34,.74,clamp((lum-.12)/.5)),H2=LK.h,y0=LK.y[0]-LK.fs*2.4;
+  const k=max(lyricOn(t),.35),lum=typeof brightness==='function'?brightness(t):.5,a=k*lerp(.46,.80,clamp((lum-.12)/.5)),H2=LK.h,y0=LK.y[0]-LK.fs*2.4;
   const g=c.createLinearGradient(0,y0,0,H2);g.addColorStop(0,'rgba(10,6,14,0)');g.addColorStop(.30,`rgba(10,6,14,${a*.52})`);g.addColorStop(.55,`rgba(10,6,14,${a})`);g.addColorStop(1,`rgba(10,6,14,${a*.92})`);c.fillStyle=g;c.fillRect(0,y0,LK.w,H2-y0);}
 function lyrics(t){const b=blocks.find(b=>t>=b.a&&t<b.b);if(!b)return;const a=min(ease((t-b.a)/.5),ease((b.b-t)/.7));let p=0;b.turn.forEach((u,i)=>{if(t>=u)p=i+ease((t-u)/.38);});
   b.L.forEach((l,j)=>{const d=j-p;if(d>-1&&d<3&&abs(d)>=.5)putLine(l,d,t,a);});b.L.forEach((l,j)=>{if(abs(j-p)<.5)putLine(l,j-p,t,a);});
@@ -43,7 +43,9 @@ function spectrum(t,a){if(!SND||a<.01)return; // only when the user asks for bar
   for(let i=0;i<2*N;i++){const v=level(t,i<N?N-1-i:i-N),h=4+Math.pow(v,1.4)*hh;c.roundRect(x0+i*(bw+gap),y-h,bw,h,min(4,h/2));}c.fill();c.globalAlpha=1;}
 function light(t){ // soft drifting light, two depths
   c.save();c.globalCompositeOperation='screen';for(let i=0;i<26;i++){const n=i%3===0,r=(n?26:10)+(n?30:12)*R(i,81),x=R(i,82)*LK.w+(18+20*R(i,83))*sin(t*(.25+.3*R(i,84))+i),y=((R(i,85)*(LK.h+160)-t*(n?26:13)*(1+R(i,86)))%(LK.h+160)+LK.h+160)%(LK.h+160)-80;c.globalAlpha=(n?.10:.20)*(.7+.3*sin(t*.9+i*2));c.fillStyle=rad(x,y,r,[0,'rgba(255,214,140,1)'],[.55,'rgba(255,190,110,.5)'],[1,'rgba(255,170,90,0)']);c.fillRect(x-r,y-r,2*r,2*r);}c.restore();}
-let LOGO=null;const logoInit=async u=>{LOGO=null;if(u){LOGO=new Image();LOGO.src=u;await LOGO.decode();}};
-function badge(t){ // the creator's channel logo with the channel name under it, 40% see-through. Never the song name.
-  const T=LK===LOOKS.tall,on=T?1:min(clamp((t-J.titleEnd-.4)/.6),clamp((J.duration-J.outro-t)/.6));if(on<=0||!LOGO&&!J.brand)return;const[x,y,h]=LK.logo,fs=T?28:22;c.save();c.font=`800 ${fs}px BD`;const tw=J.brand?c.measureText(J.brand).width:0,lw=LOGO?h*LOGO.width/LOGO.height:0,cx=x+max(tw,lw)/2;
-  c.globalAlpha=on*.6;c.shadowColor='rgba(0,0,0,.75)';c.shadowBlur=10;if(LOGO)c.drawImage(LOGO,cx-lw/2,y,lw,h);if(J.brand){c.textAlign='center';c.fillStyle='#fffaf0';c.fillText(J.brand,cx,y+(LOGO?h+fs*1.25:fs));}c.restore();}
+let LOGO=null,MARK=null;const logoInit=async u=>{LOGO=MARK=null;if(u){LOGO=new Image();LOGO.src=u;await LOGO.decode();}};
+/* One column, all the same width: logo, first word, second word. Sizes follow the frame, and the place stays clear of the edges that phones cut off. */
+function mark(){if(MARK)return MARK;const w=LK.logo[2],P=24,L=(J.brand||'').trim().split(/\s+/).filter(Boolean),lh=LOGO?w*LOGO.height/LOGO.width:0,m=document.createElement('canvas').getContext('2d');m.font='800 100px BD';const fs=min(w*.24,...L.map(x=>w/m.measureText(x).width*100)),o=document.createElement('canvas');o.width=w+2*P;o.height=Math.ceil(lh+L.length*fs*1.02+fs*.4+2*P);const g=o.getContext('2d');g.imageSmoothingQuality='high';g.shadowColor='rgba(0,0,0,.95)';g.shadowBlur=12;
+  if(LOGO)g.drawImage(LOGO,P,P,w,lh);g.font=`800 ${fs}px BD`;g.fillStyle='#fffaf0';g.textAlign='left';L.forEach((x,i)=>{const n=[...x].length,gap=/^[\x20-\x7e]+$/.test(x)&&n>1?(w-g.measureText(x).width)/(n-1):0,y=P+lh+fs*(1.0+i*1.02);if(gap<fs*.6){g.letterSpacing=gap+'px';g.fillText(x,P,y);g.letterSpacing='0px';}else g.fillText(x,P+(w-g.measureText(x).width)/2,y);});return MARK={o,P};}
+function badge(t){ // the creator's channel logo with the channel name under it, 60% see-through. Never the song name.
+  const T=LK===LOOKS.tall,on=T?1:min(clamp((t-J.titleEnd-.4)/.6),clamp((J.duration-J.outro-t)/.6));if(on<=0||!LOGO&&!J.brand)return;const{o,P}=mark();c.globalAlpha=on*(J.logoAlpha??.4);c.drawImage(o,LK.logo[0]-P,LK.logo[1]-P);c.globalAlpha=1;}

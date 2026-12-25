@@ -19,4 +19,5 @@
 17. [x] v1.6: channel logo and channel name top left, 40% see-through, no song name; every user is asked for an own logo
 18. [x] v1.6: "মিউজিক" in the music breaks
 19. [x] v1.6: rich deep colour: full colours, deep shadows, darker background, people stay lit
-20. [ ] Next: jhaptal, rupak, teentaal found by listening, not only by choice
+20. [x] v1.7: logo block in one column (logo, first word, second word), 60% see-through, safe on every screen
+21. [ ] Next: jhaptal, rupak, teentaal found by listening, not only by choice
