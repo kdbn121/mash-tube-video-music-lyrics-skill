@@ -7,6 +7,9 @@ description: Make a karaoke or music video from a song, with word-timed subtitle
 
 Two jobs: (A) song + lyrics + reference link in, finished karaoke video out. (B) song or link in, ready music prompt out, see "Music prompt". Everything runs on the machine you are on. `S` below is this folder's `scripts/`.
 
+## Ask first, once
+Before the first video for a user, ask: **"Do you have a channel logo and a channel name?"** Use only that user's own logo: `--logo THEIR.png --brand "THEIR NAME"` with `story`. Its flat background is taken away and it is kept as `P/logo.png`. No logo: only the name is shown. No name either: `--brand ""`. Never use one creator's logo or name in another creator's video, and never put a user's logo into this skill or a public repo's skill folder.
+
 ## Before the first run
 `python S/mashtube.py doctor`, then install what it lists: `pip install -r requirements.txt`, ffmpeg, rubberband-cli, Chrome or `python -m playwright install chromium`. `python S/mashtube.py setup` downloads the models (about 1 GB, once). Tell the user the size before downloading on their computer.
 
@@ -44,11 +47,12 @@ Two jobs: (A) song + lyrics + reference link in, finished karaoke video out. (B)
 
 ## Lyrics on screen: house style
 - **Never a box, panel, pill or bar behind the lyrics.** They sit straight on the picture.
-- Three lines at a time: the sung line leaving above, the active line large in the middle, the next one waiting below. Only the active line is lit. It fills with gold word by word.
+- Three lines at a time: the active line large, filling with gold word by word; under it the next line; under that the line after, small and dim, waiting for its place. A line that has been sung leaves at once, it never stays above.
 - They are readable because of size (132 px, shrinks only when a line is too long), a thin dark edge, a soft shadow, and the lower part of the picture getting a little darker, more on bright pictures. `check` measures this.
 - A small gold dot hops over the word being sung.
-- Four dots count in before the first line of each part. In music breaks the lyrics are gone and the gold sound bars grow.
-- Top left: song title and brand. Bottom: sound bars and a thin time line. End: thanks, brand, like/share/subscribe.
+- Four dots count in before the first line of each part. In music breaks the lyrics are gone and a small "♪ মিউজিক ♪" shows. Never write "বাজনা", it is old-fashioned.
+- Top left: the channel logo with the channel name under it, 40% see-through, in wide and phone shape. Never the song name there: it belongs only on the opening card and the cover. End: thanks, brand, like/share/subscribe.
+- No sound bars and no time line. Only when the user asks for bars: `--bars` with `render`, `shorts`.
 - All of it is in `scenes/lyrics.js`; `LOOKS` holds sizes and places for the wide and the tall shape.
 
 `mashtube.py make SONG --lyrics L.txt --ref LINK --title "..." -p P` does everything except the character pictures. Use it for a quick draft; use the steps for a finished piece.
@@ -62,7 +66,7 @@ Two jobs: (A) song + lyrics + reference link in, finished karaoke video out. (B)
 5. Suno limits: Styles 1000 characters (200 on v4 and older). Say when limits may have changed.
 
 ## Look and motion (house style)
-- Every picture gets a cinema light grade by itself (`grade` in `living.py`): a little darker, soft highlights. Do not brighten pictures afterwards.
+- Every picture gets a deep, rich cinema colour by itself (`rich` and `light_on` in `living.py`): full colours, deep shadows, pale skies turned to gold, a darker background with one soft light on the people. Never flat, never pale, no bright background. Do not brighten or wash out pictures afterwards.
 - Directed, not decorated: slow steady camera, gentle dissolves, nothing sudden. Check with `stills` and a frame-to-frame change test (no spikes outside dissolves).
 - New picture sets: same semi-realistic style, bare hair parting (recolour any red in the parting before use).
 

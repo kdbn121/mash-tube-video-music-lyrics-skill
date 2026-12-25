@@ -5,7 +5,7 @@ const stage=canvasOf(W,H);let screen_;
 async function init(d){J=d;shots=d.shots;LK=LOOKS[d.format||'wide'];const k=document.getElementById('k');k.width=LK.w;k.height=LK.h;
   await Promise.all(['700 60px BD','800 60px BD','400 60px GL'].map(f=>document.fonts.load(f,'দোলabc')));
   for(const s of shots)if(s.image&&!imgs[s.image]){const i=new Image();i.src=s.image;await i.decode();imgs[s.image]=i;}
-  await livingInit(d.pictures);soundInit(d.sound);screen_=c=k.getContext('2d');c.imageSmoothingQuality='high';lyricLayout();return shots.length;}
+  await livingInit(d.pictures);soundInit(d.sound);await logoInit(d.logo);screen_=c=k.getContext('2d');c.imageSmoothingQuality='high';lyricLayout();return shots.length;}
 const at_=t=>{let i=0;while(i<shots.length-1&&t>=shots[i+1].start)i++;return i;};
 /* cinema dissolve: shots melt into each other over 1.2 s, less when a shot is short. No wipes, nothing flying. */
 const melt=i=>i<1?0:clamp(.3*min(shots[i].end-shots[i].start,shots[i-1].end-shots[i-1].start),.4,1.2);
@@ -24,12 +24,12 @@ function backdrop(t){c=screen_;c.setTransform(1,0,0,1,0,0);const i=at_(t),l=t-sh
   c.drawImage(cached('vig'+LK.w,LK.w,LK.h,()=>{const g=c.createRadialGradient(LK.w/2,LK.h*.45,LK.h*.5,LK.w/2,LK.h/2,Math.hypot(LK.w,LK.h)*.57);g.addColorStop(0,'rgba(8,6,14,0)');g.addColorStop(.55,'rgba(8,6,14,.12)');g.addColorStop(1,'rgba(8,6,14,.62)');c.fillStyle=g;c.fillRect(0,0,LK.w,LK.h);}),0,0);}
 function centre(s,t){const u=clamp((t-s.start)/(s.end-s.start));return s.picture&&LV.pics[s.picture]?faceX(s.picture,s.scene,u,s):960;}
 function frame(t){backdrop(t);const A=J.clip?J.clip[0]:0,B=J.clip?J.clip[1]:J.duration;light(t);shade(t);
-  const show=LK===LOOKS.tall?1:min(clamp((t-1)/1.5),clamp((B-t-.8)/1));spectrum(t,show);progress(t);lyrics(t);if(LK===LOOKS.wide){interlude(t);title(t);}badge(t);
+  const show=LK===LOOKS.tall?1:min(clamp((t-1)/1.5),clamp((B-t-.8)/1));spectrum(t,show);lyrics(t);if(LK===LOOKS.wide){interlude(t);title(t);}badge(t);
   const f=max(1-(t-A)/.6,(t-(B-1.2))/1.2);if(f>0){c.globalAlpha=clamp(f);c.fillStyle='#000';c.fillRect(0,0,LK.w,LK.h);c.globalAlpha=1;}}
-function interlude(t){if(blocks.some(b=>t>=b.a&&t<b.b))return;const n=blocks.find(b=>b.a>t),p=[...blocks].reverse().find(b=>b.b<=t);if(!n||!p&&t<J.titleEnd+1)return;const a0=p?p.b:J.titleEnd;if(t<a0+.4||n.a-a0<4)return;const a=min(ease((t-a0-.4)/.8),ease((n.a-t)/.6));if(a<=0)return;c.save();c.globalAlpha=a*.92;c.font='700 44px BD';c.textAlign='center';c.shadowColor='rgba(0,0,0,.9)';c.shadowBlur=18;c.fillStyle='#ffe9b8';c.fillText(J.interlude||'♪ বাজনা ♪',960,900);c.restore();}
+function interlude(t){if(blocks.some(b=>t>=b.a&&t<b.b))return;const n=blocks.find(b=>b.a>t),p=[...blocks].reverse().find(b=>b.b<=t);if(!n||!p&&t<J.titleEnd+1)return;const a0=p?p.b:J.titleEnd;if(t<a0+.4||n.a-a0<4)return;const a=min(ease((t-a0-.4)/.8),ease((n.a-t)/.6));if(a<=0)return;c.save();c.globalAlpha=a*.92;c.font='700 44px BD';c.textAlign='center';c.shadowColor='rgba(0,0,0,.9)';c.shadowBlur=18;c.fillStyle='#ffe9b8';c.fillText(J.interlude||'♪ মিউজিক ♪',960,900);c.restore();}
 function shotJpeg(t,q=.92){frame(t);return document.getElementById('k').toDataURL('image/jpeg',q);}
 /* how clearly the active line stands out from what is behind it (WCAG ratio, 3 is enough for large text) */
-function contrast(t){backdrop(t);light(t);shade(t);const y=round_(LK.y[1]-LK.fs*.8),h=round_(LK.fs*.95),d=c.getImageData(round_(LK.w*.14),y,round_(LK.w*.72),h).data,L=[],f=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4);};for(let i=0;i<d.length;i+=4*37)L.push(.2126*f(d[i])+.7152*f(d[i+1])+.0722*f(d[i+2]));L.sort((a,b)=>a-b);const w=L[floor(L.length*.9)];return{white:+(1.01/(w+.05)).toFixed(2),gold:+(.75/(w+.05)).toFixed(2)};}
+function contrast(t){backdrop(t);light(t);shade(t);const y=round_(LK.y[0]-LK.fs*.8),h=round_(LK.fs*.95),d=c.getImageData(round_(LK.w*.14),y,round_(LK.w*.72),h).data,L=[],f=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4);};for(let i=0;i<d.length;i+=4*37)L.push(.2126*f(d[i])+.7152*f(d[i+1])+.0722*f(d[i+2]));L.sort((a,b)=>a-b);const w=L[floor(L.length*.9)];return{white:+(1.01/(w+.05)).toFixed(2),gold:+(.75/(w+.05)).toFixed(2)};}
 /* draw every cut and every shot once, small and fast, so a broken scene is found before the long render */
 function dry(){let n=0;for(const s of shots)for(const t of[s.start+.2,(s.start+s.end)/2]){if(J.clip&&(t<J.clip[0]||t>J.clip[1]))continue;try{frame(t);n++;}catch(e){throw Error(`scene ${s.scene} at ${t.toFixed(2)} s: ${e.message}`);}}return n;}
 const round_=Math.round;

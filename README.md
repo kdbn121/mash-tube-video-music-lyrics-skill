@@ -32,9 +32,9 @@
 
 ## Lyrics straight on the picture
 
-![Lyrics on the picture: the active line is large and fills with gold, the next one waits](docs/lyrics.jpg)
+![Lyrics on the picture: the active line is large and fills with gold, two more lines wait below](docs/lyrics.jpg)
 
-No box, no panel. Three lines at a time: the last one leaving, the active one large and filling with gold word by word, the next one waiting. The picture darkens a little under bright scenes, and `check` measures that every line can be read.
+No box, no panel. Three lines at a time: the active one large and filling with gold word by word, the next one under it, and the one after that waiting for its place. The picture darkens a little under bright scenes, and `check` measures that every line can be read.
 
 ## One song, every screen
 
@@ -48,9 +48,9 @@ No box, no panel. Three lines at a time: the last one leaving, the active one la
 - **Checks the lyrics against the voice.** Singers repeat, skip and swap verses. The engine scores every line in every slot and corrects the order.
 - **Scale, loy and taal.** Measures the reference, moves your song to it, then measures again and prints both. With `--keep-taal` your song keeps its own style and only the speed and scale move.
 - **Scenes from your words.** দোল brings a swing, হাট a village market, চাঁদ a moonlit river. 20 scenes, cut on the beat.
-- **Living pictures, cinema calm.** Semi-realistic character pictures in your own style (a built-in set is included). One slow camera push per shot, soft dissolves, people breathe and blink, crisp depth behind them. No shaking, no sudden zooms, and no code-drawn figures. It writes the picture prompts for you.
+- **Living pictures, cinema calm.** Semi-realistic character pictures in your own style (a built-in set is included). One slow camera push per shot, soft dissolves, people breathe and blink, rich deep colour, a darker background and one soft light on the people. No shaking, no sudden zooms, and no code-drawn figures. It writes the picture prompts for you.
 - **Suno and Mozart AI prompts.** Point it at a song or link: it finds loy, taal, scale, instruments, style and singing style, and writes a prompt you can paste.
-- **Directed, not a slide show.** Wide, medium and close shots, one hero moment on the strongest line, calm shots of about five seconds, gold bars that follow the real sound.
+- **Directed, not a slide show.** Wide, medium and close shots, one hero moment on the strongest line, calm shots of about five seconds.
 - **Checks its own work.** Before filming: variety, reading speed, contrast. After: black or frozen picture, silence, loudness, sound length. Every problem comes with its fix. A render that is stopped goes on where it was.
 - **Ready for every screen.** `shorts` films the best minute in the phone shape with the faces in the middle. `pack` makes the cover and the upload text.
 - **Private and free.** Runs on your computer. No accounts, no fees per video.
@@ -142,6 +142,8 @@ Make the listed pictures in any image maker, save them in `my_video/pictures`, t
 | `--images FOLDER` | mix your own pictures into the video |
 | `--no-check` | keep the lyrics exactly as written |
 | `--brand "NAME"` | your name in the corner |
+| `--logo my.png` | your channel logo top left, its background is taken away |
+| `--bars` | sound bars that move with the music (off unless you ask) |
 | `--look warm` | one colour mood for the whole video: `warm cool rose film` |
 | `--tall` | stills and check in the phone shape |
 

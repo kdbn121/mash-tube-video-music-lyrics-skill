@@ -180,26 +180,26 @@ def do_prompt(src, P, lang, theme, lyrics, extra):
     save(d, P + "/music_facts.json"); open(P + "/music_prompt.md", "w", encoding="utf8").write(Q.report(d, p)); say(Q.report(d, p)); say("saved", P + "/music_prompt.md")
 
 
-def ready(P, look=None, tall=False, voice="karaoke"):
-    """Storyboard + pictures + the sound of the song, ready to film."""
-    import sound
-    S = with_pictures(P, load(P + "/storyboard.json")); S["sound"] = sound.bars(f"{P}/{voice}.wav"); S["look"] = look or S.get("look"); S["format"] = "tall" if tall else "wide"; return S
+def ready(P, look=None, tall=False, voice="karaoke", bars=False):
+    """Storyboard + pictures + channel logo, ready to film. Sound bars only when asked."""
+    import sound, base64
+    S = with_pictures(P, load(P + "/storyboard.json")); S["sound"] = sound.bars(f"{P}/{voice}.wav") if bars or S.get("bars") else None; g = P + "/logo.png"; S["logo"] = "data:image/png;base64," + base64.b64encode(open(g, "rb").read()).decode() if os.path.exists(g) else None; S["look"] = look or S.get("look"); S["format"] = "tall" if tall else "wide"; return S
 
 
 def tags(S): return dict(title=f"{S['title']} - {S['subtitle']}", artist=S["brand"], comment="Made with MASH Tube Video Skill")
 
 
-def do_render(P, name, fps, look):
+def do_render(P, name, fps, look, bars=False):
     import render, check
-    S = ready(P, look); bad = check.plan(S); say("plan:\n" + check.report(bad))
+    S = ready(P, look, bars=bars); bad = check.plan(S); say("plan:\n" + check.report(bad))
     if any(b["level"] == "fix" for b in bad): raise SystemExit("Fix the FIX lines in storyboard.json first.")
     say("filming", round(S["duration"] * fps), "frames"); render.film(S, P + "/film.mp4", fps)
     for a, t in (("karaoke", "Karaoke"), ("singalong", "Sing-along")): o = f"{P}/{name} - {t}.mp4"; render.mux(P + "/film.mp4", f"{P}/{a}.wav", o, P + "/karaoke.srt", tags=tags(S)); i, bad = check.film(o); say("done:", o, i, "\n" + check.report(bad))
 
 
-def do_shorts(P, name, fps, look, part, length):
+def do_shorts(P, name, fps, look, part, length, bars=False):
     import render, check, sound
-    S = ready(P, look, True, "singalong"); S["clip"] = [float(x) for x in part.split(",")] if part else list(sound.best_part(S["lines"], P + "/singalong.wav", length, S["beat"])); say(f"best part: {S['clip'][0]} to {S['clip'][1]} s"); render.film(S, P + "/short.mp4", fps)
+    S = ready(P, look, True, "singalong", bars); S["clip"] = [float(x) for x in part.split(",")] if part else list(sound.best_part(S["lines"], P + "/singalong.wav", length, S["beat"])); say(f"best part: {S['clip'][0]} to {S['clip'][1]} s"); render.film(S, P + "/short.mp4", fps)
     o = f"{P}/{name} - Short.mp4"; render.mux(P + "/short.mp4", P + "/singalong.wav", o, tags=tags(S), clip=S["clip"]); i, bad = check.film(o); say("done:", o, i, "\n" + check.report(bad))
 
 
@@ -236,7 +236,9 @@ def main():
     p.add_argument("--subtitle", default="কারাওকে"); p.add_argument("--brand", default="MASHWOOD CREATIONS"); p.add_argument("--thanks", default="ধন্যবাদ"); p.add_argument("--images"); p.add_argument("--at", default="5"); p.add_argument("--fps", type=int, default=30); p.add_argument("--choice", help="choice.json saved from the tuner"); p.add_argument("--parts", action="store_true", help="with setup: also the models that split a song into six parts"); p.add_argument("--serve", action="store_true", help="open the tuner here and save straight into the project"); p.add_argument("--keep-taal", action="store_true", help="change scale and loy only")
     p.add_argument("--style-image"); p.add_argument("--theme", default=""); p.add_argument("--facts", help="JSON with corrections for the music prompt: instruments, genre, mood, singer, era, production"); p.add_argument("--no-check", action="store_true", help="keep the lyrics file order even where the singer differs")
     p.add_argument("--look", choices="none warm cool rose film".split()); p.add_argument("--tall", action="store_true", help="stills and check in the phone shape"); p.add_argument("--part", help="shorts: from,to in seconds"); p.add_argument("--length", type=float, default=58, help="shorts: longest length in seconds")
+    p.add_argument("--logo", help="the user's own channel logo; its background is taken away and it stays in the project"); p.add_argument("--bars", action="store_true", help="sound bars that move with the music (off by default)")
     a = p.parse_args(); P = a.project; os.makedirs(P, exist_ok=True); name = "".join(ch if ch.isalnum() or ch in " ._-" or 0x0980 <= ord(ch) <= 0x09FF else " " for ch in a.title).strip() or "karaoke"
+    if a.logo: import logo; say("logo ready:", logo.clean(a.logo, P + "/logo.png"))
     if a.cmd == "doctor": sys.exit(0 if doctor() else 1)
     if a.cmd == "setup": return setup(a.parts)
     if a.cmd in ("ref", "srt", "parts", "match", "make", "prompt") and not a.src: p.error("give a file or link")
@@ -261,9 +263,9 @@ def main():
         import render
         for f in render.stills(ready(P, a.look, a.tall), [float(x) for x in a.at.split(",")], P, name="still_tall_{:07.2f}.jpg" if a.tall else "still_{:07.2f}.jpg"): say(f)
     if a.cmd == "check": sys.exit(1 if any(b["level"] == "fix" for b in do_check(P, a.look, a.tall)) else 0)
-    if a.cmd == "shorts": return do_shorts(P, name, a.fps, a.look, a.part, a.length)
+    if a.cmd == "shorts": return do_shorts(P, name, a.fps, a.look, a.part, a.length, a.bars)
     if a.cmd == "pack": return do_pack(P, name, float(a.at) if a.at != "5" else None)
-    if a.cmd in ("render", "make"): do_render(P, name, a.fps, a.look)
+    if a.cmd in ("render", "make"): do_render(P, name, a.fps, a.look, a.bars)
 
 
 if __name__ == "__main__": main()

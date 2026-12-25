@@ -14,4 +14,9 @@
 12. [x] Lyrics straight on the picture, three lines, no box
 13. [x] OpenMontage studied: shot grammar, quality check, hero moment, contrast
 14. [x] Phone version 1080x1920, cover, upload pack
-15. [ ] Next: jhaptal, rupak, teentaal found by listening, not only by choice
+15. [x] v1.6: the sung line leaves at once; active line, second line and third line wait below
+16. [x] v1.6: no sound bars and no time line unless asked (`--bars`)
+17. [x] v1.6: channel logo and channel name top left, 40% see-through, no song name; every user is asked for an own logo
+18. [x] v1.6: "মিউজিক" in the music breaks
+19. [x] v1.6: rich deep colour: full colours, deep shadows, darker background, people stay lit
+20. [ ] Next: jhaptal, rupak, teentaal found by listening, not only by choice

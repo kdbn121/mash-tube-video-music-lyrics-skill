@@ -5,7 +5,7 @@
 ## Used
 | Idea there | Here |
 |---|---|
-| Lyric overlay without a panel, short fades, no two lines stacked | `scenes/lyrics.js`: three lines on the picture, active one lit |
+| Lyric overlay without a panel, short fades, no two lines stacked | `scenes/lyrics.js`: three lines on the picture, the active one lit, two waiting |
 | Slideshow risk and variation checks | `check.py plan`: same scene twice, three equal shot sizes, a scene used too often, shots that stay too long |
 | Shot size, camera movement, hero frame | `size` in the storyboard: wide, medium, close, and one `hero` shot on the strongest line |
 | Few kinds of transition, no flashy cuts | one kind only: a soft dissolve. Two short lines share one shot, so a shot lasts about five seconds |

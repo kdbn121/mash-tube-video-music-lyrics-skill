@@ -20,18 +20,28 @@ def cover(im, fy=.42):
     return cv2.addWeighted(im, 1.35, cv2.GaussianBlur(im, (0, 0), 1.6), -.35, 0) if s > 1.05 else im
 
 
-def grade(im):
-    """Cinematic light: about half a stop darker, a gentle film S-curve, highlights that roll off instead of glowing,
-    cool teal shadows and warm highlights, a little less saturation. Calm and rich, never too bright."""
-    x = im.astype("f") / 255
-    lum = x @ np.array([.114, .587, .299], "f")
-    x = x * .80                                                     # exposure down, about a third of a stop
-    x = np.where(x > .62, .62 + (x - .62) * .55, x)                 # highlights roll off instead of glowing
-    x = np.clip(.42 + (x - .42) * 1.10, 0, 1)                       # mild contrast around the mid-tones
-    g = x @ np.array([.114, .587, .299], "f")
-    x = g[..., None] + (x - g[..., None]) * .88                     # slightly less saturation
-    sh = np.clip(1 - lum * 1.8, 0, 1)[..., None]; hi = np.clip((lum - .55) * 2.2, 0, 1)[..., None]
-    x = x + sh * np.array([.035, .012, -.02], "f") + hi * np.array([-.025, .0, .03], "f")   # BGR: teal shadows, warm highlights
+LOOK = 5        # raise when the grade changes, so old prepared pictures are made again
+
+
+def light_on(m, faces_):
+    """One soft pool of light around the people, fading into a darker place. No hard edge anywhere, so no pale rim around hair or hands."""
+    k = 8; w, h = W // k, H // k; yy, xx = np.mgrid[0:h, 0:w].astype("f")
+    if m is not None: a = cv2.GaussianBlur(cv2.dilate(cv2.resize(m.astype("f"), (w, h), interpolation=cv2.INTER_AREA), np.ones((5, 5), "u1")), (0, 0), 13)
+    else: a = np.exp(-(((xx / w - .5) / .42) ** 2 + ((yy / h - .42) / .5) ** 2)) * .75
+    for q in faces_: x, y, bw, bh = [v / k for v in q["box"]]; a = np.maximum(a, np.exp(-(((xx - x - bw / 2) / (bw * 1.5)) ** 2 + ((yy - y - bh / 2) / (bh * 1.5)) ** 2)))
+    if m is not None:                                                                           # the sky behind a head stays darker than the face
+        e = np.clip(cv2.GaussianBlur(cv2.resize(m.astype("f"), (w, h), interpolation=cv2.INTER_AREA), (0, 0), 3.2) * 1.5, 0, 1); a = a * (.42 + .58 * e)
+    return cv2.resize(np.clip(a, 0, 1), (W, H), interpolation=cv2.INTER_CUBIC)[..., None]
+
+
+def rich(im, light):
+    """Deep cinema colour, like dense film: every colour gets darker and fuller at the same time, a pale sky becomes gold and never white or grey.
+    light = 1 on the people, 0 far from them."""
+    x = im.astype("f") / 255; light = np.clip(light, 0, 1)
+    x = np.power(x, 2.05 - .72 * light) * (.90 + .14 * light)
+    x = np.where(x > .74, .74 + (x - .74) * .60, x)                                            # soft top, no burnt white
+    g = (x @ np.array([.114, .587, .299], "f"))[..., None]; x = g + (x - g) * 1.10
+    x = x + np.clip(1 - g * 5, 0, 1) * np.array([.020, .010, .004], "f")                       # shadows deep but not dead
     return (np.clip(x, 0, 1) * 255 + .5).astype("u1")
 
 
@@ -88,14 +98,14 @@ def faces(im, model):
 def prepare(path, out, models, flat=False):
     """flat=True: a view without people (one layer, depth only)."""
     os.makedirs(out, exist_ok=True); name = os.path.splitext(os.path.basename(path))[0]; j = os.path.join(out, name + ".json")
-    if os.path.exists(j) and os.path.getmtime(j) > os.path.getmtime(path): return json.load(open(j))
-    im = grade(cover(cv2.imdecode(np.fromfile(path, "u1"), 1))); f = faces(im, models["face"]); m = people(im, models["cut"]) if f and not flat else None
+    if os.path.exists(j) and os.path.getmtime(j) > os.path.getmtime(path) and json.load(open(j)).get("look") == LOOK: return json.load(open(j))
+    im = cover(cv2.imdecode(np.fromfile(path, "u1"), 1)); f = faces(im, models["face"]); m = people(im, models["cut"]) if f and not flat else None
     if m is not None:
         hp = os.path.join(os.path.dirname(path), "helpers.json"); tip = json.load(open(hp, encoding="utf8")).get(name) if os.path.exists(hp) else None
         m = firm(im, m, tip); on = lambda q: m[int(max(0, q["box"][1])):int(q["box"][1] + q["box"][3]), int(max(0, q["box"][0])):int(q["box"][0] + q["box"][2])]
         f = [q for q in f if on(q).size and on(q).mean() > .6]            # a face outside the cut-out is a false find
         if not .03 < (m > .5).mean() < .8: m = None
-    d = depth(im, models["depth"]); info = dict(name=name, faces=[], layers=1 if m is None else 2)
+    d = depth(im, models["depth"]); glow = light_on(m, f); info = dict(name=name, look=LOOK, faces=[], layers=1 if m is None else 2)
     if m is not None:
         # rebuild what is behind the people at half size with only a light soften: crisp, never a dull smear
         k = 2; hole = cv2.dilate((m > .04).astype("u1"), np.ones((25, 25), "u1")); s = cv2.resize(im, (W // k, H // k), interpolation=cv2.INTER_AREA); hs = cv2.resize(hole, (W // k, H // k), interpolation=cv2.INTER_NEAREST)
@@ -104,11 +114,11 @@ def prepare(path, out, models, flat=False):
         # colour bleeds out of the person's edge, not the old background's
         inside = (m > .97).astype("u1"); near = cv2.resize(cv2.inpaint(s, 1 - cv2.erode(cv2.resize(inside, (W // k, H // k), interpolation=cv2.INTER_NEAREST), np.ones((2, 2), "u1")), 3, cv2.INPAINT_NS), (W, H)) if inside.any() else im
         soft = np.clip((m - .5) * 2, 0, 1)[..., None]; rgb = np.where(m[..., None] > .97, im, im * soft + near * (1 - soft)).astype("u1")
-        cv2.imwrite(os.path.join(out, name + "_fg.png"), np.dstack([rgb, (m * 255).astype("u1")]))
+        cv2.imwrite(os.path.join(out, name + "_fg.png"), np.dstack([rich(rgb, glow), (m * 255).astype("u1")]))
         dh = cv2.resize(hole, (W // 2, H // 2), interpolation=cv2.INTER_NEAREST); db = cv2.inpaint((np.clip(d, 0, 1) * 255).astype("u1"), dh, 5, cv2.INPAINT_TELEA)
         ys, xs = np.where(m > .5); info["person"] = [float(xs.min() / W), float(ys.min() / H), float(xs.max() / W), float(ys.max() / H)]
     else: bg = im; db = (np.clip(d, 0, 1) * 255).astype("u1")
-    cv2.imwrite(os.path.join(out, name + "_bg.jpg"), bg, [1, 94]); cv2.imwrite(os.path.join(out, name + "_d.png"), cv2.GaussianBlur(db, (0, 0), 3))
+    cv2.imwrite(os.path.join(out, name + "_bg.jpg"), rich(bg, glow), [1, 94]); cv2.imwrite(os.path.join(out, name + "_d.png"), cv2.GaussianBlur(db, (0, 0), 3))
     for q in f:
         (x1, y1), (x2, y2) = q["eyes"]; e = float(np.hypot(x2 - x1, y2 - y1)); bx, by, bw, bh = q["box"]
         # blink only when both eyes face us: a side view has eyes too close together for the face width

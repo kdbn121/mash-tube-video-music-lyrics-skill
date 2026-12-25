@@ -30,7 +30,7 @@ def direct(shots, lines, loud=None):
         prev = s["size"]
 
 
-def build(lines, duration, bpm, first, title, subtitle="", facts="", brand="MASHWOOD CREATIONS", thanks="ধন্যবাদ", interlude="♪ বাজনা ♪", images=None, loud=None, cta="লাইক  •  শেয়ার  •  সাবস্ক্রাইব"):
+def build(lines, duration, bpm, first, title, subtitle="", facts="", brand="MASHWOOD CREATIONS", thanks="ধন্যবাদ", interlude="♪ মিউজিক ♪", images=None, loud=None, cta="লাইক  •  শেয়ার  •  সাবস্ক্রাইব"):
     beat = 60 / bpm; shots = []; used = {}; seen = {}; fill = 0; vf = 0
     title_end = min(9.0, max(4.0, lines[0]["start"] * .3)); outro = 6.0
     snap = lambda t: first + round((t - first) / beat) * beat
