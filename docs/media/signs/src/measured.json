@@ -1,0 +1,34 @@
+{
+ "title": "Measured on a *real song*",
+ "sub": "Dol Dol Doloni, 4 minutes 23.",
+ "signs": [
+  {
+   "title": "Before",
+   "lines": [
+    "111.0 BPM",
+    "Dadra",
+    "D minor"
+   ],
+   "color": "orange"
+  },
+  {
+   "title": "Matched to a link",
+   "lines": [
+    "96.1 BPM (the link: 96.1)",
+    "Dadra, kept",
+    "F# minor"
+   ],
+   "color": "gold"
+  },
+  {
+   "title": "Final choice",
+   "lines": [
+    "107.0 BPM",
+    "Dadra",
+    "C# minor"
+   ],
+   "color": "green"
+  }
+ ],
+ "foot": "90% of 227 words landed within 20 milliseconds of the subtitles."
+}

@@ -1,0 +1,42 @@
+{
+ "title": "How it *works*",
+ "sub": "",
+ "signs": [
+  {
+   "title": "Split",
+   "lines": [
+    "Voice and music apart."
+   ],
+   "color": "orange"
+  },
+  {
+   "title": "Time",
+   "lines": [
+    "Every word finds its moment."
+   ],
+   "color": "gold"
+  },
+  {
+   "title": "Check",
+   "lines": [
+    "Words against the voice."
+   ],
+   "color": "green"
+  },
+  {
+   "title": "Match",
+   "lines": [
+    "Loy, taal and scale."
+   ],
+   "color": "aqua"
+  },
+  {
+   "title": "Film",
+   "lines": [
+    "Scenes from your words."
+   ],
+   "color": "blue"
+  }
+ ],
+ "flow": true
+}

@@ -7,7 +7,7 @@
 
 ![A finished sing-along video: semi-realistic village pictures with a slow cinema camera, Bangla words lighting up as they are sung](docs/media/scenes.webp)
 
-[Watch the full explainer (72 s)](docs/promo.mp4) · [Install](#install) · [Use](#use) · [How it works](#how-it-works)
+[Watch it](#see-it-in-glass) · [Install](#install) · [Use](#use) · [How it works](#how-it-works)
 
 </div>
 
@@ -27,15 +27,11 @@ Turn the sound on. 44 seconds. The tuner is the real one, with a song made by `d
 
 <!-- film:end -->
 
-## Watch it
-
-[![Watch the 72 second explainer](docs/promo-poster.jpg)](docs/promo.mp4)
-
-72 seconds, with sound: click the picture. [Download it in full size](https://github.com/kdbn121/mash-tube-video-music-lyrics-skill/raw/main/docs/promo.mp4).
-
 ## What comes out
 
 ![A finished karaoke video, with the words filling with colour as they are sung](docs/media/karaoke.webp)
+
+![You give a song, it works on your computer, you get a video](docs/media/signs/give.jpg)
 
 `/mash-tube-video-skill` is a skill for Claude Code and other agents that read `SKILL.md`. It also works as a plain command line tool.
 
@@ -48,15 +44,19 @@ Turn the sound on. 44 seconds. The tuner is the real one, with a song made by `d
 
 ## Lyrics straight on the picture
 
-![Lyrics on the picture: the active line is large and fills with gold, two more lines wait below](docs/lyrics.jpg)
+![Lyrics on the picture: the active line fills with gold](docs/media/signs/lyrics.jpg)
 
 No box, no panel. Three lines at a time: the active one large and filling with gold word by word, the next one under it, and the one after that waiting for its place. The picture darkens a little under bright scenes, and `check` measures that every line can be read.
 
 ## One song, every screen
 
-| Phone version, 1080x1920 | YouTube cover, 1280x720 |
-|---|---|
-| ![The strongest minute of the song in the phone shape](docs/media/short.webp) | ![A cover with the song title over a happy couple by the river](docs/cover.jpg) |
+The strongest minute in the phone shape, 1080x1920:
+
+![The strongest minute of the song in the phone shape](docs/media/short.webp)
+
+And a YouTube cover, 1280x720:
+
+![A cover with the song title over a happy couple by the river](docs/media/signs/cover.jpg)
 
 ## What it does well
 
@@ -97,6 +97,8 @@ Then `match SONG --choice choice.json` makes the final song, on the same beat as
 ## Measured on a real song
 
 `Dol Dol Doloni`, 4:23, with a karaoke track as reference:
+
+![Before, matched to a link, and the final choice](docs/media/signs/measured.jpg)
 
 | | Song before | Matched to the reference | Final video, own choice |
 |---|---|---|---|
@@ -161,18 +163,9 @@ Make the listed pictures in any image maker, save them in `my_video/pictures`, t
 
 ## How it works
 
-```mermaid
-flowchart LR
-  A[Song] --> B[Split voice and music]
-  L[Lyrics] --> C[Time every word]
-  B --> C --> D[Check against the voice]
-  R[Reference link] --> E[Measure loy, taal, scale]
-  B --> F[Match scale and loy]
-  E --> F --> G[Rebuild taal, mix, -14 LUFS]
-  D --> H[Storyboard from the words]
-  G --> I[Render MP4]
-  H --> I
-```
+![Split, time, check, match, film](docs/media/signs/steps.jpg)
+
+The link you give is only measured: its beat, taal and scale. Then the song is moved to them and mixed at -14 LUFS.
 
 ## Good to know
 
@@ -190,3 +183,9 @@ The code here is original. Ideas were studied in these projects, no code was cop
 Downloaded by `setup`: [Omnilingual ASR](https://github.com/facebookresearch/omnilingual-asr) (Apache-2.0) in the [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) build, the Kim Vocal 2 separation model from the [UVR](https://github.com/Anjok07/ultimatevocalremovergui) community, [CED](https://github.com/RicherMans/CED) audio tagging, [Depth Anything V2 Small](https://github.com/DepthAnything/Depth-Anything-V2), ISNet from [rembg](https://github.com/danielgatis/rembg) and [YuNet](https://github.com/opencv/opencv_zoo). Fonts: Baloo Da 2 and Galada (SIL OFL).
 
 MIT licence. MASHWOOD CREATIONS.
+
+<!-- sign:start -->
+![MASHWOOD CREATIONS, in fire coloured glass over broken blue glass](docs/media/signs/signature.jpg)
+
+The glass film and signs on this page are made with [`mash-tube-glass-effect-promo`](https://github.com/kdbn121/mash-mighty/tree/main/skills/mash-tube-glass-effect-promo).
+<!-- sign:end -->

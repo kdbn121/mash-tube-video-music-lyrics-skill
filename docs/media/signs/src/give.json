@@ -1,0 +1,28 @@
+{
+ "title": "You give a song. You get a *video*.",
+ "sub": "",
+ "signs": [
+  {
+   "title": "You give",
+   "lines": [
+    "A song. Lyrics if you have them. A link you like, if you want that beat."
+   ],
+   "color": "orange"
+  },
+  {
+   "title": "It works",
+   "lines": [
+    "On your own computer."
+   ],
+   "color": "gold"
+  },
+  {
+   "title": "You get",
+   "lines": [
+    "Karaoke and sing-along video, subtitles, a short, a cover, title and tags."
+   ],
+   "color": "green"
+  }
+ ],
+ "flow": true
+}
