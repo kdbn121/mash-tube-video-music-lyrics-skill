@@ -1,0 +1,1718 @@
+[
+{
+"name": "basic-3d-scene",
+"group": "camera",
+"what": "Impress-style spatial slides: cards sit at scattered 3D poses and the camera flies to align with each one by inverting its transform, ending on a pulled-back overview where every card lights up.",
+"calm": true,
+"demo": "demos/camera/basic-3d-scene",
+"parts": [
+[
+"Basic3DScene",
+"BASIC_3D_SCENE_DURATION"
+]
+]
+},
+{
+"name": "crash-zoom-punch",
+"group": "camera",
+"what": "A six-frame push races from a wide view to a target close-up, ending with either an elastic overshoot or a heavy impact stop.",
+"calm": false,
+"demo": "demos/camera/crash-zoom-punch",
+"parts": [
+[
+"CrashImpactReal",
+"CRASHIMPACT_DUR"
+],
+[
+"CrashZoomReal",
+"CRASHZOOM_DUR"
+]
+]
+},
+{
+"name": "cursor-flyover",
+"group": "camera",
+"what": "After an overview fade-in the camera flies to each of four screen corners in turn while an SVG cursor arrives with it, pointing and leaving a click ripple at every stop.",
+"calm": true,
+"demo": "demos/camera/cursor-flyover",
+"parts": [
+[
+"CursorFlyover",
+"CURSOR_FLYOVER_DURATION"
+]
+]
+},
+{
+"name": "depth-layer-moves",
+"group": "camera",
+"what": "Layered parallax rails: three speed tiers slide past to build depth, and the hero floats up as the rail settles.",
+"calm": true,
+"demo": "demos/camera/depth-layer-moves",
+"parts": [
+[
+"MultiplaneReal",
+"MULTIPLANE_DUR"
+]
+]
+},
+{
+"name": "graze-face-tour",
+"group": "camera",
+"what": "The camera skims low across the UI surface like terrain while page text hovers above the interface and settles down as the shot advances.",
+"calm": true,
+"demo": "demos/camera/graze-face-tour",
+"parts": [
+[
+"GrazeFaceTour",
+"GRAZE_FACE_TOUR_DURATION"
+]
+]
+},
+{
+"name": "overhead-camera-moves",
+"group": "camera",
+"what": "Two overhead reveals: a tilted scene leveling into view, and a tabletop layout dropping sharply into place.",
+"calm": false,
+"demo": "demos/camera/overhead-camera-moves",
+"parts": [
+[
+"OverheadTabletopDrop",
+"OVERHEAD_TABLETOP_DROP_DURATION"
+],
+[
+"TiltReveal",
+"TILT_REVEAL_DURATION"
+]
+]
+},
+{
+"name": "space-camera-moves",
+"group": "camera",
+"what": "Three spatial camera moves: exploded assembly, subject-locked rotation, and a drone-like dive to the landing point.",
+"calm": false,
+"demo": "demos/camera/space-camera-moves",
+"parts": [
+[
+"DroneDiveLanding",
+"DRONE_DIVE_LANDING_DURATION"
+],
+[
+"ExplodedView",
+"EXPLODED_VIEW_DURATION"
+]
+]
+},
+{
+"name": "steep-tilt-glide",
+"group": "camera",
+"what": "A page stands at a steep 60-degree perspective and glides across a fixed camera with speed ghosting while text settles onto the surface mid-flight.",
+"calm": true,
+"demo": "demos/camera/steep-tilt-glide",
+"parts": [
+[
+"SteepTiltGlide",
+"STEEP_TILT_GLIDE_DURATION"
+]
+]
+},
+{
+"name": "tension-camera-moves",
+"group": "camera",
+"what": "Two emotional camera tools: a frozen orbit and an isolating pull-back.",
+"calm": false,
+"demo": "demos/camera/tension-camera-moves",
+"parts": [
+[
+"BulletTimeFreezeOrbit",
+"BULLET_TIME_FREEZE_ORBIT_DURATION"
+],
+[
+"PullBackIsolation",
+"PULL_BACK_ISOLATION_DURATION"
+]
+]
+},
+{
+"name": "terminal-3d",
+"group": "camera",
+"what": "Three terminal windows float at different poses in 3D space; the camera flies between them with a sine pull-back, and at each stop a command types out and its results slide in line by line.",
+"calm": true,
+"demo": "demos/camera/terminal-3d",
+"parts": [
+[
+"Terminal3D",
+"TERMINAL_3D_DURATION"
+]
+]
+},
+{
+"name": "before-after-slider-scrub",
+"group": "data",
+"what": "Before and after views share one frame while a fast-then-slow slider reveals the processed result.",
+"calm": true,
+"demo": "demos/data/before-after-slider-scrub",
+"parts": [
+[
+"BeforeAfterSliderScrub",
+"BEFORE_AFTER_SLIDER_SCRUB_DURATION"
+]
+]
+},
+{
+"name": "chart-live-moves",
+"group": "data",
+"what": "Three data-driven motions: a live oscilloscope trace, dots regrouping into a figure, and an axis forced to rescale.",
+"calm": true,
+"demo": "demos/data/chart-live-moves",
+"parts": [
+[
+"AxisRescaleShockV2",
+"AXIS_RESCALE_SHOCK_V2_DURATION"
+],
+[
+"OscilloscopeStreamV2",
+"OSCILLOSCOPE_STREAM_V2_DURATION"
+],
+[
+"UnitDotSwarmRegroupV2",
+"UNIT_DOT_SWARM_REGROUP_V2_DURATION"
+]
+]
+},
+{
+"name": "gauge-readout-moves",
+"group": "data",
+"what": "Two instrument reads: a full-range needle self-test and a moving scale that races beneath a fixed pointer.",
+"calm": true,
+"demo": "demos/data/gauge-readout-moves",
+"parts": [
+[
+"NeedleSweepSelftest",
+"NEEDLE_SWEEP_SELFTEST_DURATION"
+],
+[
+"TapeScrollFixedPointer",
+"TAPE_SCROLL_FIXED_POINTER_DURATION"
+]
+]
+},
+{
+"name": "scroll-brake-moves",
+"group": "data",
+"what": "Two fast-scroll stops: a long page decelerating precisely onto a target, and the same stop paired with a locking reticle.",
+"calm": true,
+"demo": "demos/data/scroll-brake-moves",
+"parts": [
+[
+"BrakeReticleLock",
+"BRAKE_RETICLE_LOCK_DURATION"
+],
+[
+"ChangelogScrollBrake",
+"CHANGELOG_SCROLL_BRAKE_DURATION"
+]
+]
+},
+{
+"name": "timeline-travel",
+"group": "data",
+"what": "The camera accelerates along a horizontal version timeline, raises cards at each stop, then brakes sharply on the final milestone.",
+"calm": true,
+"demo": "demos/data/timeline-travel",
+"parts": [
+[
+"TimelineTravel",
+"TIMELINE_TRAVEL_DURATION"
+]
+]
+},
+{
+"name": "assemble-then-type-flyin",
+"group": "effects",
+"what": "Textless component shells fly in from every direction onto an empty dark grid, then every character arrives from 3D space with its own large rotation and settles into position.",
+"calm": false,
+"demo": "demos/effects/assemble-then-type-flyin",
+"parts": [
+[
+"AssembleThenTypeFlyin",
+"ASSEMBLE_THEN_TYPE_FLYIN_DURATION"
+]
+]
+},
+{
+"name": "aurora-bloom-bg-flip",
+"group": "effects",
+"what": "A soft purple-orange aurora blob rises from the bottom of a light frame, then the whole background slams dark in under half a second while the copy blur-swaps to a new line.",
+"calm": false,
+"demo": "demos/effects/aurora-bloom-bg-flip",
+"parts": [
+[
+"AuroraBloomBgFlip",
+"AURORA_BLOOM_BG_FLIP_DURATION"
+]
+]
+},
+{
+"name": "brand-frame-snap",
+"group": "effects",
+"what": "A thick brand-color frame grows around the screen before content arrives, then hard-flips its color on the same frame the inner layout switches.",
+"calm": false,
+"demo": "demos/effects/brand-frame-snap",
+"parts": [
+[
+"BrandFrameSnap",
+"BRAND_FRAME_SNAP_DURATION"
+]
+]
+},
+{
+"name": "fui-hud-moves",
+"group": "effects",
+"what": "A reticle that assembles itself around a target and locks on.",
+"calm": true,
+"demo": "demos/effects/fui-hud-moves",
+"parts": [
+[
+"ReticleLockOn",
+"RETICLE_LOCK_ON_DURATION"
+]
+]
+},
+{
+"name": "glow-flyline-moves",
+"group": "effects",
+"what": "Three dark-scene accents: ambient glow orbs, connecting flight arcs, and a synchronized orb-to-line relay.",
+"calm": false,
+"demo": "demos/effects/glow-flyline-moves",
+"parts": [
+[
+"FlylineArc",
+"FLYLINE_ARC_DURATION"
+],
+[
+"GlowOrbAmbient",
+"GLOW_ORB_AMBIENT_DURATION"
+],
+[
+"OrbFlylineRelay",
+"ORB_FLYLINE_RELAY_DURATION"
+]
+]
+},
+{
+"name": "icon-performance-moves",
+"group": "effects",
+"what": "An escalating attention bounce that compresses on landing to call the eye to an icon.",
+"calm": false,
+"demo": "demos/effects/icon-performance-moves",
+"parts": [
+[
+"AttentionBounce",
+"ATTENTION_BOUNCE_DURATION"
+]
+]
+},
+{
+"name": "impact-feedback",
+"group": "effects",
+"what": "Two impact layers: a combo counter with damage feedback, and a full anime-style impact frame.",
+"calm": false,
+"demo": "demos/effects/impact-feedback",
+"parts": [
+[
+"AnimeImpact",
+"ANIME_IMPACT_DURATION"
+],
+[
+"HitCounter",
+"HIT_COUNTER_DURATION"
+]
+]
+},
+{
+"name": "light-play-moves",
+"group": "effects",
+"what": "Two controlled light effects: a spotlight sweep that reveals the title and a single sheen pass across a card.",
+"calm": true,
+"demo": "demos/effects/light-play-moves",
+"parts": [
+[
+"SheenSweepRetry",
+"SHEEN_SWEEP_RETRY_DURATION"
+],
+[
+"SpotlightSweepReveal",
+"SPOTLIGHT_SWEEP_REVEAL_DURATION"
+]
+]
+},
+{
+"name": "radial-ripple-phone-chips",
+"group": "effects",
+"what": "Four concentric grey circles breathe out of phase like water ripples while a centered phone mockup auto-scrolls its feed and two white feature chips spring in and hover.",
+"calm": true,
+"demo": "demos/effects/radial-ripple-phone-chips",
+"parts": [
+[
+"RadialRipplePhoneChips",
+"RADIAL_RIPPLE_PHONE_CHIPS_DURATION"
+]
+]
+},
+{
+"name": "riso-print-hits",
+"group": "effects",
+"what": "A risograph impact: a single misregistered colour split that snaps into alignment.",
+"calm": false,
+"demo": "demos/effects/riso-print-hits",
+"parts": [
+[
+"RisoMisregistrationHit",
+"RISO_MISREGISTRATION_HIT_DURATION"
+]
+]
+},
+{
+"name": "scan-bracket-sweep",
+"group": "effects",
+"what": "A skeleton document pops to center, black L-shaped framing brackets drop into its corners, and a thin line with a gradient trail sweeps up and down across it five times.",
+"calm": true,
+"demo": "demos/effects/scan-bracket-sweep",
+"parts": [
+[
+"ScanBracketSweep",
+"SCAN_BRACKET_SWEEP_DURATION"
+]
+]
+},
+{
+"name": "scanline-annotate-focus",
+"group": "effects",
+"what": "A bright scanline travels down the page and, as it clears each block, camera framing brackets snap inward onto that region and a monospace caption types out beside it.",
+"calm": true,
+"demo": "demos/effects/scanline-annotate-focus",
+"parts": [
+[
+"ScanlineAnnotateFocus",
+"SCANLINE_ANNOTATE_FOCUS_DURATION"
+]
+]
+},
+{
+"name": "scanline-assemble-flyin",
+"group": "effects",
+"what": "The page starts as an empty dark grid; a scanline descends and each component flies in from off-screen to snap into place behind it, with motion blur and a bright edge flash on landing.",
+"calm": false,
+"demo": "demos/effects/scanline-assemble-flyin",
+"parts": [
+[
+"ScanlineAssembleFlyin",
+"SCANLINE_ASSEMBLE_FLYIN_DURATION"
+]
+]
+},
+{
+"name": "slam-entrance-moves",
+"group": "effects",
+"what": "Three high-energy arrivals: a perspective snap, a score drop, and an impact burst that pushes nearby elements.",
+"calm": false,
+"demo": "demos/effects/slam-entrance-moves",
+"parts": [
+[
+"ImpactBurstKit",
+"IMPACT_BURST_KIT_DURATION"
+],
+[
+"KanadaPerspectiveSnap",
+"KANADA_PERSPECTIVE_SNAP_DURATION"
+],
+[
+"ScoreSlam",
+"SCORE_SLAM_DURATION"
+]
+]
+},
+{
+"name": "spotlight-sweep-moves",
+"group": "effects",
+"what": "Three dark-scene spotlight moves: a wake-sleep sweep, an edge-glow pan with purple bleed, and a radial reveal expanding from a corner.",
+"calm": false,
+"demo": "demos/effects/spotlight-sweep-moves",
+"parts": [
+[
+"CornerSpotlightReveal",
+"CORNER_SPOTLIGHT_REVEAL_DURATION"
+],
+[
+"GlowWakeSleepPanel",
+"GLOW_WAKE_SLEEP_PANEL_DURATION"
+],
+[
+"SlideSpotlightPan",
+"SLIDE_SPOTLIGHT_PAN_DURATION"
+]
+]
+},
+{
+"name": "autolayout-gap-dial",
+"group": "interaction",
+"what": "A gap value dial pushes a row of blocks apart in real time while badge digits tick, then everything springs back into place.",
+"calm": true,
+"demo": "demos/interaction/autolayout-gap-dial",
+"parts": [
+[
+"AutolayoutGapDial",
+"AUTOLAYOUT_GAP_DIAL_DURATION"
+]
+]
+},
+{
+"name": "canvas-materialize-moves",
+"group": "interaction",
+"what": "Two materialize moves: table rows arc out of a panel and morph into canvas cards, and a typed prompt grows a cascading diagram tree.",
+"calm": true,
+"demo": "demos/interaction/canvas-materialize-moves",
+"parts": [
+[
+"DiagramCascadeBuild",
+"DIAGRAM_CASCADE_BUILD_DURATION"
+],
+[
+"PanelToCanvasMaterialize",
+"PANEL_TO_CANVAS_MATERIALIZE_DURATION"
+]
+]
+},
+{
+"name": "chip-grid-single-select-blackout",
+"group": "interaction",
+"what": "Five option chips fade in, then a single grey press frame flashes before the chosen chip turns solid black with a tiny bounce while the others drop to eighteen percent without moving.",
+"calm": true,
+"demo": "demos/interaction/chip-grid-single-select-blackout",
+"parts": [
+[
+"ChipGridSingleSelectBlackout",
+"CHIP_GRID_SINGLE_SELECT_BLACKOUT_DURATION"
+]
+]
+},
+{
+"name": "collab-cursor-moves",
+"group": "interaction",
+"what": "A five-cursor ensemble drifting and typing across a shared board as living collaboration ambience.",
+"calm": true,
+"demo": "demos/interaction/collab-cursor-moves",
+"parts": [
+[
+"CursorCastEnsemble",
+"CURSOR_CAST_ENSEMBLE_DURATION"
+]
+]
+},
+{
+"name": "glass-pill-dictation-typing",
+"group": "interaction",
+"what": "A fixed-width glass pill pops in slightly oversized and settles, glowing with an accent gradient inside that fades out as a placeholder sentence types across it.",
+"calm": true,
+"demo": "demos/interaction/glass-pill-dictation-typing",
+"parts": [
+[
+"GlassPillDictationTyping",
+"GLASS_PILL_DICTATION_TYPING_DURATION"
+]
+]
+},
+{
+"name": "hashtag-to-pill-materialize",
+"group": "interaction",
+"what": "A typed \"#word\" hard-cuts into a wide pill tag, holds, shrinks into its slot on the page, then hard-cuts again to reveal the finished view.",
+"calm": true,
+"demo": "demos/interaction/hashtag-to-pill-materialize",
+"parts": [
+[
+"HashtagToPillMaterialize",
+"HASHTAG_TO_PILL_MATERIALIZE_DURATION"
+]
+]
+},
+{
+"name": "picker-carousel-feature-cycle",
+"group": "interaction",
+"what": "A vertical mobile-style picker holds its focus pill still while the list passes through it, each item decelerating hard into place and resting for several frames before the next.",
+"calm": true,
+"demo": "demos/interaction/picker-carousel-feature-cycle",
+"parts": [
+[
+"PickerCarouselFeatureCycle",
+"PICKER_CAROUSEL_FEATURE_CYCLE_DURATION"
+]
+]
+},
+{
+"name": "segmented-thumb-hero",
+"group": "interaction",
+"what": "An oversized segmented control gets a close-up: a cursor slides in, presses, and the white thumb snaps to the other segment as icons swap with a spring.",
+"calm": true,
+"demo": "demos/interaction/segmented-thumb-hero",
+"parts": [
+[
+"SegmentedThumbHero",
+"SEGMENTED_THUMB_HERO_DURATION"
+]
+]
+},
+{
+"name": "theme-switch-moves",
+"group": "interaction",
+"what": "Two theme-change patterns: a diagonal sweep that recolors content in place, and a command-palette ripple with a clear cause and effect.",
+"calm": true,
+"demo": "demos/interaction/theme-switch-moves",
+"parts": [
+[
+"PaletteThemeRipple",
+"PALETTE_THEME_RIPPLE_DURATION"
+],
+[
+"ThemeSweepToggle",
+"THEME_SWEEP_TOGGLE_DURATION"
+]
+]
+},
+{
+"name": "type-and-filter",
+"group": "interaction",
+"what": "A real interface types a search, collapses the grid to one result, then clicks through into the detail view.",
+"calm": true,
+"demo": "demos/interaction/type-and-filter",
+"parts": [
+[
+"TypeAndFilter",
+"TYPE_AND_FILTER_DURATION"
+]
+]
+},
+{
+"name": "voice-waveform-live",
+"group": "interaction",
+"what": "A recording capsule shows 64 live bars that surge with speech, shrink to a dotted line in pauses, and collapse on submit.",
+"calm": true,
+"demo": "demos/interaction/voice-waveform-live",
+"parts": [
+[
+"VoiceWaveformLive",
+"VOICE_WAVEFORM_LIVE_DURATION"
+]
+]
+},
+{
+"name": "brand-ink-open",
+"group": "opening",
+"what": "Ink crosshairs draw in, the wordmark stamps letter by letter, a subtitle types on, then the lockup holds and lifts away.",
+"calm": true,
+"demo": "demos/typography/brand-ink-open",
+"parts": [
+[
+"BrandInkOpen",
+"BRAND_INK_OPEN_DURATION"
+]
+]
+},
+{
+"name": "crane-rise-reveal",
+"group": "opening",
+"what": "The camera starts tight on one data row, rises and pulls back, then reveals a full dashboard filling the frame.",
+"calm": true,
+"demo": "demos/opening/crane-rise-reveal",
+"parts": [
+[
+"CraneRiseReveal",
+"CRANE_RISE_REVEAL_DURATION"
+]
+]
+},
+{
+"name": "dataviz-landscape-open",
+"group": "opening",
+"what": "Streams of light merge across a dark data landscape while labels hover and a shallow-depth camera glides forward.",
+"calm": true,
+"demo": "demos/opening/dataviz-landscape-open",
+"parts": [
+[
+"DatavizLandscapeOpen",
+"DATAVIZ_LANDSCAPE_OPEN_DURATION"
+]
+]
+},
+{
+"name": "fracture",
+"group": "opening",
+"what": "Twenty-five 3D tiles fly in from scattered space and lock into a poster in a center-out ripple, hold for a beat, then accelerate outward off-screen in all directions.",
+"calm": false,
+"demo": "demos/opening/fracture",
+"parts": [
+[
+"Fracture",
+"FRACTURE_DURATION"
+]
+]
+},
+{
+"name": "icon-field-colorize",
+"group": "opening",
+"what": "A grid of grayscale icons staggers in to fill the screen, holds a beat, then brand-color bands ripple down and light the whole field at once.",
+"calm": true,
+"demo": "demos/opening/icon-field-colorize",
+"parts": [
+[
+"IconFieldColorize",
+"ICON_FIELD_COLORIZE_DURATION"
+]
+]
+},
+{
+"name": "letterspace-materialize",
+"group": "opening",
+"what": "Every letter of a widely tracked wordmark draws itself in parallel, growing like handwriting and finishing together on the same frame.",
+"calm": true,
+"demo": "demos/opening/letterspace-materialize",
+"parts": [
+[
+"LetterspaceMaterialize",
+"LETTERSPACE_MATERIALIZE_DURATION"
+]
+]
+},
+{
+"name": "magician-card-flourish",
+"group": "opening",
+"what": "A blue starburst flashes on black for a third of a second, then a card shoots out of the flash, spinning along an arc toward camera before freezing near full frame.",
+"calm": false,
+"demo": "demos/opening/magician-card-flourish",
+"parts": [
+[
+"MagicianCardFlourish",
+"MAGICIAN_CARD_FLOURISH_DURATION"
+]
+]
+},
+{
+"name": "orbit-ring-title-open",
+"group": "opening",
+"what": "Eight 16:9 content cards orbit an ellipse at a constant rate with their contents frozen on the first frame, then all start playing together while the centred headline de-blurs into place and a marker block sweeps across the key phrase.",
+"calm": true,
+"demo": "demos/opening/orbit-ring-title-open",
+"parts": [
+[
+"OrbitRingTitleOpen",
+"ORBIT_RING_TITLE_OPEN_DURATION"
+]
+]
+},
+{
+"name": "spotlight-hero-card",
+"group": "opening",
+"what": "A spotlight selects one card, the camera pushes diagonally, the card lifts for two outline passes, then returns to the page.",
+"calm": true,
+"demo": "demos/opening/spotlight-hero-card",
+"parts": [
+[
+"SpotlightHeroCard",
+"SPOTLIGHT_HERO_CARD_DURATION"
+]
+]
+},
+{
+"name": "stroke-segment-build",
+"group": "opening",
+"what": "Disconnected title strokes illuminate in a scrambled order and become readable only when the final segments snap into place.",
+"calm": false,
+"demo": "demos/opening/stroke-segment-build",
+"parts": [
+[
+"StrokeSegmentBuild",
+"STROKE_SEGMENT_BUILD_DURATION"
+]
+]
+},
+{
+"name": "text-as-mask",
+"group": "opening",
+"what": "Product footage moves inside oversized title letters before the type expands until the footage takes over the frame.",
+"calm": true,
+"demo": "demos/opening/text-as-mask",
+"parts": [
+[
+"TextAsMask",
+"TEXT_AS_MASK_DURATION"
+]
+]
+},
+{
+"name": "grain-dissolve",
+"group": "outro",
+"what": "A clean line of text boils into displaced grain noise inside a hatched selection frame, then the particle cloud condenses into a larger glowing wordmark that locks sharp.",
+"calm": false,
+"demo": "demos/outro/grain-dissolve",
+"parts": [
+[
+"GrainDissolve",
+"GRAIN_DISSOLVE_DURATION"
+]
+]
+},
+{
+"name": "logo-shrink-wordmark-lockup",
+"group": "outro",
+"what": "A neon slit ring shrinks fast into a solid white O with an overshoot brake, slides left to make room, letters stagger in one by one, and an accent slogan fades in below.",
+"calm": false,
+"demo": "demos/outro/logo-shrink-wordmark-lockup",
+"parts": [
+[
+"LogoShrinkWordmarkLockup",
+"LOGO_SHRINK_WORDMARK_LOCKUP_DURATION"
+]
+]
+},
+{
+"name": "neon-triple-marquee",
+"group": "outro",
+"what": "Three rows of outlined neon giants scroll in opposite directions across the full screen, lighting up in turn on a one-third phase offset.",
+"calm": false,
+"demo": "demos/outro/neon-triple-marquee",
+"parts": [
+[
+"NeonTripleMarquee",
+"NEON_TRIPLE_MARQUEE_DURATION"
+]
+]
+},
+{
+"name": "outro-group-photo-launch",
+"group": "outro",
+"what": "Elements from the film assemble around the wordmark as a crane settle, stage light, and gold dust create a launch-event finale.",
+"calm": true,
+"demo": "demos/outro/outro-group-photo-launch",
+"parts": [
+[
+"OutroGroupPhotoLaunch",
+"OUTRO_GROUP_PHOTO_LAUNCH_DURATION"
+]
+]
+},
+{
+"name": "ui-strip-away-outro",
+"group": "outro",
+"what": "After Publish is clicked the editor UI evaporates layer by layer from the edges inward, leaving one button to slide center, grow, and hand off to the wordmark.",
+"calm": true,
+"demo": "demos/outro/ui-strip-away-outro",
+"parts": [
+[
+"UiStripAwayOutro",
+"UI_STRIP_AWAY_OUTRO_DURATION"
+]
+]
+},
+{
+"name": "ui-to-brand-morph",
+"group": "outro",
+"what": "Two UI-to-brand morphs: an icon flips flat and blooms into a logo mark, and an input field contracts into a capsule as glyphs assemble the logo.",
+"calm": true,
+"demo": "demos/outro/ui-to-brand-morph",
+"parts": [
+[
+"IconFlipBloomLogo",
+"ICON_FLIP_BLOOM_LOGO_DURATION"
+],
+[
+"InputMorphsIntoLogo",
+"INPUT_MORPHS_INTO_LOGO_DURATION"
+]
+]
+},
+{
+"name": "beat-cut-moves",
+"group": "rhythm",
+"what": "A three-flash freeze montage: white flashes hard-cut through different crops of the same subject and settle on the key number.",
+"calm": false,
+"demo": "demos/rhythm/beat-cut-moves",
+"parts": [
+[
+"PaparazziFlash",
+"PAPARAZZI_FLASH_DURATION"
+]
+]
+},
+{
+"name": "beat-step-list-theme-cycle",
+"group": "rhythm",
+"what": "An adjective list steps up one row per beat while a fixed center pill catches each word and the background recolors on the same beat.",
+"calm": true,
+"demo": "demos/rhythm/beat-step-list-theme-cycle",
+"parts": [
+[
+"BeatStepListThemeCycle",
+"BEAT_STEP_LIST_THEME_CYCLE_DURATION"
+]
+]
+},
+{
+"name": "panel-grid-moves",
+"group": "rhythm",
+"what": "An angled comic-panel split that cuts one moment into three framings before resolving to a poster.",
+"calm": false,
+"demo": "demos/rhythm/panel-grid-moves",
+"parts": [
+[
+"ComicPanelSplit",
+"COMIC_PANEL_SPLIT_DURATION"
+]
+]
+},
+{
+"name": "quad-split-parallel-scenes",
+"group": "rhythm",
+"what": "The frame hard-cuts into a 2×2 grid where four micro-scenes run in parallel — typing, a whip zoom, word pops, and a cursor interaction chain — with every beat offset by a few frames.",
+"calm": false,
+"demo": "demos/rhythm/quad-split-parallel-scenes",
+"parts": [
+[
+"QuadSplitParallelScenes",
+"QUAD_SPLIT_PARALLEL_SCENES_DURATION"
+]
+]
+},
+{
+"name": "rhythm-interrupt-moves",
+"group": "rhythm",
+"what": "Stepped punch-in jump cuts that break cadence on the same frame.",
+"calm": false,
+"demo": "demos/rhythm/rhythm-interrupt-moves",
+"parts": [
+[
+"JumpCutPunchIn",
+"JUMP_CUT_PUNCH_IN_DURATION"
+]
+]
+},
+{
+"name": "sakuga-timing-shift",
+"group": "rhythm",
+"what": "Movement begins in stepped, held drawings and suddenly switches to frame-by-frame acceleration at the climax.",
+"calm": false,
+"demo": "demos/rhythm/sakuga-timing-shift",
+"parts": [
+[
+"SakugaTimingShift",
+"SAKUGA_TIMING_SHIFT_DURATION"
+]
+]
+},
+{
+"name": "speed-ramp-freeze",
+"group": "rhythm",
+"what": "A freeze used for on-screen annotation before motion resumes.",
+"calm": false,
+"demo": "demos/rhythm/speed-ramp-freeze",
+"parts": [
+[
+"FreezeAnnotateReal",
+"FREEZEANNOTATE_DUR"
+]
+]
+},
+{
+"name": "trailer-grammar-moves",
+"group": "rhythm",
+"what": "A trailer bumper hook: three 9-frame rapid cuts, a beat of black silence, then the opening title card.",
+"calm": false,
+"demo": "demos/rhythm/trailer-grammar-moves",
+"parts": [
+[
+"TrailerBumper",
+"TRAILER_BUMPER_DURATION"
+]
+]
+},
+{
+"name": "bottom-push-stack-wipe",
+"group": "transition",
+"what": "Each new scene pushes up from the bottom edge with its own saturated background color, physically shoving the old scene out of frame.",
+"calm": true,
+"demo": "demos/transition/bottom-push-stack-wipe",
+"parts": [
+[
+"BottomPushStackWipe",
+"BOTTOM_PUSH_STACK_WIPE_DURATION"
+]
+]
+},
+{
+"name": "card-flip-reveal",
+"group": "transition",
+"what": "Feature cards rotate 180 degrees around the Y axis, flash at the edge, and reveal a large result on the back.",
+"calm": true,
+"demo": "demos/transition/card-flip-reveal",
+"parts": [
+[
+"CardFlipReveal",
+"CARD_FLIP_REVEAL_DURATION"
+]
+]
+},
+{
+"name": "card-flock-tumble",
+"group": "transition",
+"what": "Three UI cards tumble in 3D from edge-on to a stepped formation, keep slowly rotating, then collapse inward and burst into a smoke ring under a giant word.",
+"calm": false,
+"demo": "demos/transition/card-flock-tumble",
+"parts": [
+[
+"CardFlockTumble",
+"CARD_FLOCK_TUMBLE_DURATION"
+]
+]
+},
+{
+"name": "circle-match-iris",
+"group": "transition",
+"what": "An iris expands from a circular UI element and lands on a matching circle in the next scene.",
+"calm": true,
+"demo": "demos/transition/circle-match-iris",
+"parts": [
+[
+"CircleMatchIris",
+"CIRCLE_MATCH_IRIS_DURATION"
+]
+]
+},
+{
+"name": "gradient-transition",
+"group": "transition",
+"what": "The background morphs smoothly through linear, radial, and conic CSS gradients — angle, color stops, center, and radius each interpolated per-parameter with narrow cross-fades between types.",
+"calm": true,
+"demo": "demos/transition/gradient-transition",
+"parts": [
+[
+"GradientTransition",
+"GRADIENT_TRANSITION_DURATION"
+]
+]
+},
+{
+"name": "line-carry-transition",
+"group": "transition",
+"what": "A progress line exits scene A, guides the camera sideways, then turns corners to become the frame of scene B.",
+"calm": true,
+"demo": "demos/transition/line-carry-transition",
+"parts": [
+[
+"LineCarryTransition",
+"LINE_CARRY_TRANSITION_DURATION"
+]
+]
+},
+{
+"name": "mosaic-reframe",
+"group": "transition",
+"what": "Twelve tiles morph continuously between a regular grid, a feature mosaic with one hero slot, and a rotated diagonal cascade, each tile interpolating position and size independently with a slight stagger.",
+"calm": true,
+"demo": "demos/transition/mosaic-reframe",
+"parts": [
+[
+"MosaicReframe",
+"MOSAIC_REFRAME_DURATION"
+]
+]
+},
+{
+"name": "page-turn-transitions",
+"group": "transition",
+"what": "A full-page transition where the old page splits open like double doors to reveal the new one.",
+"calm": true,
+"demo": "demos/transition/page-turn-transitions",
+"parts": [
+[
+"BarnDoorSplit",
+"BARN_DOOR_SPLIT_DURATION"
+]
+]
+},
+{
+"name": "print-texture-transitions",
+"group": "transition",
+"what": "A print-based reveal: ink bleeding outward from a drop point to consume the old scene.",
+"calm": true,
+"demo": "demos/transition/print-texture-transitions",
+"parts": [
+[
+"InkBleedReveal",
+"INK_BLEED_REVEAL_DURATION"
+]
+]
+},
+{
+"name": "shot-transitions",
+"group": "transition",
+"what": "Three handoff recipes for matching scene energy: flash cut, braking whip pan, and portal mask wipe.",
+"calm": false,
+"demo": "demos/transition/shot-transitions",
+"parts": [
+[
+"PortalWipeV2",
+"PORTAL_WIPE_V2_DURATION"
+],
+[
+"WhipBrakeReal",
+"WHIPBRAKE_DUR"
+]
+]
+},
+{
+"name": "tear-streak-transitions",
+"group": "transition",
+"what": "A high-energy tear: horizontal glitch strips whose displacement hides the hard cut.",
+"calm": false,
+"demo": "demos/transition/tear-streak-transitions",
+"parts": [
+[
+"GlitchDisplace",
+"GLITCH_DISPLACE_DURATION"
+]
+]
+},
+{
+"name": "transition-hidden-cut",
+"group": "transition",
+"what": "Three ways to conceal the edit: foreground occlusion, opposing impacts, and a brief amber light leak at the cut.",
+"calm": false,
+"demo": "demos/transition/transition-hidden-cut",
+"parts": [
+[
+"InvisibleCut",
+"INVISIBLE_CUT_DURATION"
+],
+[
+"LightLeakBurn",
+"LIGHT_LEAK_BURN_DURATION"
+],
+[
+"VersusSlam",
+"VERSUS_SLAM_DURATION"
+]
+]
+},
+{
+"name": "transition-travel",
+"group": "transition",
+"what": "A passage transition that pushes through the counter of a giant letterform into the next scene.",
+"calm": true,
+"demo": "demos/transition/transition-travel",
+"parts": [
+[
+"LetterformZoom",
+"LETTERFORM_ZOOM_DURATION"
+]
+]
+},
+{
+"name": "white-flash-logo-simplify-cut",
+"group": "transition",
+"what": "A liquid six-color gradient wordmark shimmers in place, the frame flash-burns to white with a blur-and-brightness pulse, and a flat gradient wordmark fades in and settles on the white.",
+"calm": false,
+"demo": "demos/transition/white-flash-logo-simplify-cut",
+"parts": [
+[
+"WhiteFlashLogoSimplifyCut",
+"WHITE_FLASH_LOGO_SIMPLIFY_CUT_DURATION"
+]
+]
+},
+{
+"name": "wipe-transitions",
+"group": "transition",
+"what": "A geometric wipe: twelve staggered vertical blinds flipping in a wave.",
+"calm": true,
+"demo": "demos/transition/wipe-transitions",
+"parts": [
+[
+"BlindsSlice",
+"BLINDS_SLICE_DURATION"
+]
+]
+},
+{
+"name": "blur-slide",
+"group": "typography",
+"what": "Title words rise into place one after another as vertical offset, blur, and opacity converge on a single shared ease, with the subtitle following before the title settles.",
+"calm": true,
+"demo": "demos/typography/blur-slide",
+"parts": [
+[
+"BlurSlide",
+"BLUR_SLIDE_DURATION"
+]
+]
+},
+{
+"name": "brace-expand",
+"group": "typography",
+"what": "A tight pair of braces appears at center, then springs apart and scales up to title size, revealing the text through a clip width bound strictly to the brace gap.",
+"calm": true,
+"demo": "demos/typography/brace-expand",
+"parts": [
+[
+"BraceExpand",
+"BRACE_EXPAND_DURATION"
+]
+]
+},
+{
+"name": "countdown-arc-scatter",
+"group": "typography",
+"what": "Numbers arranged tangentially along a large arc sweep past and brake to a stop, the winning digit sliding out of the dial to become the first character of the headline.",
+"calm": true,
+"demo": "demos/typography/countdown-arc-scatter",
+"parts": [
+[
+"CountdownArcScatter",
+"COUNTDOWN_ARC_SCATTER_DURATION"
+]
+]
+},
+{
+"name": "document-typewriter-reveal",
+"group": "typography",
+"what": "A fully typeset document writes itself behind one accent-color caret, opens both side columns, and drops history entries into the rail.",
+"calm": true,
+"demo": "demos/ui-entrance/document-typewriter-reveal",
+"parts": [
+[
+"DocumentTypewriterReveal",
+"DOCUMENT_TYPEWRITER_REVEAL_DURATION"
+]
+]
+},
+{
+"name": "flying-words",
+"group": "typography",
+"what": "Keywords spawn deep in a perspective tunnel and rush past the camera along the z axis, fading in and out on a lifecycle curve across two seamless loops.",
+"calm": false,
+"demo": "demos/typography/flying-words",
+"parts": [
+[
+"FlyingWords",
+"FLYING_WORDS_DURATION"
+]
+]
+},
+{
+"name": "glitch-cycle",
+"group": "typography",
+"what": "Status phrases cycle through one monospace slot, each dissolving into noise at both ends with RGB split and jitter, while a progress bar tracks the whole run.",
+"calm": false,
+"demo": "demos/typography/glitch-cycle",
+"parts": [
+[
+"GlitchCycle",
+"GLITCH_CYCLE_DURATION"
+]
+]
+},
+{
+"name": "gradient-word-sweep",
+"group": "typography",
+"what": "A gradient light sweeps left to right across a keyword, charging each character with glow that decays behind the wavefront until the whole word breathes.",
+"calm": false,
+"demo": "demos/typography/gradient-word-sweep",
+"parts": [
+[
+"GradientWordSweep",
+"GRADIENT_WORD_SWEEP_DURATION"
+]
+]
+},
+{
+"name": "lead-word-zoom-assemble",
+"group": "typography",
+"what": "The lead word fills the frame at 2.3x and keeps drifting toward the viewer, then a single curve recedes it to size while the line slides left and the trailing words are pushed into their slots — pivoting on the lead word centre and the measured baseline.",
+"calm": true,
+"demo": "demos/typography/lead-word-zoom-assemble",
+"parts": [
+[
+"LeadWordZoomAssemble",
+"LEAD_WORD_ZOOM_ASSEMBLE_DURATION"
+]
+]
+},
+{
+"name": "marker-underline-title",
+"group": "typography",
+"what": "After the headline settles, a marker stroke draws itself under the keyword — tapered, rough-edged, and slightly tilted to follow the italic.",
+"calm": true,
+"demo": "demos/typography/marker-underline-title",
+"parts": [
+[
+"MarkerUnderlineTitle",
+"MARKER_UNDERLINE_TITLE_DURATION"
+]
+]
+},
+{
+"name": "outline-word-fill",
+"group": "typography",
+"what": "An outlined word snaps down from triple size while a dashed circle and horizontal guides close in, then the stroke flips to solid white in a single frame with one brief glow.",
+"calm": false,
+"demo": "demos/typography/outline-word-fill",
+"parts": [
+[
+"OutlineWordFill",
+"OUTLINE_WORD_FILL_DURATION"
+]
+]
+},
+{
+"name": "paper-title-card",
+"group": "typography",
+"what": "A sentence stamps onto paper word by word, highlights one amber italic term, and closes with a short rule.",
+"calm": true,
+"demo": "demos/typography/paper-title-card",
+"parts": [
+[
+"PaperTitleCard",
+"PAPER_TITLE_CARD_DURATION"
+]
+]
+},
+{
+"name": "pill-chip-slot-cycle-handled",
+"group": "typography",
+"what": "A dark chip inside the sentence rolls through feature words, its width easing to each word so the surrounding text is pushed apart while grey ghost items show above and below.",
+"calm": true,
+"demo": "demos/typography/pill-chip-slot-cycle-handled",
+"parts": [
+[
+"PillChipSlotCycleHandled",
+"PILL_CHIP_SLOT_CYCLE_HANDLED_DURATION"
+]
+]
+},
+{
+"name": "pill-slot-cycle",
+"group": "typography",
+"what": "A fixed sentence keeps its trailing pill slot spinning like a slot machine through feature words until the final word locks the sentence.",
+"calm": true,
+"demo": "demos/typography/pill-slot-cycle",
+"parts": [
+[
+"PillSlotCycle",
+"PILL_SLOT_CYCLE_DURATION"
+]
+]
+},
+{
+"name": "text-column-converge",
+"group": "typography",
+"what": "Two words pinned at opposite screen edges hard-swap through options, then slide together exactly once to lock into the final phrase.",
+"calm": true,
+"demo": "demos/typography/text-column-converge",
+"parts": [
+[
+"TextColumnConverge",
+"TEXT_COLUMN_CONVERGE_DURATION"
+]
+]
+},
+{
+"name": "title-demote-to-label",
+"group": "typography",
+"what": "A centered headline stands for a beat, then shrinks and slides to the top-left corner to become a section label as content grows beneath it.",
+"calm": true,
+"demo": "demos/typography/title-demote-to-label",
+"parts": [
+[
+"TitleDemoteToLabel",
+"TITLE_DEMOTE_TO_LABEL_DURATION"
+]
+]
+},
+{
+"name": "type-assembly-moves",
+"group": "typography",
+"what": "Three typography assemblies: split-letter rise, drifting convergence, and text flowing along a path.",
+"calm": true,
+"demo": "demos/typography/type-assembly-moves",
+"parts": [
+[
+"LetterformDriftAssembly",
+"LETTERFORM_DRIFT_ASSEMBLY_DURATION"
+],
+[
+"SplitTextStagger",
+"SPLIT_TEXT_STAGGER_DURATION"
+],
+[
+"TextOnPath",
+"TEXT_ON_PATH_DURATION"
+]
+]
+},
+{
+"name": "type-entrance-moves",
+"group": "typography",
+"what": "Letters falling under gravity and bouncing into alignment as a title entrance.",
+"calm": true,
+"demo": "demos/typography/type-entrance-moves",
+"parts": [
+[
+"LetterDropPhysics",
+"LETTER_DROP_PHYSICS_DURATION"
+]
+]
+},
+{
+"name": "type-rhythm-sync",
+"group": "typography",
+"what": "Two voice-and-beat synchronizations: font weight pulsing on percussion and spoken words filling like karaoke.",
+"calm": true,
+"demo": "demos/typography/type-rhythm-sync",
+"parts": [
+[
+"FontWeightPump",
+"FONT_WEIGHT_PUMP_DURATION"
+],
+[
+"KaraokeFillSync",
+"KARAOKE_FILL_SYNC_DURATION"
+]
+]
+},
+{
+"name": "typewriter-moves",
+"group": "typography",
+"what": "A three-act typing narrative: a plain word, a hesitation and deletion, then a faster retype of the selling point.",
+"calm": true,
+"demo": "demos/typography/typewriter-moves",
+"parts": [
+[
+"TypewriterErrorRetype",
+"TYPEWRITER_ERROR_RETYPE_DURATION"
+]
+]
+},
+{
+"name": "vertical-word-roll-blur-cycle",
+"group": "typography",
+"what": "The closing word of a tagline rolls vertically through a three-line reel, neighbouring rows blurring into grey depth while the settled word takes the accent color.",
+"calm": true,
+"demo": "demos/typography/vertical-word-roll-blur-cycle",
+"parts": [
+[
+"VerticalWordRollBlurCycle",
+"VERTICAL_WORD_ROLL_BLUR_CYCLE_DURATION"
+]
+]
+},
+{
+"name": "word-relay-filmstrip",
+"group": "typography",
+"what": "A filmstrip of page cards steps vertically while a serif word relay swaps only its verb, each swap aligned to the center of the current card.",
+"calm": true,
+"demo": "demos/typography/word-relay-filmstrip",
+"parts": [
+[
+"WordRelayFilmstrip",
+"WORD_RELAY_FILMSTRIP_DURATION"
+]
+]
+},
+{
+"name": "word-relay-geometry",
+"group": "typography",
+"what": "Three benefit words hand off in turn, each with its own geometry — a spinning dashed circle, three interlocking circles that trim into view, and a metallic sheen that resolves to pure white.",
+"calm": true,
+"demo": "demos/typography/word-relay-geometry",
+"parts": [
+[
+"WordRelayGeometry",
+"WORD_RELAY_GEOMETRY_DURATION"
+]
+]
+},
+{
+"name": "avatar-bracket-carousel",
+"group": "ui-entrance",
+"what": "A four-corner focus bracket stays locked mid-sentence while a vertical queue of avatars springs through it three times, each one sharpening and growing as it enters the frame and shrinking, dimming and blurring as it leaves.",
+"calm": true,
+"demo": "demos/ui-entrance/avatar-bracket-carousel",
+"parts": [
+[
+"AvatarBracketCarousel",
+"AVATAR_BRACKET_CAROUSEL_DURATION"
+]
+]
+},
+{
+"name": "bezier-source-converge-merge",
+"group": "ui-entrance",
+"what": "Four source nodes each draw a thin bezier curve toward one convergence point, then slide along their own curve and shrink as if swallowed, while accent data packets glide the paths and the curves erase backward.",
+"calm": true,
+"demo": "demos/ui-entrance/bezier-source-converge-merge",
+"parts": [
+[
+"BezierSourceConvergeMerge",
+"BEZIER_SOURCE_CONVERGE_MERGE_DURATION"
+]
+]
+},
+{
+"name": "card-stack",
+"group": "ui-entrance",
+"what": "Eight cards spring up from below the frame one after another and pile into a single stack, then the whole pile fans out into a 3D arc as each card rotates, slides sideways and steps back in depth.",
+"calm": false,
+"demo": "demos/ui-entrance/card-stack",
+"parts": [
+[
+"CardStack",
+"CARD_STACK_DURATION"
+]
+]
+},
+{
+"name": "carousel-3d",
+"group": "ui-entrance",
+"what": "Eight cards sit on a circular ring laid out with sin and cos, spinning through exactly one full revolution while each card billboards outward with matched front and back faces so it never reads as mirrored or upside down.",
+"calm": true,
+"demo": "demos/ui-entrance/carousel-3d",
+"parts": [
+[
+"Carousel3D",
+"CAROUSEL_3D_DURATION"
+]
+]
+},
+{
+"name": "cloner-depth-echo",
+"group": "ui-entrance",
+"what": "A card duplicates into a diagonal depth trail, holds briefly, then accelerates back into one springy original.",
+"calm": true,
+"demo": "demos/ui-entrance/cloner-depth-echo",
+"parts": [
+[
+"ClonerDepthEcho",
+"CLONER_DEPTH_ECHO_DURATION"
+]
+]
+},
+{
+"name": "deck-deal-flyin",
+"group": "ui-entrance",
+"what": "A physical card stack opens the scene, then cards accelerate into a live grid as the camera follows the growing page.",
+"calm": false,
+"demo": "demos/ui-entrance/deck-deal-flyin",
+"parts": [
+[
+"DeckDealFlyin",
+"DECK_DEAL_FLYIN_DURATION"
+]
+]
+},
+{
+"name": "doc-park-left-pill-deal",
+"group": "ui-entrance",
+"what": "The source document slides left until only a sliver remains and keeps scrolling slowly, while three outlined pills are dealt one at a time, each followed by a caption that darkens word by word.",
+"calm": true,
+"demo": "demos/ui-entrance/doc-park-left-pill-deal",
+"parts": [
+[
+"DocParkLeftPillDeal",
+"DOC_PARK_LEFT_PILL_DEAL_DURATION"
+]
+]
+},
+{
+"name": "draw-svg-trace",
+"group": "ui-entrance",
+"what": "An ink stroke traces an element outline, closes with a dark flash, and hands focus to the revealed content.",
+"calm": true,
+"demo": "demos/ui-entrance/draw-svg-trace",
+"parts": [
+[
+"DrawSvgTrace",
+"DRAW_SVG_TRACE_DURATION"
+]
+]
+},
+{
+"name": "element-body-moves",
+"group": "ui-entrance",
+"what": "A contact shadow that separates during lift, giving interface elements physical weight.",
+"calm": true,
+"demo": "demos/ui-entrance/element-body-moves",
+"parts": [
+[
+"ContactShadowLift",
+"CONTACT_SHADOW_LIFT_DURATION"
+]
+]
+},
+{
+"name": "integration-hub-map",
+"group": "ui-entrance",
+"what": "A page flips 180 degrees into an integration hub where five app icons pop in together and rainbow light tubes connect with pulses flowing through them.",
+"calm": false,
+"demo": "demos/ui-entrance/integration-hub-map",
+"parts": [
+[
+"IntegrationHubMap",
+"INTEGRATION_HUB_MAP_DURATION"
+]
+]
+},
+{
+"name": "list-reveal",
+"group": "ui-entrance",
+"what": "Menu rows scale into place one after another with a faint overshoot while the whole list drifts slowly upward, keeping the per-item entrance and the group motion on two independent layers.",
+"calm": true,
+"demo": "demos/ui-entrance/list-reveal",
+"parts": [
+[
+"ListReveal",
+"LIST_REVEAL_DURATION"
+]
+]
+},
+{
+"name": "list-stack-press",
+"group": "ui-entrance",
+"what": "List cards fly up from below, compress the growing stack on every landing, and advance a synchronized counter.",
+"calm": false,
+"demo": "demos/ui-entrance/list-stack-press",
+"parts": [
+[
+"ListStackPress",
+"LIST_STACK_PRESS_DURATION"
+]
+]
+},
+{
+"name": "neon-frame-forerun",
+"group": "ui-entrance",
+"what": "A neon frame races ahead to outline the scene in steep perspective while components drop from above and the page brightens as they land.",
+"calm": false,
+"demo": "demos/ui-entrance/neon-frame-forerun",
+"parts": [
+[
+"NeonFrameForerun",
+"NEON_FRAME_FORERUN_DURATION"
+]
+]
+},
+{
+"name": "neon-frame-orbit-drop",
+"group": "ui-entrance",
+"what": "After a neon frame draws itself, the camera arcs left to right while every page component drops from the air and lands on the same frame.",
+"calm": false,
+"demo": "demos/ui-entrance/neon-frame-orbit-drop",
+"parts": [
+[
+"NeonFrameForerunOrbit",
+"NEON_FRAME_FORERUN_ORBIT_DURATION"
+]
+]
+},
+{
+"name": "page-waterfall-wall",
+"group": "ui-entrance",
+"what": "Real page captures flow at different speeds across a tilted 3D wall, creating an endless field of content.",
+"calm": true,
+"demo": "demos/ui-entrance/page-waterfall-wall",
+"parts": [
+[
+"PageWaterfallWall",
+"PAGE_WATERFALL_WALL_DURATION"
+]
+]
+},
+{
+"name": "product-card-progressive-assemble",
+"group": "ui-entrance",
+"what": "A product card builds itself field by field as image, title and pills pop in, the old price gets struck through while an accent new price springs out, and highlighter blocks sweep across the copy.",
+"calm": true,
+"demo": "demos/ui-entrance/product-card-progressive-assemble",
+"parts": [
+[
+"ProductCardProgressiveAssemble",
+"PRODUCT_CARD_PROGRESSIVE_ASSEMBLE_DURATION"
+]
+]
+},
+{
+"name": "radial-wave",
+"group": "ui-entrance",
+"what": "A 17x9 dot grid lights up in rings that spread outward from the center, each dot overshooting its scale before settling into a steady glow, then a brighter pulse collapses back inward from the edges.",
+"calm": true,
+"demo": "demos/ui-entrance/radial-wave",
+"parts": [
+[
+"RadialWave",
+"RADIAL_WAVE_DURATION"
+]
+]
+},
+{
+"name": "research-card-stack-scroll",
+"group": "ui-entrance",
+"what": "Dark paper cards drop into the center every twelve frames and pile along a downward-right axis, squashing on landing while only the topmost card renders its full text as the rest blur into the stack.",
+"calm": false,
+"demo": "demos/ui-entrance/research-card-stack-scroll",
+"parts": [
+[
+"ResearchCardStackScroll",
+"RESEARCH_CARD_STACK_SCROLL_DURATION"
+]
+]
+},
+{
+"name": "row-embed",
+"group": "ui-entrance",
+"what": "Content rows descend with perspective, flatten into the page, and flash a thin amber seam at the moment of insertion.",
+"calm": true,
+"demo": "demos/ui-entrance/row-embed",
+"parts": [
+[
+"RowEmbed",
+"ROW_EMBED_DURATION"
+]
+]
+},
+{
+"name": "value-stagger-gradient",
+"group": "ui-entrance",
+"what": "Sixteen bars rise in a staggered sweep where height, hue, travel distance and blur are each spread as a gradient across the row, then a second beat re-origins the stagger at the center so the pulse amplitude fans out symmetrically.",
+"calm": true,
+"demo": "demos/ui-entrance/value-stagger-gradient",
+"parts": [
+[
+"ValueStaggerGradient",
+"VALUE_STAGGER_GRADIENT_DURATION"
+]
+]
+},
+{
+"name": "wall-reveal-moves",
+"group": "ui-entrance",
+"what": "Two in-place wall reveals: sequential bento lights and a wireframe drawing itself into a finished interface.",
+"calm": true,
+"demo": "demos/ui-entrance/wall-reveal-moves",
+"parts": [
+[
+"BentoLightUp",
+"BENTO_LIGHT_UP_DURATION"
+],
+[
+"WireframeDrawOn",
+"WIREFRAME_DRAW_ON_DURATION"
+]
+]
+}
+]

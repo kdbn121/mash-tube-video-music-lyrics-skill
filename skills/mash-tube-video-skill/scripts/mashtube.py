@@ -18,6 +18,11 @@
   python mashtube.py shorts -p P                             the strongest minute as 1080x1920 for Shorts, Reels, TikTok
   python mashtube.py pack   -p P                             thumbnail, title, chapters and tags, ready for YouTube
   python mashtube.py make  SONG --lyrics L.txt --ref LINK --title "..." -p P     all of the above
+
+  python mashtube.py shot  list | read | new | stills | film   124 ready camera moves, titles and transitions (shot --help)
+  python mashtube.py film  check | new | voice | look | make   a narrated story film on any subject (film --help)
+  python mashtube.py movie new | check | jobs | sheet | cut    AI movie: real moving scenes from lyrics or an idea, free, on your own ComfyUI (movie --help)
+  python mashtube.py join  OPENING.mp4 VIDEO.mp4 -o OUT.mp4    put an opening or ending on a finished video, subtitles move too
 """
 import argparse, json, os, shutil, subprocess, sys, tarfile, urllib.request
 
@@ -53,6 +58,10 @@ def doctor():
         try: __import__(m); say("OK   python", m)
         except ImportError: ok = False; say("MISS python", m, "-> pip install -r requirements.txt")
     for p in URLS: e = os.path.exists(p); ok &= e; say(("OK   " if e else "MISS ") + "model", os.path.basename(p), "" if e else "-> mashtube.py setup")
+    for m, why in (("skia", "story film"), ("uharfbuzz", "Bangla text in the story film")):
+        try: __import__(m); say("OK   python", m)
+        except ImportError: say("--   python", m, "- only for the", why, "-> pip install -r film/requirements.txt")
+    say("OK   node" if shutil.which("npx") else "--   node", "- only for the ready shots (shot new, film)")
     say("\nReady." if ok else "\nFix the MISS lines first."); return ok
 
 
@@ -195,7 +204,10 @@ def do_prompt(src, P, lang, theme, lyrics, extra):
 def ready(P, look=None, tall=False, voice="karaoke", bars=False):
     """Storyboard + pictures + channel logo, ready to film. Sound bars only when asked."""
     import sound, base64
-    S = with_pictures(P, load(P + "/storyboard.json")); S["sound"] = sound.bars(f"{P}/{voice}.wav") if bars or S.get("bars") else None; g = P + "/logo.png"; S["logo"] = "data:image/png;base64," + base64.b64encode(open(g, "rb").read()).decode() if os.path.exists(g) else None; S["look"] = look or S.get("look"); S["format"] = "tall" if tall else "wide"; return S
+    S = load(P + "/storyboard.json"); mv = P + ("/movie/movie-tall.mp4" if tall and os.path.exists(P + "/movie/movie-tall.mp4") else "/movie/movie.mp4")
+    if os.path.exists(mv): S.update(movie=os.path.abspath(mv), movie_key=os.path.getmtime(mv), pictures={}); say("background: your own film", mv)
+    else: S = with_pictures(P, S)
+    S["sound"] = sound.bars(f"{P}/{voice}.wav") if bars or S.get("bars") else None; g = P + "/logo.png"; S["logo"] = "data:image/png;base64," + base64.b64encode(open(g, "rb").read()).decode() if os.path.exists(g) else None; S["look"] = look or S.get("look"); S["format"] = "tall" if tall else "wide"; return S
 
 
 def tags(S): return dict(title=f"{S['title']} - {S['subtitle']}", artist=S["brand"], comment="Made with MASH Tube Video Skill")
@@ -243,6 +255,8 @@ def do_pack(P, name, thumb_at):
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8", errors="replace")          # Bangla on a Windows console
+    if len(sys.argv) > 1 and sys.argv[1] in ("shot", "film", "join", "movie"): import importlib; return importlib.import_module({"shot": "shots"}.get(sys.argv[1], sys.argv[1])).main(sys.argv[2:])
     p = argparse.ArgumentParser(formatter_class=argparse.RawDescriptionHelpFormatter, description=__doc__); p.add_argument("cmd", choices="doctor setup ref srt parts match tune story pictures prompt stills check render shorts pack make lyrics".split()); p.add_argument("src", nargs="?")
     p.add_argument("-p", "--project", default="mashtube_project"); p.add_argument("--lyrics"); p.add_argument("--ref"); p.add_argument("--lang"); p.add_argument("--title", default="কারাওকে"); p.add_argument("--artist", default="")
     p.add_argument("--subtitle", default="কারাওকে"); p.add_argument("--brand", default="MASHWOOD CREATIONS"); p.add_argument("--thanks", default="ধন্যবাদ"); p.add_argument("--images"); p.add_argument("--at", default="5"); p.add_argument("--fps", type=int, default=30); p.add_argument("--choice", help="choice.json saved from the tuner"); p.add_argument("--parts", action="store_true", help="with setup: also the models that split a song into six parts"); p.add_argument("--serve", action="store_true", help="open the tuner here and save straight into the project"); p.add_argument("--keep-taal", action="store_true", help="change scale and loy only")

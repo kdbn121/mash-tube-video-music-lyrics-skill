@@ -1,0 +1,5 @@
+{"_help": "House look for every made-up person and every film. It goes into each prompt by itself. Change it here, or for one film in movie.json under people_look. Never used on photos of real people.",
+ "people": "very fair light skin, bright glowing complexion, beautiful well-proportioned face, clear expressive eyes, slim healthy build",
+ "light": "soft bright key light on the face from the front, face clearly lit",
+ "grade": "Hollywood feature film colour grade, deep rich colour depth, high dynamic range, clean bright highlights, gentle teal shadows, warm luminous skin",
+ "avoid": "dark face, tanned skin, underexposed face, dull grey skin, blotchy uneven skin, silhouette, backlit face, muddy colours, flat washed-out colour"}

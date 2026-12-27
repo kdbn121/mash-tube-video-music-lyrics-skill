@@ -21,7 +21,7 @@
 
 ## Left out, and why
 - Paid video, picture, voice and 3D services (about 90 of its tools): they cost money per use, and this skill must run free and private.
-- Remotion and HyperFrames: heavy extra installs. The canvas engine here already draws every frame.
+- HyperFrames: a heavy extra install. The canvas engine here already draws every karaoke frame. Remotion is used only for the ready shots (`mashtube.py shot`), and only when one is wanted.
 - Talking heads, avatars, lip-sync, dubbing, screen recording, podcast clips, data charts, stock footage search: not music videos.
 - Speech-to-text by Whisper: the engine here times sung Bangla better, because it lines up the known lyrics with the voice.
 - Approval at every stage: the user is asked where taste matters (lyrics, tuning, look), not at each step.

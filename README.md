@@ -75,6 +75,54 @@ And a YouTube cover, 1280x720:
 
 ![Bangla words dropping into place under the sound wave](docs/media/timing.webp)
 
+## Make a movie from your lyrics
+
+![Bangla karaoke words over film scenes with new characters](docs/media/movie.jpg)
+
+`movie` turns lyrics, an .srt or one sentence into a film with its own people and story. Your agent first writes what every line means and feels. The engine checks the plan: no line without a meaning, no hole, one action for each shot. Then free models make it on your own graphics card.
+
+```
+python mashtube.py movie new -p my_song --lyrics song.srt --song song.mp3 --style sample.jpg --people "Bangladeshi"
+python mashtube.py movie check -p my_song
+python mashtube.py movie jobs -p my_song
+```
+Then double-click `1 MAKE PICTURES.bat`, look, and `2 MAKE CLIPS.bat`. `movie cut` puts everything on the exact times of the song, and `render` writes the karaoke words on top.
+
+- **A sample picture gives the look, never the people.** The characters are always new and stay the same from shot to shot.
+- **One house look, easy to change.** `movie/house.json` sets skin, faces, light and colour for every made-up person. Every film gets a Hollywood style cinema grade, worked in 10 bit.
+- **Free and private.** [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) and [Wan 2.2 5B](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B), both Apache 2.0, on [ComfyUI](https://github.com/comfyanonymous/ComfyUI). About 26 GB of models, asked for before any download.
+- **No graphics card?** `to_make.md` has every prompt and file name for the website you like.
+
+The picture above is a first test with an older model (SDXL).
+
+## Tell a story, not only a song
+
+![A Bangla story film: a title, cards that arrive with the voice, and a number that counts up](docs/media/story-film.jpg)
+
+`film` makes a narrated film on any subject: a documentary, an explainer, or the story behind your song. One slow camera moves over photos, cards, maps and big numbers, and each one arrives on the word the voice says. Bangla conjuncts are shaped properly, and the words are timed by their own letters. Change the voice and the film times itself again.
+
+```
+python mashtube.py film new my_story
+python mashtube.py film voice -p my_story --voice bn
+python mashtube.py film prep -p my_story
+python mashtube.py film make -p my_story
+```
+
+## 124 ready shots
+
+![Twelve of the ready shots](docs/media/ready-shots.jpg)
+
+Openings, titles, transitions, camera moves and endings with working code. `shot list` shows the 81 calm ones, `--all` adds the 43 strong ones. `join` puts an opening in front of your karaoke video and moves the subtitles by the same time.
+
+```
+python mashtube.py shot list title
+python mashtube.py shot new marker-underline-title -p my_video
+python mashtube.py shot film -p my_video
+python mashtube.py join opening.mp4 "Song - Karaoke.mp4" -o final.mp4 --srt my_video/karaoke.srt
+```
+
+The names on these pictures are samples. Change them to yours.
+
 ## Tune it by ear
 
 | Turn any part up, down or off | Change taal, loy and scale while it plays |
@@ -135,7 +183,7 @@ Or run it yourself:
 ```
 python mashtube.py make song.mp3 --lyrics lyrics.txt --ref LINK --title "দোল দোল দুলুনি" -p my_video
 ```
-Step by step: `ref`, `srt`, `parts`, `tune`, `match`, `story`, `pictures`, `stills`, `check`, `render`, `shorts`, `pack`. Run `mashtube.py --help`.
+Step by step: `ref`, `srt`, `parts`, `tune`, `match`, `story`, `pictures`, `stills`, `check`, `render`, `shorts`, `pack`. Run `mashtube.py --help`. The story film also needs `pip install -r skills/mash-tube-video-skill/film/requirements.txt` and [espeak-ng](https://github.com/espeak-ng/espeak-ng) for the free scratch voice. The ready shots need [Node.js](https://nodejs.org).
 
 **Get a music prompt**
 ```
@@ -178,11 +226,16 @@ The link you give is only measured: its beat, taal and scale. Then the song is m
 
 - Live sound in the tuner: [Signalsmith Stretch](https://signalsmith-audio.co.uk/code/stretch), MIT. MP3 and OGG files: [wasm-media-encoders](https://github.com/arseneyr/wasm-media-encoders) (MIT) with LAME (LGPL) and libvorbis (BSD). Main singer split: Mel-Band RoFormer karaoke model by aufr33 and viperx, run through [audio-separator](https://github.com/nomadkaraoke/python-audio-separator); bass and drums: KUIELab MDX-Net. Taal bols checked against [geetabitan.com](https://www.geetabitan.com/taal/index.html) and [ragajunglism.org](https://ragajunglism.org/ragas/talas).
 
-The code here is original. Ideas were studied in these projects, no code was copied: [OpenMontage](https://github.com/OpenMontageInc/OpenMontage) (quality checks, shot grammar, platform sizes; see [what was used and what was left out](skills/mash-tube-video-skill/references/openmontage.md)), [claude-video](https://github.com/bradautomates/claude-video), [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft), [hyperframes](https://github.com/heygen-com/hyperframes), [openmotion](https://github.com/nexu-io/openmotion), [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar), [ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill), [better-lyrics](https://github.com/better-lyrics/better-lyrics), [Lyricify](https://github.com/WXRIW/Lyricify-App), [LyricsX](https://github.com/ddddxxx/LyricsX), [lyrics.ovh](https://github.com/NTag/lyrics.ovh), [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [whisper.cpp](https://github.com/ggml-org/whisper.cpp), [Bunnys Caption](https://github.com/uday629/Bunnys-Caption-Plugin), [BanglaSongLyricsScraper](https://github.com/KhanShaheb34/BanglaSongLyricsScraper).
+Two parts are other people's work, changed for this skill:
+
+- **Story film** (`film/`): [cinematic-skill](https://github.com/Moh4696/cinematic-skill) by exploraX, MIT. [What was changed](skills/mash-tube-video-skill/film/NOTICE.md).
+- **Ready shots** (`shots/`): [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) by Vincent Wei, Apache 2.0. [What was changed](skills/mash-tube-video-skill/shots/NOTICE.md). They run on [Remotion](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md), free for one person and small teams; larger companies need its paid licence.
+
+All other code here is original. Ideas were studied in these projects, no code was copied: [OpenMontage](https://github.com/OpenMontageInc/OpenMontage) (quality checks, shot grammar, platform sizes; see [what was used and what was left out](skills/mash-tube-video-skill/references/openmontage.md)), [claude-video](https://github.com/bradautomates/claude-video), [hyperframes](https://github.com/heygen-com/hyperframes), [openmotion](https://github.com/nexu-io/openmotion), [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar), [ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill), [better-lyrics](https://github.com/better-lyrics/better-lyrics), [Lyricify](https://github.com/WXRIW/Lyricify-App), [LyricsX](https://github.com/ddddxxx/LyricsX), [lyrics.ovh](https://github.com/NTag/lyrics.ovh), [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [whisper.cpp](https://github.com/ggml-org/whisper.cpp), [Bunnys Caption](https://github.com/uday629/Bunnys-Caption-Plugin), [BanglaSongLyricsScraper](https://github.com/KhanShaheb34/BanglaSongLyricsScraper).
 
 Downloaded by `setup`: [Omnilingual ASR](https://github.com/facebookresearch/omnilingual-asr) (Apache-2.0) in the [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) build, the Kim Vocal 2 separation model from the [UVR](https://github.com/Anjok07/ultimatevocalremovergui) community, [CED](https://github.com/RicherMans/CED) audio tagging, [Depth Anything V2 Small](https://github.com/DepthAnything/Depth-Anything-V2), ISNet from [rembg](https://github.com/danielgatis/rembg) and [YuNet](https://github.com/opencv/opencv_zoo). Fonts: Baloo Da 2 and Galada (SIL OFL).
 
-MIT licence. MASHWOOD CREATIONS.
+MIT licence, except the two parts named above, which keep their own. MASHWOOD CREATIONS.
 
 <!-- sign:start -->
 ![MASHWOOD CREATIONS, in fire coloured glass over broken blue glass](docs/media/signs/signature.jpg)

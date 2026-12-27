@@ -8,6 +8,7 @@ def _run(*a): r = subprocess.run(a, capture_output=True, text=True); return r.st
 def plan(S):
     """Problems that make a music video feel like a slide show."""
     out = []; add = lambda lvl, what, fix: out.append(dict(level=lvl, what=what, fix=fix)); sh = S["shots"]; L = S["lines"]; body = sh[1:-1] or sh
+    if S.get("movie"): sh = body = []                    # the film was checked by movie.py
     for a, b in zip(sh, sh[1:]):
         if a["scene"] == b["scene"] and a["scene"] != "title": add("fix", f"scene {a['scene']} twice in a row at {b['start']} s", "choose another scene for one of them")
         if abs(a["end"] - b["start"]) > .05: add("fix", f"hole between shots at {a['end']} s", "make the shots touch")
@@ -15,11 +16,12 @@ def plan(S):
     for a, b in zip(body, body[1:]):
         run = run + 1 if a.get("size") == b.get("size") else 1
         if run == 3: add("look", f"three shots of the same size around {b['start']} s", "change one to wide, medium or close")
-    top = max(set(s["scene"] for s in body), key=lambda k: sum(s["scene"] == k for s in body)); n = sum(s["scene"] == top for s in body)
+    top, n = "", 0
+    if body: top = max(set(s["scene"] for s in body), key=lambda k: sum(s["scene"] == k for s in body)); n = sum(s["scene"] == top for s in body)
     if len(body) > 8 and n / len(body) > .25: add("look", f"scene {top} is {n} of {len(body)} shots", "use its alternatives in words.json, or make a second picture")
     for s in body:
         if s["end"] - s["start"] > 9: add("look", f"shot {s['scene']} stays {s['end'] - s['start']:.1f} s at {s['start']} s", "split it on a beat")
-    if not any(s.get("size") == "hero" for s in sh): add("look", "no hero moment", "give the strongest line size hero")
+    if sh and not any(s.get("size") == "hero" for s in sh): add("look", "no hero moment", "give the strongest line size hero")
     for a, b in zip(L, L[1:]):
         if b["start"] < a["end"] - .02: add("fix", f"lines overlap at {b['start']} s: {b['text']}", "end the first line earlier")
     if L and S["duration"] - S["outro"] < L[-1]["end"]: add("fix", "the thank-you card comes before the last word is sung", "make outro shorter in storyboard.json")

@@ -17,6 +17,20 @@ def _open(p, page, story):
     b = _browser(p); g = b.new_page(viewport=dict(width=1920, height=1080)); g.on("pageerror", lambda e: print("page error:", e, flush=True)); g.goto("file://" + os.path.abspath(page)); g.evaluate("d=>init(d)", story); return b, g
 
 
+def _movie_frames(path, t, fps, n):
+    """JPEG after JPEG from the finished film, starting at second t."""
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", f"{max(0, t):.4f}", "-i", path, "-an", "-vf", f"fps={fps}", "-frames:v", str(n), "-f", "image2pipe", "-c:v", "mjpeg", "-q:v", "2", "-"], stdout=subprocess.PIPE); b = b""; got = 0; last = None
+    while got < n:
+        d = p.stdout.read(1 << 18); b += d
+        while (e := b.find(b"\xff\xd9")) >= 0 and got < n: last, b = b[:e + 2], b[e + 2:]; got += 1; yield last
+        if not d: break
+    p.stdout.close(); p.wait()
+    while got < n and last: got += 1; yield last
+
+
+def _show(g, jpg): g.evaluate("d=>movieFrame(d)", "data:image/jpeg;base64," + base64.b64encode(jpg).decode())
+
+
 def _worker(story, page, jobs, done, fps, crf, preset, fn):
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
@@ -27,7 +41,10 @@ def _worker(story, page, jobs, done, fps, crf, preset, fn):
             t = out[:-4] + ".tmp.mp4"
             ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "image2pipe", "-framerate", str(fps), "-c:v", "mjpeg", "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", preset, "-crf", str(crf), "-maxrate", "14M", "-bufsize", "28M",
                                    "-threads", "1", "-g", str(fps * 2), "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", t], stdin=subprocess.PIPE)
-            for f in range(f0, f1): ff.stdin.write(base64.b64decode(g.evaluate(f"{fn}({f / fps})").split(",", 1)[1]))
+            back = _movie_frames(story["movie"], f0 / fps, fps, f1 - f0) if story.get("movie") else None
+            for f in range(f0, f1):
+                if back: _show(g, next(back))
+                ff.stdin.write(base64.b64decode(g.evaluate(f"{fn}({f / fps})").split(",", 1)[1]))
             ff.stdin.close()
             if ff.wait(): raise SystemExit("ffmpeg failed on " + out)
             os.replace(t, out); done.put(f1 - f0)
@@ -72,6 +89,7 @@ def stills(story, times, out_dir, page=None, fn="shotJpeg", name="still_{:07.2f}
     with sync_playwright() as p:
         b = _browser(p); g = b.new_page(viewport=dict(width=1920, height=1080)); g.on("pageerror", lambda e: print("page error:", e)); g.goto("file://" + os.path.abspath(page or os.path.join(HERE, "../scenes/stage.html"))); g.evaluate("d=>init(d)", story); r = []
         for t in times:
+            if story.get("movie"): _show(g, next(_movie_frames(story["movie"], t, 24, 1)))
             if ask: r.append(g.evaluate(f"{ask}({t})")); continue
             f = os.path.join(out_dir, name.format(t)); open(f, "wb").write(base64.b64decode(g.evaluate(f"{fn}({t})").split(",", 1)[1])); r.append(f)
         b.close(); return r
