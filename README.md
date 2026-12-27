@@ -14,7 +14,7 @@
 <!-- film:start -->
 ## See it in glass
 
-https://github.com/user-attachments/assets/3e127dfe-90bb-4f01-a695-dfe0706bda36
+https://github.com/user-attachments/assets/110fbabf-af9b-4574-9247-d4ab26239cc0
 
 Turn the sound on. 44 seconds. The tuner is the real one, with a song made by `demo/make_song.py`. [Download it in full size](https://github.com/kdbn121/mash-tube-video-music-lyrics-skill/raw/main/docs/media/glass-film.mp4).
 
