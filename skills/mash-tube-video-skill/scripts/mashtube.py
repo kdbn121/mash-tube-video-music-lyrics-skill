@@ -158,13 +158,13 @@ def do_match(song, ref, P, keep_taal=False, choice=None):
     say(f"result    {b['bpm']} BPM  pulse {b['taal']}  {b['key']['tonic']} {b['key']['mode']}   (moved {w['semitones']:+d} semitones)")
 
 
-def do_story(P, title, subtitle, brand, thanks, images):
+def do_story(P, title, subtitle, brand, thanks, images, credit=""):
     import story, beats as B, soundfile as sf
     m = load(P + "/match.json"); k = m["key"]
     facts = f"লয় {str(round(m['bpm'])).translate(BN)} BPM  •  তাল {next((t['bn'] for t in B.taals()['taals'] if t['id'] == m['taal']), m['taal'])}  •  স্কেল {k['tonic']} {'মাইনর' if k['mode'] == 'minor' else 'মেজর'}"
     pics = ["file://" + os.path.abspath(os.path.join(images, f)) for f in sorted(os.listdir(images)) if f.lower().endswith((".jpg", ".jpeg", ".png", ".webp"))] if images else None
     L = load(P + "/lines_new.json"); import sound
-    save(story.build(L, sf.info(P + "/karaoke.wav").duration, m["bpm"], m["first"], title, subtitle, facts, brand, thanks, images=pics, loud=sound.loud(P + "/singalong.wav", [(l["start"], l["end"]) for l in L])), P + "/storyboard.json")
+    save(dict(story.build(L, sf.info(P + "/karaoke.wav").duration, m["bpm"], m["first"], title, subtitle, facts, brand, thanks, images=pics, loud=sound.loud(P + "/singalong.wav", [(l["start"], l["end"]) for l in L])), credit=credit), P + "/storyboard.json")
     say("storyboard ready:", P + "/storyboard.json")
 
 
@@ -259,7 +259,7 @@ def main():
     if len(sys.argv) > 1 and sys.argv[1] in ("shot", "film", "join", "movie"): import importlib; return importlib.import_module({"shot": "shots"}.get(sys.argv[1], sys.argv[1])).main(sys.argv[2:])
     p = argparse.ArgumentParser(formatter_class=argparse.RawDescriptionHelpFormatter, description=__doc__); p.add_argument("cmd", choices="doctor setup ref srt parts match tune story pictures prompt stills check render shorts pack make lyrics".split()); p.add_argument("src", nargs="?")
     p.add_argument("-p", "--project", default="mashtube_project"); p.add_argument("--lyrics"); p.add_argument("--ref"); p.add_argument("--lang"); p.add_argument("--title", default="কারাওকে"); p.add_argument("--artist", default="")
-    p.add_argument("--subtitle", default="কারাওকে"); p.add_argument("--brand", default="MASHWOOD CREATIONS"); p.add_argument("--thanks", default="ধন্যবাদ"); p.add_argument("--images"); p.add_argument("--at", default="5"); p.add_argument("--fps", type=int, default=30); p.add_argument("--choice", help="choice.json saved from the tuner"); p.add_argument("--parts", action="store_true", help="with setup: also the models that split a song into six parts"); p.add_argument("--serve", action="store_true", help="open the tuner here and save straight into the project"); p.add_argument("--keep-taal", action="store_true", help="change scale and loy only")
+    p.add_argument("--subtitle", default="কারাওকে"); p.add_argument("--credit", default="", help="who wrote words and tune, on the opening"); p.add_argument("--brand", default="MASHWOOD CREATIONS"); p.add_argument("--thanks", default="ধন্যবাদ"); p.add_argument("--images"); p.add_argument("--at", default="5"); p.add_argument("--fps", type=int, default=30); p.add_argument("--choice", help="choice.json saved from the tuner"); p.add_argument("--parts", action="store_true", help="with setup: also the models that split a song into six parts"); p.add_argument("--serve", action="store_true", help="open the tuner here and save straight into the project"); p.add_argument("--keep-taal", action="store_true", help="change scale and loy only")
     p.add_argument("--style-image"); p.add_argument("--theme", default=""); p.add_argument("--facts", help="JSON with corrections for the music prompt: instruments, genre, mood, singer, era, production"); p.add_argument("--no-check", action="store_true", help="keep the lyrics file order even where the singer differs")
     p.add_argument("--look", choices="none warm cool rose film".split()); p.add_argument("--tall", action="store_true", help="stills and check in the phone shape"); p.add_argument("--part", help="shorts: from,to in seconds"); p.add_argument("--length", type=float, default=58, help="shorts: longest length in seconds")
     p.add_argument("--logo", help="the user's own channel logo; its background is taken away and it stays in the project"); p.add_argument("--bars", action="store_true", help="sound bars that move with the music (off by default)")
@@ -284,7 +284,7 @@ def main():
     if a.cmd == "parts": return do_parts(a.src, P)
     if a.cmd in ("srt", "make"): do_srt(a.src, a.lyrics, P, a.lang, not a.no_check)
     if a.cmd in ("match", "make"): do_match(a.src, a.ref, P, a.keep_taal, a.choice)
-    if a.cmd in ("story", "make"): do_story(P, a.title, a.subtitle, a.brand, a.thanks, a.images)
+    if a.cmd in ("story", "make"): do_story(P, a.title, a.subtitle, a.brand, a.thanks, a.images, a.credit)
     if a.cmd == "stills":
         import render
         for f in render.stills(ready(P, a.look, a.tall), [float(x) for x in a.at.split(",")], P, name="still_tall_{:07.2f}.jpg" if a.tall else "still_{:07.2f}.jpg"): say(f)

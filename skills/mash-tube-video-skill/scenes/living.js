@@ -38,7 +38,7 @@ function framing(p,m,u,D){const f=(p.faces||[]).slice(0,3),tall=LK===LOOKS.tall,
  if(!f.length)return{z:base*(1+(k-1)*.45),x:.5,y:.5};const xs=f.map(h=>h.c[0]),ys=f.map(h=>h.c[1]),r=max(...f.map(h=>h.r)),wd=max(...xs)-min(...xs)+2.6*r,ht=max(...ys)-min(...ys)+3.4*r*1.78;k=max(1,min(k,.78/wd,.62/ht));
  const z=base*k,q=clamp((k-1)/.12),X=(max(...xs)+min(...xs))/2,Y=(max(...ys)+min(...ys))/2,lim=.5-.5/z;return{z,x:clamp(lerp(.5,X,q),.5-lim,.5+lim),y:clamp(lerp(.5,Y+.13/z,q),.5-lim,.5+lim)};}
 function faceX(key,scene,u,s){const p=LV.pics[key],F=framing(p,MOVE[scene]||{},u,s),f=(p.faces||[]).slice(0,3);const x=f.length?(max(...f.map(h=>h.c[0]))+min(...f.map(h=>h.c[0])))/2:p.person?(p.person[0]+p.person[2])/2:.5;return((x-F.x)*F.z+.5)*W;}
-function living(key,scene,t,u,D){const g=LV.gl,p=LV.pics[key],m=MOVE[scene]||{fx:['motes']},q=n=>LV.u(n),dir=D.v%2?-1:1,s=ease(u);
+function living(key,scene,t,u,D){const g=LV.gl,p=LV.pics[key],m=D.fx?{fx:D.fx}:MOVE[scene]||{fx:['motes']},q=n=>LV.u(n),dir=D.v%2?-1:1,s=ease(u);
  const tx=[p.tb,p.tf||p.tb,p.td];tx.forEach((x,i)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,x);});
  g.uniform1f(q('t'),t);g.uniform1f(q('two'),p.layers===2?1:0);g.uniform1f(q('wind'),0);g.uniform2f(q('cam'),dir*(s*2-1)*.0028,0);
  const Z=framing(p,m,u,D);g.uniform1f(q('zoom'),Z.z);g.uniform2f(q('foc'),Z.x,Z.y);g.uniform1f(q('sway'),0);const pv=[p.person?(p.person[0]+p.person[2])/2:.5,p.person?min(1.05,p.person[3]+.02):1];g.uniform2f(q('piv'),pv[0],pv[1]);

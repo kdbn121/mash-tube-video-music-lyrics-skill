@@ -27,6 +27,24 @@ Turn the sound on. 44 seconds. The tuner is the real one, with a song made by `d
 
 <!-- film:end -->
 
+## New: the Dol Dol style, with new characters for every song
+
+![A golden title over a night lake, then lyrics filling with gold over a painted couple, then a calm ending](docs/media/dol-dol.webp)
+
+`/mash-tube-font-doldoldolini-style` is a second skill in this repo. The look never changes: a golden brush title, three lyric lines that fill with gold, painted living pictures, a calm ending, and no glass or neon letters. The people do change: your agent reads the lyrics, works out who they are about and how they feel, and casts the song new.
+
+![Nine pictures in the style: couples on a balcony, in a garden cafe, by a river, on a hill, on a beach, on a swing, under the stars and in the rain](docs/media/dol-dol-pictures.jpg)
+
+```
+/mash-tube-font-doldoldolini-style make a karaoke video from song.mp3 and lyrics.srt
+/mash-tube-font-doldoldolini-style same style, but the characters are two old friends
+```
+
+- **A karaoke track without a singer?** Nothing can be heard in it, so the times are measured from the original recording and moved onto your track. The guide is in the skill.
+- **Changed your mind about the title?** `redo --only 0,12` films only those seconds again.
+
+[Watch the short film](docs/media/dol-dol-film.mp4). Its song and words are invented for this page.
+
 ## What comes out
 
 ![A finished karaoke video, with the words filling with colour as they are sung](docs/media/karaoke.webp)

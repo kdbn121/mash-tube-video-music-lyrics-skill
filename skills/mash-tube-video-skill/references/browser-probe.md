@@ -1,5 +1,7 @@
 # Browser probe
 
+A karaoke track without a lead singer, or an .srt made for another recording: read `timing.md` first.
+
 Use this when `mashtube.py ref LINK` cannot open the link (blocked network, bot check). Open the video in the user's browser (Claude in Chrome), run `scripts/probe.js` in the page, let the video play once (it is silent), then call `await mashProbeResult()`. Save the JSON it returns as `ref.json`.
 
 - It measures the sound while it plays and keeps only numbers. No audio or video is saved.

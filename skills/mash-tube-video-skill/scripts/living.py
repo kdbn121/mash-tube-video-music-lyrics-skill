@@ -20,7 +20,7 @@ def cover(im, fy=.42):
     return cv2.addWeighted(im, 1.35, cv2.GaussianBlur(im, (0, 0), 1.6), -.35, 0) if s > 1.05 else im
 
 
-LOOK = 5        # raise when the grade changes, so old prepared pictures are made again
+LOOK = 6        # raise when the grade changes, so old prepared pictures are made again
 
 
 def light_on(m, faces_):
@@ -38,7 +38,8 @@ def rich(im, light):
     """Deep cinema colour, like dense film: every colour gets darker and fuller at the same time, a pale sky becomes gold and never white or grey.
     light = 1 on the people, 0 far from them."""
     x = im.astype("f") / 255; light = np.clip(light, 0, 1)
-    x = np.power(x, 2.05 - .72 * light) * (.90 + .14 * light)
+    k = np.clip((float((x[::8, ::8] @ np.array([.114, .587, .299], "f")).mean()) - .26) / .15, 0, 1)    # 0 = a night picture already, 1 = a bright one: night keeps its stars, city lights and light beams
+    x = np.power(x, (1.34 - .26 * light) + k * (.71 - .46 * light)) * ((.95 + .08 * light) + k * (-.05 + .06 * light))
     x = np.where(x > .74, .74 + (x - .74) * .60, x)                                            # soft top, no burnt white
     g = (x @ np.array([.114, .587, .299], "f"))[..., None]; x = g + (x - g) * 1.10
     x = x + np.clip(1 - g * 5, 0, 1) * np.array([.020, .010, .004], "f")                       # shadows deep but not dead

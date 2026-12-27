@@ -1,0 +1,16 @@
+{"_help": "Write this new for every song. people: the cast that fits the lyrics. scenes: 12 to 18. who = names from people, back = seen from behind or far away, feel = what they feel, lines = lyric lines this picture belongs to (1 is the first), words = or the words that call it, rest = good for music breaks, fx = motes stars fireflies rain petalsSoft birds spark.",
+ "people": {
+  "anika": "Bangladeshi woman, 25, large dark eyes, long loose wavy black hair with a natural bare side parting, small gold earrings, modern teal silk kurti with thin gold embroidery, sheer teal scarf",
+  "ayaan": "Bangladeshi man, 28, neat short wavy black hair, light trimmed beard, navy casual blazer over a white t-shirt"},
+ "opening": "sky",
+ "scenes": {
+  "sky": {"who": [], "what": "wide night view over a calm city lake with a lit arch bridge, one soft beam of golden light coming down from a huge starry sky with glowing clouds, large calm sky in the upper half for a title", "feel": "wonder, something great is about to begin", "rest": true, "fx": ["stars", "fireflies"]},
+  "meeting": {"who": ["anika", "ayaan"], "what": "they stand face to face and hold hands on a rooftop garden at night, city lights far behind", "feel": "quiet certainty, they have found each other", "lines": [1, 3]},
+  "near": {"who": ["anika", "ayaan"], "what": "their foreheads touch, eyes closed, a balcony with small warm lights", "feel": "peace, nothing else is needed", "lines": [4]},
+  "gift": {"who": ["anika", "ayaan"], "what": "he offers her one white frangipani flower on a cafe terrace full of plants", "feel": "shy joy", "lines": [5]},
+  "promise": {"who": ["ayaan"], "what": "he stands alone with his right hand on his heart and looks to the side, blurred city lights behind", "feel": "an honest promise", "lines": [6]},
+  "shore": {"who": ["anika", "ayaan"], "what": "they walk hand in hand on a wide empty beach at sunset", "feel": "only the two of them in the world", "lines": [9]},
+  "window": {"who": ["ayaan"], "back": true, "what": "a man at a tall window at night looks at a huge full moon over the city", "feel": "longing", "rest": true, "fx": ["stars"]},
+  "swing": {"who": ["anika", "ayaan"], "back": true, "what": "a couple sits on a garden swing bench by a lake, full moon and its reflection on the water", "feel": "resting together after a long day", "rest": true, "fx": ["fireflies"]},
+  "umbrella": {"who": ["anika", "ayaan"], "back": true, "what": "a couple walks under one clear umbrella in soft rain, golden reflections on a wet street", "feel": "happy to be close", "rest": true, "fx": ["rain"]},
+  "song": {"who": ["anika", "ayaan"], "what": "he plays an acoustic guitar on a sofa, she sits beside him and listens, one warm lamp", "feel": "a song only for her", "rest": true}}}

@@ -1,6 +1,6 @@
 ---
 name: mash-tube-video-skill
-description: "Make karaoke and music videos from a song with word-timed subtitles, Bangla first; make AI movies with new characters and a real story from lyrics, an .srt or a prompt, in the look of a sample picture; write Suno / Mozart AI prompts; make narrated story films; add ready openings, titles and transitions. Use for /mash-tube-video-skill, 'make a karaoke video', '.srt for my Bangla song', 'same loy, taal, scale as this link', 'lyric video', 'Shorts from my song', 'Suno prompt for this song', 'AI movie', 'AI music video with Bangladeshi characters', 'story drama like this video', 'follow the style of my photo', 'movie from my prompt', 'cinematic video about', 'documentary about', 'explainer with voice', 'title animation', 'opening or outro', 'product promo with camera moves'. Free, on the user's own computer. Exports MP4, .srt, .lrc. Bangla, Hindi, English and others. Glass style films: mash-tube-glass-effect-promo."
+description: "Make karaoke and music videos from a song with word-timed subtitles, Bangla first; make AI movies with new characters and a real story from lyrics, an .srt or a prompt, in the look of a sample picture; write Suno / Mozart AI prompts; make narrated story films; add ready openings, titles and transitions. Use for /mash-tube-video-skill, 'make a karaoke video', '.srt for my Bangla song', 'same loy, taal, scale as this link', 'lyric video', 'Shorts from my song', 'Suno prompt for this song', 'AI movie', 'AI music video with Bangladeshi characters', 'story drama like this video', 'follow the style of my photo', 'movie from my prompt', 'cinematic video about', 'documentary about', 'explainer with voice', 'title animation', 'opening or outro', 'product promo with camera moves'. Free, on the user's own computer. Exports MP4, .srt, .lrc. Bangla, Hindi, English and others. The approved Dol Dol look with painted couples: mash-tube-font-doldoldolini-style. Glass style films, not for songs: mash-tube-glass-effect-promo."
 ---
 
 # MASH Tube Video Skill
@@ -15,7 +15,7 @@ Five jobs. Pick by what the user wants:
 | Real moving scenes with new people and a story, from lyrics, an .srt or an idea; "in the style of this picture"; "like this drama" | **E. AI movie** | "AI movie" |
 | One opening, title, transition, ending, or a product promo built from camera moves | **D. Ready shots** | "Ready shots" |
 
-They work together: E makes the moving background of A, D makes the opening of A, C tells the story behind the song, `join` puts the pieces in one file. Everything runs on the machine you are on. `S` below is this folder's `scripts/`.
+They work together: E makes the moving background of A, C tells the story behind the song, `join` puts the pieces in one file. **The user wants the look of Dol Dol or Je Prem, or only "my style with new characters":** use `mash-tube-font-doldoldolini-style`, it does nothing else. Everything runs on the machine you are on. `S` below is this folder's `scripts/`.
 
 ## Ask first, once
 Before the first video for a user, ask: **"Do you have a channel logo and a channel name?"** Use only that user's own logo: `--logo THEIR.png --brand "THEIR NAME"` with `story`. Its flat background is taken away and it is kept as `P/logo.png`. No logo: only the name is shown. No name either: `--brand ""`. Never use one creator's logo or name in another creator's video, and never put a user's logo into this skill or a public repo's skill folder.
@@ -29,7 +29,8 @@ Before the first video for a user, ask: **"Do you have a channel logo and a chan
 | Song + lyrics + link | the full run below |
 | Song + lyrics | skip step 1, run `match` without `--ref` |
 | Song only | `srt` without `--lyrics` writes a rough draft by ear, with many spelling mistakes in sung Bangla. Correct it yourself, show the user, then run again with `--lyrics` |
-| Song + .srt | pass the .srt as `--lyrics`; its times are used |
+| Song + .srt | pass the .srt as `--lyrics`; its times are used. First compare its last time with the length of the song: an .srt from another recording never fits, see `references/timing.md` |
+| A karaoke track without a lead singer | nothing to hear in it: `references/timing.md` |
 | Link only | step 1, then report loy, taal, scale and look. Ask for their song |
 | Artist and title, no lyrics | `lyrics --artist A --title T` tries free services. Lyrics belong to their writers: use them for timing the user's own video, never print them in full in chat |
 
@@ -62,7 +63,8 @@ Before the first video for a user, ask: **"Do you have a channel logo and a chan
 - They are readable because of size (132 px, shrinks only when a line is too long), a thin dark edge, a soft shadow, and the lower part of the picture getting a little darker, more on bright pictures. `check` measures this.
 - A small gold dot hops over the word being sung.
 - Four dots count in before the first line of each part. In music breaks the lyrics are gone and a small "♪ মিউজিক ♪" shows. Never write "বাজনা", it is old-fashioned.
-- Top left: one column, all the same width: the channel logo, under it the first word of the channel name, under that the second word. 60% see-through, same corner in the wide and the phone shape, clear of the edges that phones cut off (`logoAlpha` in the storyboard changes it: 0.4 = 60% see-through). Never the song name there: it belongs only on the opening card and the cover. End: thanks, brand, like/share/subscribe.
+- Top left: one column, all the same width: the channel logo, under it the first word of the channel name, under that the second word. 60% see-through, same corner in the wide and the phone shape, clear of the edges that phones cut off (`logoAlpha` in the storyboard changes it: 0.4 = 60% see-through). Never the song name there: it belongs only on the opening card and the cover.
+- **Opening and ending are always the Dol Dol style:** the song's name in golden brush letters (Galada) straight on a quiet picture, under it কারাওকে, then loy, taal and scale, then the writer (`"credit"` in the storyboard). At the end ধন্যবাদ in the same letters, the channel name, like/share/subscribe, only after the last word. **Never glass, crystal, chrome, neon or thick 3D letters in a song video,** and no glass film in front of it: they break the look.
 - No sound bars and no time line. Only when the user asks for bars: `--bars` with `render`, `shorts`.
 - All of it is in `scenes/lyrics.js`; `LOOKS` holds sizes and places for the wide and the tall shape.
 
@@ -111,14 +113,14 @@ House rules here too: no shake or handheld wobble (`film.calm` stays on), no red
 2. `shot read NAME`: read the whole card. The numbers in it are tested, keep them. Cards and guides are in Chinese: read them yourself and speak to the user in their language.
 3. `shot new NAME -p P` puts the code in `P/shots`. In `src/demos` change every word, logo, colour and picture to the user's own. **The sample name "video-shotcraft", its logo and its screens must never stay in a finished video.** For Bangla load a Bangla font, for example `fonts/BalooDa2.ttf`.
 4. `shot stills -p P --at 30,75`, look, then `shot film -p P`.
-5. `join opening.mp4 "Song - Karaoke.mp4" -o "Song - final.mp4" --srt P/karaoke.srt` puts it in front and moves the subtitles by the same time. Do `check` before the join, and add the length of the opening to the chapter times of `pack`.
+5. `join opening.mp4 "Song - Karaoke.mp4" -o "Song - final.mp4" --srt P/karaoke.srt` puts it in front and moves the subtitles by the same time. Do `check` before the join, and add the length of the opening to the chapter times of `pack`. For a song only when the user asks for another opening: the golden title is the rule.
 
 Good with songs: `letterspace-materialize`, `marker-underline-title`, `paper-title-card` (opening), `gradient-transition`, `circle-match-iris` (transition), `outro-group-photo-launch` (ending), `type-rhythm-sync` part B (karaoke fill).
 
 A whole product promo: read `shots/guides/pipeline.md`, or `guided-free-creation.md` when the user wants to decide along the way, and check it with `aesthetic-rules.md`: one idea per shot, hold a name at least one second, nothing on every beat. Real screens of the product, never drawn copies, private data hidden. Beat timing: `music-beat-sync.md`. Sound effects: `sfx-sourcing.md`. The ready Ink Press promo template and the shot workbench: `shot full` downloads them. A promo in glass: use `mash-tube-glass-effect-promo`.
 
 ## Look and motion (house style)
-- Every picture gets a deep, rich cinema colour by itself (`rich` and `light_on` in `living.py`): full colours, deep shadows, pale skies turned to gold, a darker background with one soft light on the people. Never flat, never pale, no bright background. Do not brighten or wash out pictures afterwards.
+- Every picture gets a deep, rich cinema colour by itself (`rich` and `light_on` in `living.py`): full colours, deep shadows, pale skies turned to gold, a darker background with one soft light on the people. A picture that is a night scene already gets a gentler curve, so stars, city lights and light beams stay. Never flat, never pale, no bright background. Do not brighten or wash out pictures afterwards.
 - Directed, not decorated: slow steady camera, gentle dissolves, nothing sudden. Check with `stills` and a frame-to-frame change test (no spikes outside dissolves).
 - New picture sets: same semi-realistic style, bare hair parting (recolour any red in the parting before use).
 
