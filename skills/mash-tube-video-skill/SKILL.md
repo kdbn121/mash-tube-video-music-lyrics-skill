@@ -132,7 +132,5 @@ A whole product promo: read `shots/guides/pipeline.md`, or `guided-free-creation
 - The reference is only measured. Never copy its audio, pictures, logo or lyrics into the user's video.
 - The user needs the right to use the song they upload. Say it once when it is someone else's song.
 
-## Where the ideas come from
-`references/openmontage.md` lists what was learned from OpenMontage and what was left out on purpose.
-
-The story film comes from cinematic-skill (MIT) and the ready shots from video-shotcraft (Apache 2.0). Credits, licences and what was changed: `film/NOTICE.md`, `shots/NOTICE.md`. Keep both files with the skill.
+## Licences
+MIT. Some files in `film/`, `shots/`, `scenes/` and `fonts/` have their own open licences, with the texts and notices inside those folders. Never delete those files, and keep them when the skill is copied.

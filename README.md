@@ -156,7 +156,7 @@ The names on these pictures are samples. Change them to yours.
 - **Download** the mix, one part, or all parts in a ZIP, as MP3 (320k or small), WAV (16 or 24 bit), FLAC or OGG.
 - Repeat a part, compare with the original, save as many choices as you like.
 
-Split the song first with `setup --parts` (once) and `parts SONG -p my_project`. For the cleanest voice split run `pip install torch audio-separator` before the setup.
+Split the song first with `setup --parts` (once) and `parts SONG -p my_project`.
 
 Then `match SONG --choice choice.json` makes the final song, on the same beat as the page (within about 10 ms, measured).
 
@@ -182,13 +182,31 @@ Then `match SONG --choice choice.json` makes the final song, on the same beat as
 /plugin install mash-tube-video-skill@mashwood-tube
 ```
 
-**Tools it needs** (once)
+### Download these first
+
+| Get this | Why | How |
+|---|---|---|
+| **Python 3.10 or newer** | runs the skill | [python.org/downloads](https://www.python.org/downloads/). On Windows tick **Add Python to PATH** |
+| **ffmpeg** | sound and video | Windows: `winget install Gyan.FFmpeg`. Mac: `brew install ffmpeg`. Linux: `sudo apt install ffmpeg` |
+| **rubberband** | changes scale and loy | Mac: `brew install rubberband`. Linux: `sudo apt install rubberband-cli`. Windows: [download](https://breakfastquay.com/rubberband/) and add its folder to PATH |
+| **Chrome or Edge** | draws the pictures | you probably have it. If not: `python -m playwright install chromium` |
+
+Then run these three lines, once:
 ```
 pip install -r requirements.txt
 python skills/mash-tube-video-skill/scripts/mashtube.py setup
 python skills/mash-tube-video-skill/scripts/mashtube.py doctor
 ```
-Also: [ffmpeg](https://ffmpeg.org), [rubberband](https://breakfastquay.com/rubberband/) (`apt install rubberband-cli`, `brew install rubberband`, or the Windows download, with its folder on PATH) and Chrome or Edge. `setup` downloads the models, about 1 GB.
+`setup` downloads the models by itself, about 1 GB. `doctor` checks everything and tells you what is still missing.
+
+**Only if you want these extras**
+
+| For this | Also get |
+|---|---|
+| Cleanest voice split, six parts | `mashtube.py setup --parts`, and `pip install torch audio-separator` |
+| Story films | `pip install -r skills/mash-tube-video-skill/film/requirements.txt`, and [espeak-ng](https://github.com/espeak-ng/espeak-ng/releases) for the free scratch voice |
+| Ready shots | [Node.js](https://nodejs.org). The shots are drawn with Remotion: free for one person and small teams, bigger companies must buy [its licence](https://www.remotion.dev/license) |
+| AI movies | [ComfyUI](https://www.comfy.org/download), a graphics card and about 26 GB of models. The skill lists them, nothing is downloaded unasked |
 
 ## Use
 
@@ -201,7 +219,7 @@ Or run it yourself:
 ```
 python mashtube.py make song.mp3 --lyrics lyrics.txt --ref LINK --title "দোল দোল দুলুনি" -p my_video
 ```
-Step by step: `ref`, `srt`, `parts`, `tune`, `match`, `story`, `pictures`, `stills`, `check`, `render`, `shorts`, `pack`. Run `mashtube.py --help`. The story film also needs `pip install -r skills/mash-tube-video-skill/film/requirements.txt` and [espeak-ng](https://github.com/espeak-ng/espeak-ng) for the free scratch voice. The ready shots need [Node.js](https://nodejs.org).
+Step by step: `ref`, `srt`, `parts`, `tune`, `match`, `story`, `pictures`, `stills`, `check`, `render`, `shorts`, `pack`. Run `mashtube.py --help`.
 
 **Get a music prompt**
 ```
@@ -240,20 +258,11 @@ The link you give is only measured: its beat, taal and scale. Then the song is m
 - Some networks block video links. `references/browser-probe.md` measures the reference in your own browser instead.
 - Use songs and lyrics you have the right to use. The reference is only measured, nothing from it is copied into your video.
 
-## Credits
+## Licence
 
-- Live sound in the tuner: [Signalsmith Stretch](https://signalsmith-audio.co.uk/code/stretch), MIT. MP3 and OGG files: [wasm-media-encoders](https://github.com/arseneyr/wasm-media-encoders) (MIT) with LAME (LGPL) and libvorbis (BSD). Main singer split: Mel-Band RoFormer karaoke model by aufr33 and viperx, run through [audio-separator](https://github.com/nomadkaraoke/python-audio-separator); bass and drums: KUIELab MDX-Net. Taal bols checked against [geetabitan.com](https://www.geetabitan.com/taal/index.html) and [ragajunglism.org](https://ragajunglism.org/ragas/talas).
+[MIT](LICENSE). MASHWOOD CREATIONS.
 
-Two parts are other people's work, changed for this skill:
-
-- **Story film** (`film/`): [cinematic-skill](https://github.com/Moh4696/cinematic-skill) by exploraX, MIT. [What was changed](skills/mash-tube-video-skill/film/NOTICE.md).
-- **Ready shots** (`shots/`): [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) by Vincent Wei, Apache 2.0. [What was changed](skills/mash-tube-video-skill/shots/NOTICE.md). They run on [Remotion](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md), free for one person and small teams; larger companies need its paid licence.
-
-All other code here is original. Ideas were studied in these projects, no code was copied: [OpenMontage](https://github.com/OpenMontageInc/OpenMontage) (quality checks, shot grammar, platform sizes; see [what was used and what was left out](skills/mash-tube-video-skill/references/openmontage.md)), [claude-video](https://github.com/bradautomates/claude-video), [hyperframes](https://github.com/heygen-com/hyperframes), [openmotion](https://github.com/nexu-io/openmotion), [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar), [ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill), [better-lyrics](https://github.com/better-lyrics/better-lyrics), [Lyricify](https://github.com/WXRIW/Lyricify-App), [LyricsX](https://github.com/ddddxxx/LyricsX), [lyrics.ovh](https://github.com/NTag/lyrics.ovh), [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [whisper.cpp](https://github.com/ggml-org/whisper.cpp), [Bunnys Caption](https://github.com/uday629/Bunnys-Caption-Plugin), [BanglaSongLyricsScraper](https://github.com/KhanShaheb34/BanglaSongLyricsScraper).
-
-Downloaded by `setup`: [Omnilingual ASR](https://github.com/facebookresearch/omnilingual-asr) (Apache-2.0) in the [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) build, the Kim Vocal 2 separation model from the [UVR](https://github.com/Anjok07/ultimatevocalremovergui) community, [CED](https://github.com/RicherMans/CED) audio tagging, [Depth Anything V2 Small](https://github.com/DepthAnything/Depth-Anything-V2), ISNet from [rembg](https://github.com/danielgatis/rembg) and [YuNet](https://github.com/opencv/opencv_zoo). Fonts: Baloo Da 2 and Galada (SIL OFL).
-
-MIT licence, except the two parts named above, which keep their own. MASHWOOD CREATIONS.
+Some files in `film/`, `shots/`, `scenes/` and `fonts/` have their own open licences. The licence texts are in those folders. Keep them there when you copy or share the skill.
 
 <!-- sign:start -->
 ![MASHWOOD CREATIONS, in fire coloured glass over broken blue glass](docs/media/signs/signature.jpg)

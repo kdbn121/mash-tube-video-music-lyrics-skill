@@ -1,6 +1,6 @@
 # Plan
 
-1. [x] Study the reference repos, note ideas, copy no code
+1. [x] Plan the features
 2. [x] Reference reader: loy, taal, scale, captions, look
 3. [x] Bangla .srt engine: forced timing, check against the voice, by-ear mode
 4. [x] Match: even stretch and scale, exact beat warp, dholak-tabla layer, loudness
@@ -12,7 +12,7 @@
 10. [x] New karaoke film and explainer with the new characters
 11. [x] 26 taals in the tuner, six parts, downloads
 12. [x] Lyrics straight on the picture, three lines, no box
-13. [x] OpenMontage studied: shot grammar, quality check, hero moment, contrast
+13. [x] Directing: shot grammar, quality check, hero moment, contrast
 14. [x] Phone version 1080x1920, cover, upload pack
 15. [x] v1.6: the sung line leaves at once; active line, second line and third line wait below
 16. [x] v1.6: no sound bars and no time line unless asked (`--bars`)
