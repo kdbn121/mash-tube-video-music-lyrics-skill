@@ -258,6 +258,10 @@ The link you give is only measured: its beat, taal and scale. Then the song is m
 - Some networks block video links. `references/browser-probe.md` measures the reference in your own browser instead.
 - Use songs and lyrics you have the right to use. The reference is only measured, nothing from it is copied into your video.
 
+## A film from free short clips
+
+An AI music video or micro drama made with the free credits of Google Flow: [mash-ai-micro-video-creator](https://github.com/kdbn121/mash-ai-micro-video-creator). It reads the word times that this skill writes (`.lrc`).
+
 ## Licence
 
 [MIT](LICENSE). MASHWOOD CREATIONS.
