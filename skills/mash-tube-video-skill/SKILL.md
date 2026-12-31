@@ -60,7 +60,7 @@ Before the first video for a user, ask: **"Do you have a channel logo and a chan
 ## Bangla spelling check
 `mashtube.py bangla FILE -p P [--repair]` reads .txt, .srt, .lrc or .vtt and checks every Bangla word. `check` runs it on `P/karaoke.srt` too. Levels:
 - **FIX**: typing that is never right: hidden characters, a sign typed before its letter (`েক` for `কে`), two vowel signs, `াে` for `ো`, `অা` for `আ`, `|` or `৷` for the daari, an English letter inside a word, Assamese letters, old Bijoy font text. `--repair` writes `FILE (fixed).ext` with only these repaired; the times of an .srt stay as they are.
-- **STYLE**: an older spelling where the standard one differs (বাড়ী > বাড়ি, সরকারী > সরকারি, ভালবাসা > ভালোবাসা). Suggest it; a song may keep the old form if the user wants.
+- **STYLE**: an older spelling where the standard one differs (বাড়ী > বাড়ি, সরকারী > সরকারি, ভালবাসা > ভালোবাসা), or, with a word bank, a common slip the dictionary spells otherwise (উজ্জল > উজ্জ্বল). Suggest it; a song may keep the old form if the user wants.
 - **CHECK**: not in the dictionary, with the closest real words. Never change it on your own.
 - **SONG**: a real word with a sung ending (পায়েতে, আপনজনা) or two words joined (নিত্যরাতে). Usually right in lyrics.
 - **MIX**: sadhu forms (করিয়া, তাহার) in a chalito text or the other way round. **INFO**: repeated words, spaces, mixed digits.

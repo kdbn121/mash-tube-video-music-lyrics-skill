@@ -73,8 +73,8 @@ python mashtube.py bangla lyrics.txt --repair
 | Level | What it finds | Example |
 |---|---|---|
 | FIX | typing that is never right, repaired by `--repair` | `েক` > `কে`, `অা` > `আ`, `|` > `।`, hidden characters |
-| STYLE | older spelling, the standard one is shown | `বাড়ী` > `বাড়ি`, `সরকারী` > `সরকারি` |
-| CHECK | not in the dictionary, closest real words shown | `খিট` > `সিট, শিট, ফিট` |
+| STYLE | older spelling or a common slip, the dictionary spelling is shown | `বাড়ী` > `বাড়ি`, `উজ্জল` > `উজ্জ্বল` |
+| CHECK | not in the dictionary, the same-sounding dictionary word first | `পরিক্ষা` > `পরীক্ষা`, `অগ্নিকনা` > `অগ্নিকণা` |
 | SONG | a real word with a sung ending, or two words joined | `পায়েতে`, `নিত্যরাতে` |
 | MIX | sadhu and chalito forms mixed | `গিয়াছে` with `খেয়েছি` |
 

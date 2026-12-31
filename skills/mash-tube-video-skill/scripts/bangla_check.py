@@ -92,7 +92,7 @@ def fetch(quiet=False):
 class Words:
     """Every word source behind one is_known() and one suggest()."""
 
-    def __init__(self, allow=(), quiet=False):
+    def __init__(self, allow=(), quiet=False, banks=True):
         self.engines = []; self.allow = {nfc(w) for w in allow if w.strip()}; self.freq = {}; self.hun = None; self.sym = None
         d = fetch(quiet)
         if d:
@@ -107,18 +107,26 @@ class Words:
                     p = line.split()
                     if len(p) == 2 and WORD.fullmatch(p[0]): self.freq[nfc(p[0])] = int(p[1])
                 self.engines.append("50 000 most used words")
-        self.bank = {}
-        for f in sorted(glob.glob(os.path.join(HOME, "banks", "*.txt"))):
+        self.bank, self.scan = {}, set()
+        for f in sorted(glob.glob(os.path.join(HOME, "banks", "*.txt"))) if banks else []:
             n0 = len(self.bank)
             for line in open(f, encoding="utf8"):
                 if line.startswith("#"): continue
                 p = line.rstrip("\n").split("\t")
                 if not p[0]: continue
                 w = nfc(p[0]); head = len(p) > 1 and p[1] == "H"; seen = int(p[2]) if len(p) > 2 and p[2].isdigit() else 1
+                sure = len(p) < 4 or p[3] != "B"            # B: read from a scan, not confirmed by another dictionary
                 if " " in w: continue
+                if not sure: self.scan.add(w); continue       # misreads look like real typos (আকশ্মিক): never accept them
                 self.bank[w] = self.bank.get(w) or ("H" if head else "W")
+                # confirmed words lead the suggestions; unconfirmed ones only count as known, and suggest only when seen on 2 pages
                 self.freq[w] = max(self.freq.get(w, 0), (400 if head else 20) + 10 * seen)
-            if len(self.bank) > n0: self.engines.append(f"word bank {os.path.basename(f)[:-4]} ({len(self.bank) - n0} words)")
+            if len(self.bank) > n0: self.engines.append(f"word bank {os.path.basename(f)[:-4]} ({len(self.bank) - n0} confirmed words)")
+        self.shapes = {}                                  # dictionary headword spelling for every shape
+        rank = lambda w: (self.bank.get(w) == "H", self.freq.get(w, 0))
+        for w in self.bank:
+            sh = shape(w); o = self.shapes.get(sh)
+            if o is None or rank(w) > rank(o): self.shapes[sh] = w
         try:
             from symspellpy import SymSpell
             self.sym = SymSpell(max_dictionary_edit_distance=2, prefix_length=7)
@@ -150,12 +158,26 @@ class Words:
             if self.is_known(a) == "dictionary" and self.is_known(b) == "dictionary" and (best is None or min(len(a), len(b)) > min(map(len, best))): best = (a, b)
         return f"two words joined: {best[0]} + {best[1]}" if best else None
 
+    def dict_spelling(self, w, known=False):
+        """The dictionary's own spelling when w sounds the same but is written another way, else None.
+        known: w is accepted elsewhere, so only a far more used dictionary spelling of a long word counts."""
+        if not self.shapes or any(v in self.bank for v in variants(w)): return None
+        for end in ("", "ের", "র", "ে", "য়", "তে", "কে", "টি", "টা", "গুলো", "দের", "ই", "ও", "রা", "েরা"):
+            if end and not w.endswith(end): continue
+            st = w[: len(w) - len(end)] if end else w
+            if end and st in self.bank: return None             # a dictionary word with an ending: fine
+            g = self.shapes.get(shape(st))
+            if not g or g == st or len(re.sub(f"[{MARK}]", "", st)) < 3: continue
+            if known and (len(re.sub(f"[{MARK}]", "", st)) < 4 or self.freq.get(g, 0) < 20 * max(1, self.freq.get(w, 0), self.freq.get(st, 0)) or self.bank.get(g) != "H"): continue
+            return g + end
+        return None
+
     def suggest(self, w, n=3, slow=True):
         out = []
         if self.sym is not None:
             from symspellpy import Verbosity
-            for s in self.sym.lookup(w, Verbosity.CLOSEST, max_edit_distance=2)[:6]: out.append(s.term)
-        if self.hun is not None and not out and slow:        # Hunspell's own guesses are good but slow: 3 seconds at most
+            for s in self.sym.lookup(w, Verbosity.ALL, max_edit_distance=2)[:12]: out.append(s.term)
+        if self.hun is not None and slow and not any(s != w and shape(s) == shape(w) for s in out) and not self.dict_spelling(w):        # Hunspell's own guesses are good but slow: 3 seconds at most
             import time; t = time.time()
             try:
                 for i, s in enumerate(self.hun.suggest(w)):
@@ -165,8 +187,20 @@ class Words:
         seen, res = set(), []
         for s in out:
             if s != w and s not in seen and all(self.is_known(x) for x in s.split()): seen.add(s); res.append(s)
-        res.sort(key=lambda s: (dist(s, w), -self.freq.get(s, 0)))
+        d = self.dict_spelling(w)
+        if d and d not in res and all(self.is_known(x) for x in d.split()): res.append(d)
+        res.sort(key=lambda s: (s != d, shape(s) != shape(w), dist(s, w), -self.freq.get(s, 0)))   # the dictionary spelling first, then same sound
         return res[:n]
+
+
+SAME = str.maketrans({"ী": "ি", "ূ": "ু", "ঈ": "ই", "ঊ": "উ", "ণ": "ন", "ষ": "স", "শ": "স", "য": "জ", "ৎ": "ত", "ঙ": "ং", "ঢ": "ড", "ৈ": "ে", "ৌ": "ো"})
+
+
+def shape(w):
+    """How a word sounds when the letters people mix up are made one: উজ্জল and উজ্জ্বল get the same shape."""
+    w = unicodedata.normalize("NFC", w).replace("\u200C", "").replace("\u200D", "").replace("\u0981", "")
+    w = re.sub("\u09CD[\u09AC\u09AF\u09B0]", "", w).replace("\u09CD", "").replace("\u09BC", "")   # ্ব ্য ্র joins, hasanta, nukta
+    return w.translate(SAME)
 
 
 def nfc(s): return unicodedata.normalize("NFC", s.strip())
@@ -283,13 +317,19 @@ def check_lines(lines, words, allow_mix=False):
             elif w in CHALITO_ONLY or CHALITO.search(w): chalito.append((ln, w))
             s = standard(w)
             if s and s != w: add(ln, "STYLE", w, s, "older spelling; the standard (promito) spelling is " + s); continue
+            known = words.is_known(w)
+            if known in ("dictionary", "common"):
+                d = words.dict_spelling(w, known=True)
+                if d and d != w: add(ln, "STYLE", w, d, "the Bangla dictionary spells it " + d); continue
             if w.endswith("\u09CD") and not words.is_known(w): add(ln, "CHECK", w, "", "word ends with hasanta, check it"); continue
-            if not words.is_known(w):
+            if not known:
                 if w in seen_bad: add(ln, *seen_bad[w]); continue
                 sf = words.song_form(w); sg = words.suggest(w, slow=not sf)
                 if sf and sf.startswith("two words") and sg and dist(sg[0], w) == 1 and words.bank.get(sg[0]) == "H": sf = None   # one letter from a dictionary headword: a typo
                 if sf: seen_bad[w] = ("SONG", w, "", sf + (" (if a typo, closest: " + ", ".join(sg) + ")" if sg else ""))
-                else: seen_bad[w] = ("CHECK", w, sg[0] if sg else "", ("not in the dictionary; closest: " + ", ".join(sg)) if sg else "not in the dictionary, no close word: a name or a village word? add it to bangla_allow.txt")
+                else:
+                    note = "; seen in a dictionary scan but not confirmed" if any(v in words.scan for v in variants(w)) else ""
+                    seen_bad[w] = ("CHECK", w, sg[0] if sg else "", (("not in the dictionary" + note + "; closest: " + ", ".join(sg)) if sg else "not in the dictionary" + note + ", no close word: a name or a village word? add it to bangla_allow.txt"))
                 add(ln, *seen_bad[w])
     for w, at in twice.items(): add(at[0], "INFO", f"{w} {w}", "", f"the same word twice in a row, {len(at)} times: fine in a song, a slip in prose")
     if nukta["one"] and nukta["two"]: add(0, "INFO", "ড় ঢ় য়", "", f"written two ways in this text ({nukta['one']} as one code, {nukta['two']} as two). It looks the same, but search and some fonts treat them apart: --fix makes them one way")

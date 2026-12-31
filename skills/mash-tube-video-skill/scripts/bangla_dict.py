@@ -99,6 +99,40 @@ def words_from(ocr):
     return count, head, len(pages)
 
 
+# letters the reading models mix up in the same way, so two models can agree on a wrong word
+SWAPS = [("ং", "ৎ"), ("ৎ", "ং"), ("ন্ত", "ত্ত"), ("ত্ত", "ন্ত"), ("ন্ব", "ত্ব"), ("দশী", "দর্শী"), ("দশন", "দর্শন"), ("দশ", "দর্শ"), ("ধ্ব", "ঞ্ব"),
+         ("ক্ক", "ক্র"), ("ন্ঞ", "জ্ঞ"), ("থ", "খ"), ("খ", "থ"), ("ম", "স"), ("ব", "র"), ("ত্ব", "ত্ত্ব"), ("্‌", "্"), ("ড়", "ড়"), ("য়", "য়"),
+         ("দধ", "দ্ধ"), ("ধব", "ধ্ব"), ("ত্ম", "ত্ন"), ("শ্ম", "স্ম"), ("স্ত", "ন্ত"), ("ন্ত", "স্ত"), ("ষ্ট", "ষ্ঠ"), ("ষ্ঠ", "ষ্ট"),
+         ("ঞ্জ", "ঞ্চ"), ("ণ্ড", "ন্ড"), ("ক্ষ", "ক্স"), ("ৃ", "ু"), ("ু", "ৃ"), ("ী", "ি"), ("ি", "ী"), ("ূ", "ু"), ("ব্", "ব্র"), ("দ্র", "দ্রু")]
+
+
+def vet(rows, count):
+    """Mark each word A (another dictionary or the 50 000 list knows it) or B (only this scan).
+    A B word one known swap away from an A word is a reading mistake: it is replaced."""
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import bangla_check as C
+        W = C.Words(quiet=True, banks=False)
+    except Exception as e:
+        say("no second dictionary to confirm words (", e, "): every word is kept as B"); return {w: (k, "B") for w, k in rows.items()}, 0
+    known = lambda w: (W.hun is not None and any(W.hun.lookup(v) for v in C.variants(w))) or W.freq.get(w, 0) >= 3
+    out, fixed = {}, 0
+    for w, kind in rows.items():
+        if known(w): out[w] = (out.get(w, (kind,))[0] if out.get(w, ("W",))[0] == "H" else kind, "A"); continue
+        good = None
+        for a, b in SWAPS:
+            i = w.find(a)
+            while i >= 0 and not good:
+                v = unicodedata.normalize("NFC", w[:i] + b + w[i + len(a):])
+                if v != w and known(v): good = v
+                i = w.find(a, i + 1)
+            if good: break
+        if good:
+            fixed += 1; count[good] = count.get(good, 0) + count.get(w, 0)
+            out[good] = ("H" if kind == "H" or out.get(good, ("W",))[0] == "H" else "W", "A")
+        else: out.setdefault(w, (kind, "B"))
+    return out, fixed
+
+
 def save_bank(count, head, name):
     os.makedirs(BANKS, exist_ok=True); f = os.path.join(BANKS, name + ".txt")
     rows = {}
@@ -107,10 +141,12 @@ def save_bank(count, head, name):
         for x in h.split():
             if len(x) >= 2: rows.setdefault(x, "W")
     for w in count: rows.setdefault(w, "W")
+    rows, fixed = vet(rows, count)
     with open(f, "w", encoding="utf8") as o:
-        o.write(f"# MASH Bangla word bank '{name}'. Private: from a dictionary you own. Columns: word, H headword or W word, pages seen.\n")
-        for w in sorted(rows): o.write(f"{w}\t{rows[w]}\t{count.get(w, 0)}\n")
-    return f, len(rows), sum(v == "H" for v in rows.values())
+        o.write(f"# MASH Bangla word bank '{name}'. Private: from a dictionary you own. Columns: word, H headword or W word, pages seen, A confirmed by a second dictionary or B only in this scan.\n")
+        for w in sorted(rows): o.write(f"{w}\t{rows[w][0]}\t{count.get(w, 0)}\t{rows[w][1]}\n")
+    say(f"confirmed by a second dictionary: {sum(v[1] == 'A' for v in rows.values())}; reading mistakes repaired: {fixed}; only in this scan: {sum(v[1] == 'B' for v in rows.values())}")
+    return f, len(rows), sum(v[0] == "H" for v in rows.values())
 
 
 def main(argv=None):
