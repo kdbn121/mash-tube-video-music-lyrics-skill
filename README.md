@@ -60,6 +60,26 @@ Turn the sound on. 44 seconds. The tuner is the real one, with a song made by `d
 | A reference link or file | The same loy (BPM), taal and scale on your song |
 | Nothing more | A 1080x1920 short of the strongest minute, a YouTube cover, title, chapters and tags |
 
+## Bangla spelling check before the video
+
+![Bangla spelling check: FIX, STYLE, CHECK, SONG, MIX](docs/bangla-check.jpg)
+
+One command checks every word of your lyrics, .srt or .lrc:
+
+```
+python mashtube.py bangla lyrics.txt --repair
+```
+
+| Level | What it finds | Example |
+|---|---|---|
+| FIX | typing that is never right, repaired by `--repair` | `েক` > `কে`, `অা` > `আ`, `|` > `।`, hidden characters |
+| STYLE | older spelling, the standard one is shown | `বাড়ী` > `বাড়ি`, `সরকারী` > `সরকারি` |
+| CHECK | not in the dictionary, closest real words shown | `খিট` > `সিট, শিট, ফিট` |
+| SONG | a real word with a sung ending, or two words joined | `পায়েতে`, `নিত্যরাতে` |
+| MIX | sadhu and chalito forms mixed | `গিয়াছে` with `খেয়েছি` |
+
+Your own names and village words go into `bangla_allow.txt` next to the lyrics. The video check (`check`) runs it on the finished subtitles too.
+
 ## Lyrics straight on the picture
 
 ![Lyrics on the picture: the active line fills with gold](docs/media/signs/lyrics.jpg)
@@ -190,6 +210,7 @@ Then `match SONG --choice choice.json` makes the final song, on the same beat as
 | **ffmpeg** | sound and video | Windows: `winget install Gyan.FFmpeg`. Mac: `brew install ffmpeg`. Linux: `sudo apt install ffmpeg` |
 | **rubberband** | changes scale and loy | Mac: `brew install rubberband`. Linux: `sudo apt install rubberband-cli`. Windows: [download](https://breakfastquay.com/rubberband/) and add its folder to PATH |
 | **Chrome or Edge** | draws the pictures | you probably have it. If not: `python -m playwright install chromium` |
+| **Bangla word lists** (12 MB) | the spelling check | `setup` downloads them once. Optional, large: `pip install bnlp_toolkit` adds the bnlp spell checker |
 
 Then run these three lines, once:
 ```

@@ -61,12 +61,18 @@ def doctor():
     for m, why in (("skia", "story film"), ("uharfbuzz", "Bangla text in the story film")):
         try: __import__(m); say("OK   python", m)
         except ImportError: say("--   python", m, "- only for the", why, "-> pip install -r film/requirements.txt")
+    for m, why in (("spylls", "Bangla dictionary check"), ("symspellpy", "Bangla spelling suggestions"), ("bnlp", "bnlp spell checker, optional: pip install bnlp_toolkit")):
+        try: __import__(m); say("OK   python", m)
+        except ImportError: say("--   python", m, "-", why)
+    say("OK   Bangla word lists" if os.path.exists(os.path.expanduser("~/.mash/bangla/bn_fixed.dic")) else "--   Bangla word lists - mashtube.py setup downloads them (12 MB)")
     say("OK   node" if shutil.which("npx") else "--   node", "- only for the ready shots (shot new, film)")
     say("\nReady." if ok else "\nFix the MISS lines first."); return ok
 
 
 def setup(with_parts=False):
     os.makedirs(HOME, exist_ok=True)
+    try: import bangla_check; bangla_check.fetch()          # Bangla word lists for the spelling check
+    except Exception as e: say("Bangla word lists not downloaded:", e)
     try: import torch, audio_separator; strong = True
     except ImportError: strong = False
     extra = {PARTS[k]: UVR + os.path.basename(PARTS[k]) for k in (("strong" if strong else "kara"), "drums", "bass")} if with_parts else {}
@@ -102,6 +108,12 @@ def do_parts(song, P):
 
 def do_srt(song, lyrics, P, lang=None, check=True):
     import srtengine as E, numpy as np
+    if lyrics and (lang or "bn") == "bn":
+        try:
+            n = {}
+            for b in do_bangla(lyrics, P, quiet=True): n[b["level"]] = n.get(b["level"], 0) + 1
+            if n: say("Bangla check of the lyrics:", ", ".join(f"{k} {v}" for k, v in n.items()), "- read", P + "/bangla_check.txt", "and tell the user every FIX and CHECK line")
+        except Exception as e: say("Bangla check skipped:", e)
     stems(song, P); raw = subprocess.run(["ffmpeg", "-v", "error", "-i", P + "/voice.wav", "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True, check=True).stdout
     v = np.frombuffer(raw, "f4").copy(); rep = {}
     if lyrics and lyrics.lower().endswith((".srt", ".vtt")):
@@ -227,9 +239,25 @@ def do_shorts(P, name, fps, look, part, length, bars=False):
     o = f"{P}/{name} - Short.mp4"; render.mux(P + "/short.mp4", P + "/singalong.wav", o, tags=tags(S), clip=S["clip"]); i, bad = check.film(o); say("done:", o, i, "\n" + check.report(bad))
 
 
+def do_bangla(f, P=None, repair=False, quiet=False):
+    """Spelling and typing check of Bangla lyrics: FIX lines are always wrong, CHECK lines need a look."""
+    import bangla_check as B
+    found, eng = B.check_file(f, quiet=quiet); rep = B.report(found, eng, f)
+    if P: open(P + "/bangla_check.txt", "w", encoding="utf8").write(rep + "\n")
+    if not quiet: say(rep)
+    if repair:
+        root, ext = os.path.splitext(f); say("repaired copy (FIX lines only, check it):", B.fix_file(f, root + " (fixed)" + ext))
+    return found
+
+
 def do_check(P, look, tall):
     import render, check
     S = ready(P, look, tall); L = S["lines"]; step = max(1, len(L) // 20); at = [round((l["start"] + l["end"]) / 2, 2) for l in L[::step]]; bad = check.plan(S)
+    if os.path.exists(P + "/karaoke.srt"):
+        try:
+            for b in do_bangla(P + "/karaoke.srt", P, quiet=True):
+                if b["level"] in ("FIX", "CHECK", "STYLE"): bad.append(dict(level="fix" if b["level"] == "FIX" else "look", what=f"Bangla {b['level'].lower()}: {b['word']} (line {b['line']} of karaoke.srt)", fix=(b["fix"] + ": " if b["fix"] else "") + b["why"]))
+        except Exception as e: say("Bangla check skipped:", e)
     for t, r in zip(at, render.stills(S, at, P, ask="contrast")):
         if min(r["white"], r["gold"]) < 3: bad.append(dict(level="fix", what=f"lyrics hard to read at {t} s (contrast {min(r.values())})", fix="use a calmer picture there, or a darker mood"))
     for f in sorted(os.listdir(P)):
@@ -257,17 +285,18 @@ def do_pack(P, name, thumb_at):
 def main():
     if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8", errors="replace")          # Bangla on a Windows console
     if len(sys.argv) > 1 and sys.argv[1] in ("shot", "film", "join", "movie"): import importlib; return importlib.import_module({"shot": "shots"}.get(sys.argv[1], sys.argv[1])).main(sys.argv[2:])
-    p = argparse.ArgumentParser(formatter_class=argparse.RawDescriptionHelpFormatter, description=__doc__); p.add_argument("cmd", choices="doctor setup ref srt parts match tune story pictures prompt stills check render shorts pack make lyrics".split()); p.add_argument("src", nargs="?")
+    p = argparse.ArgumentParser(formatter_class=argparse.RawDescriptionHelpFormatter, description=__doc__); p.add_argument("cmd", choices="doctor setup ref srt parts match tune story pictures prompt stills check render shorts pack make lyrics bangla".split()); p.add_argument("src", nargs="?")
     p.add_argument("-p", "--project", default="mashtube_project"); p.add_argument("--lyrics"); p.add_argument("--ref"); p.add_argument("--lang"); p.add_argument("--title", default="কারাওকে"); p.add_argument("--artist", default="")
     p.add_argument("--subtitle", default="কারাওকে"); p.add_argument("--credit", default="", help="who wrote words and tune, on the opening"); p.add_argument("--brand", default="MASHWOOD CREATIONS"); p.add_argument("--thanks", default="ধন্যবাদ"); p.add_argument("--images"); p.add_argument("--at", default="5"); p.add_argument("--fps", type=int, default=30); p.add_argument("--choice", help="choice.json saved from the tuner"); p.add_argument("--parts", action="store_true", help="with setup: also the models that split a song into six parts"); p.add_argument("--serve", action="store_true", help="open the tuner here and save straight into the project"); p.add_argument("--keep-taal", action="store_true", help="change scale and loy only")
     p.add_argument("--style-image"); p.add_argument("--theme", default=""); p.add_argument("--facts", help="JSON with corrections for the music prompt: instruments, genre, mood, singer, era, production"); p.add_argument("--no-check", action="store_true", help="keep the lyrics file order even where the singer differs")
     p.add_argument("--look", choices="none warm cool rose film".split()); p.add_argument("--tall", action="store_true", help="stills and check in the phone shape"); p.add_argument("--part", help="shorts: from,to in seconds"); p.add_argument("--length", type=float, default=58, help="shorts: longest length in seconds")
-    p.add_argument("--logo", help="the user's own channel logo; its background is taken away and it stays in the project"); p.add_argument("--bars", action="store_true", help="sound bars that move with the music (off by default)")
+    p.add_argument("--repair", action="store_true", help="bangla: also write a copy with the FIX lines repaired"); p.add_argument("--logo", help="the user's own channel logo; its background is taken away and it stays in the project"); p.add_argument("--bars", action="store_true", help="sound bars that move with the music (off by default)")
     a = p.parse_args(); P = a.project; os.makedirs(P, exist_ok=True); name = "".join(ch if ch.isalnum() or ch in " ._-" or 0x0980 <= ord(ch) <= 0x09FF else " " for ch in a.title).strip() or "karaoke"
     if a.logo: import logo; say("logo ready:", logo.clean(a.logo, P + "/logo.png"))
     if a.cmd == "doctor": sys.exit(0 if doctor() else 1)
     if a.cmd == "setup": return setup(a.parts)
-    if a.cmd in ("ref", "srt", "parts", "match", "make", "prompt") and not a.src: p.error("give a file or link")
+    if a.cmd in ("ref", "srt", "parts", "match", "make", "prompt", "bangla") and not a.src: p.error("give a file or link")
+    if a.cmd == "bangla": sys.exit(1 if any(b["level"] == "FIX" for b in do_bangla(a.src, P, a.repair)) else 0)
     if a.cmd in ("ref", "make") or (a.cmd == "match" and a.ref and not a.ref.endswith(".json")):
         import reference
         r = a.src if a.cmd == "ref" else a.ref
