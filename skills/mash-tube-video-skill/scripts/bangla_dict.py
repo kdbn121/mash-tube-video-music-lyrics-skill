@@ -3,6 +3,7 @@
     python bangla_dict.py build DICTIONARY.pdf [--name adhunik] [--from N --to M] [--jobs 2]
     python bangla_dict.py words OCR_FOLDER --name adhunik       (only rebuild the list from read pages)
     python bangla_dict.py install WORDS.txt [--name adhunik]   (a ready list, e.g. from another computer)
+    python bangla_dict.py pull [REPO_URL]                     (copy the banks from your own private GitHub repo)
     python bangla_dict.py list
 
 How it reads: every page is drawn at 300 dpi, split into its two columns, and read twice with
@@ -20,6 +21,7 @@ Needs: tesseract with the Bangla model (ben.traineddata, best and standard), pop
 import argparse, glob, os, re, shutil, subprocess, sys, unicodedata
 from concurrent.futures import ThreadPoolExecutor
 
+REPO = os.environ.get("MASH_WORD_BANK_REPO", "https://github.com/kdbn121/mash-bangla-word-bank")   # private: only its owner can read it
 HOME = os.path.expanduser("~/.mash/bangla"); BANKS = os.path.join(HOME, "banks"); TESS = os.path.join(HOME, "tessdata")
 MODELS = {"best": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/ben.traineddata",
           "std": "https://raw.githubusercontent.com/tesseract-ocr/tessdata/main/ben.traineddata"}
@@ -152,13 +154,21 @@ def save_bank(count, head, name):
 def main(argv=None):
     if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("cmd", choices=["build", "words", "install", "list"]); p.add_argument("src", nargs="?")
+    p.add_argument("cmd", choices=["build", "words", "install", "list", "pull"]); p.add_argument("src", nargs="?")
     p.add_argument("--name", default="adhunik"); p.add_argument("--from", dest="first", type=int, default=1); p.add_argument("--to", type=int)
     p.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 1)); p.add_argument("--ocr", help="folder for the page readings")
     a = p.parse_args(argv)
     if a.cmd == "list":
         for f in sorted(glob.glob(os.path.join(BANKS, "*.txt"))): say(os.path.basename(f), sum(1 for l in open(f, encoding="utf8") if not l.startswith("#")), "words")
         return
+    if a.cmd == "pull":
+        if not shutil.which("git"): sys.exit("Install git first (Windows: winget install Git.Git), then sign in to GitHub")
+        url = a.src or REPO; d = os.path.join(HOME, "wordbank-repo")
+        r = subprocess.run(["git", "-C", d, "pull", "-q"] if os.path.isdir(os.path.join(d, ".git")) else ["git", "clone", "-q", "--depth", "1", url, d])
+        if r.returncode: sys.exit("Could not read " + url + ". It is private: sign in to GitHub on this computer with the account that owns it")
+        os.makedirs(BANKS, exist_ok=True); n = 0
+        for f in glob.glob(os.path.join(d, "banks", "*.txt")): shutil.copy(f, BANKS); n += 1; say("installed:", os.path.basename(f))
+        return say(f"{n} word bank(s) in {BANKS}")
     if a.cmd == "install":
         os.makedirs(BANKS, exist_ok=True); d = os.path.join(BANKS, a.name + ".txt"); shutil.copy(a.src, d); return say("installed:", d)
     if a.cmd == "words":
