@@ -1,6 +1,6 @@
 """Bangla spelling and wording check for lyrics, .srt, .lrc and plain text.
 
-    python bangla_check.py FILE [--fix OUT] [--allow WORDS.txt] [--style] [--json] [--no-bnlp]
+    python bangla_check.py FILE [--fix OUT] [--allow WORDS.txt] [--style] [--json OUT] [--poem]
 
 Five layers, every finding with its line, word, reason and a suggestion:
   FIX    broken typing that is never right: hidden characters, signs in the wrong order,
@@ -17,12 +17,14 @@ Five layers, every finding with its line, word, reason and a suggestion:
          and another in others.
 
 The dictionary (bn_BD Hunspell word list, about 88 000 stems with endings, and a list of the
-50 000 most used Bangla words) is downloaded once into ~/.mash/bangla. When bnlp_toolkit is
-installed its Bangla spell checker words and its broken-text repair are used as well.
+50 000 most used Bangla words) is downloaded once into ~/.mash/bangla. Private word banks in
+~/.mash/bangla/banks/*.txt are used too: bangla_dict.py makes one from a scanned dictionary you
+own (for example the Bangla Academy Adhunik Bangla Abhidhan). Their headwords count as right and
+come first among the suggestions.
 Words in --allow (one per line), in ~/.mash/bangla/allow.txt and in bangla_allow.txt next to
 the file are always accepted: put names and dialect words there.
 """
-import argparse, json, os, re, sys, unicodedata, urllib.request
+import argparse, glob, json, os, re, sys, unicodedata, urllib.request
 
 HOME = os.path.expanduser("~/.mash/bangla")
 SRC = {
@@ -90,8 +92,8 @@ def fetch(quiet=False):
 class Words:
     """Every word source behind one is_known() and one suggest()."""
 
-    def __init__(self, allow=(), use_bnlp=True, quiet=False):
-        self.engines = []; self.allow = {nfc(w) for w in allow if w.strip()}; self.freq = {}; self.hun = None; self.bn = None; self.sym = None
+    def __init__(self, allow=(), quiet=False):
+        self.engines = []; self.allow = {nfc(w) for w in allow if w.strip()}; self.freq = {}; self.hun = None; self.sym = None
         d = fetch(quiet)
         if d:
             try:
@@ -105,16 +107,18 @@ class Words:
                     p = line.split()
                     if len(p) == 2 and WORD.fullmatch(p[0]): self.freq[nfc(p[0])] = int(p[1])
                 self.engines.append("50 000 most used words")
-        if use_bnlp:
-            try:
-                import contextlib, io
-                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-                    from bnlp.spellcheck import BengaliSpellChecker
-                    self.bn = BengaliSpellChecker()
-                for w, n in getattr(BengaliSpellChecker, "_DEFAULT_WORDS", {}).items(): self.freq[nfc(w)] = max(self.freq.get(nfc(w), 0), n)
-                self.engines.append("bnlp spell checker")
-            except Exception:
-                pass
+        self.bank = {}
+        for f in sorted(glob.glob(os.path.join(HOME, "banks", "*.txt"))):
+            n0 = len(self.bank)
+            for line in open(f, encoding="utf8"):
+                if line.startswith("#"): continue
+                p = line.rstrip("\n").split("\t")
+                if not p[0]: continue
+                w = nfc(p[0]); head = len(p) > 1 and p[1] == "H"; seen = int(p[2]) if len(p) > 2 and p[2].isdigit() else 1
+                if " " in w: continue
+                self.bank[w] = self.bank.get(w) or ("H" if head else "W")
+                self.freq[w] = max(self.freq.get(w, 0), (400 if head else 20) + 10 * seen)
+            if len(self.bank) > n0: self.engines.append(f"word bank {os.path.basename(f)[:-4]} ({len(self.bank) - n0} words)")
         try:
             from symspellpy import SymSpell
             self.sym = SymSpell(max_dictionary_edit_distance=2, prefix_length=7)
@@ -129,11 +133,8 @@ class Words:
         ok = None
         for v in variants(w):
             if v in self.allow: ok = "allow"; break
+            if v in self.bank: ok = "dictionary"; break
             if self.hun is not None and self.hun.lookup(v): ok = "dictionary"; break
-            if self.bn is not None:
-                try:
-                    if self.bn.is_correct(v): ok = "bnlp"; break
-                except Exception: pass
         if ok is None and self.freq.get(w, 0) >= 25: ok = "common"     # used often, missing from the dictionary
         self._cache[w] = ok; return ok
 
@@ -286,6 +287,7 @@ def check_lines(lines, words, allow_mix=False):
             if not words.is_known(w):
                 if w in seen_bad: add(ln, *seen_bad[w]); continue
                 sf = words.song_form(w); sg = words.suggest(w, slow=not sf)
+                if sf and sf.startswith("two words") and sg and dist(sg[0], w) == 1 and words.bank.get(sg[0]) == "H": sf = None   # one letter from a dictionary headword: a typo
                 if sf: seen_bad[w] = ("SONG", w, "", sf + (" (if a typo, closest: " + ", ".join(sg) + ")" if sg else ""))
                 else: seen_bad[w] = ("CHECK", w, sg[0] if sg else "", ("not in the dictionary; closest: " + ", ".join(sg)) if sg else "not in the dictionary, no close word: a name or a village word? add it to bangla_allow.txt")
                 add(ln, *seen_bad[w])
@@ -305,11 +307,11 @@ def one_nukta(text):
     return text
 
 
-def check_file(path, allow_file=None, use_bnlp=True, quiet=False, allow_mix=False):
+def check_file(path, allow_file=None, quiet=False, allow_mix=False):
     allow = []
     for f in (allow_file, os.path.join(HOME, "allow.txt"), os.path.join(os.path.dirname(os.path.abspath(path)), "bangla_allow.txt")):
         if f and os.path.exists(f): allow += [l.strip() for l in open(f, encoding="utf8") if l.strip() and not l.startswith("#")]
-    W = Words(allow, use_bnlp, quiet)
+    W = Words(allow, quiet)
     return check_lines(read_lines(path), W, allow_mix), W.engines
 
 
@@ -336,11 +338,11 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("file", nargs="?"); p.add_argument("--fix", metavar="OUT", help="write a repaired copy (FIX lines, and STYLE with --style)")
     p.add_argument("--style", action="store_true", help="with --fix: also use the standard spellings"); p.add_argument("--allow", help="file of words that are always right")
-    p.add_argument("--json", metavar="OUT", help="also save the findings as JSON"); p.add_argument("--no-bnlp", action="store_true"); p.add_argument("--poem", action="store_true", help="do not report sadhu and chalito mixed")
+    p.add_argument("--json", metavar="OUT", help="also save the findings as JSON"); p.add_argument("--poem", action="store_true", help="do not report sadhu and chalito mixed")
     p.add_argument("--fetch", action="store_true", help="only download the word lists")
     a = p.parse_args(argv)
     if a.fetch or not a.file: return say("ready:" if fetch() else "offline:", HOME)
-    found, eng = check_file(a.file, a.allow, not a.no_bnlp, allow_mix=a.poem); say(report(found, eng, a.file))
+    found, eng = check_file(a.file, a.allow, allow_mix=a.poem); say(report(found, eng, a.file))
     if a.json: json.dump(dict(file=a.file, engines=eng, found=found), open(a.json, "w", encoding="utf8"), ensure_ascii=False, indent=1)
     if a.fix: say("repaired copy:", fix_file(a.file, a.fix, a.style))
     return 1 if any(f["level"] == "FIX" for f in found) else 0

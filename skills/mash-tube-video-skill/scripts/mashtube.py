@@ -24,7 +24,7 @@
   python mashtube.py movie new | check | jobs | sheet | cut    AI movie: real moving scenes from lyrics or an idea, free, on your own ComfyUI (movie --help)
   python mashtube.py join  OPENING.mp4 VIDEO.mp4 -o OUT.mp4    put an opening or ending on a finished video, subtitles move too
 """
-import argparse, json, os, shutil, subprocess, sys, tarfile, urllib.request
+import argparse, glob, json, os, shutil, subprocess, sys, tarfile, urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 HOME = os.environ.get("MASHTUBE_HOME", os.path.join(os.path.expanduser("~"), ".mashtube"))
@@ -61,10 +61,11 @@ def doctor():
     for m, why in (("skia", "story film"), ("uharfbuzz", "Bangla text in the story film")):
         try: __import__(m); say("OK   python", m)
         except ImportError: say("--   python", m, "- only for the", why, "-> pip install -r film/requirements.txt")
-    for m, why in (("spylls", "Bangla dictionary check"), ("symspellpy", "Bangla spelling suggestions"), ("bnlp", "bnlp spell checker, optional: pip install bnlp_toolkit")):
+    for m, why in (("spylls", "Bangla dictionary check"), ("symspellpy", "Bangla spelling suggestions")):
         try: __import__(m); say("OK   python", m)
         except ImportError: say("--   python", m, "-", why)
     say("OK   Bangla word lists" if os.path.exists(os.path.expanduser("~/.mash/bangla/bn_fixed.dic")) else "--   Bangla word lists - mashtube.py setup downloads them (12 MB)")
+    banks = glob.glob(os.path.expanduser("~/.mash/bangla/banks/*.txt")); say(("OK   Bangla word banks: " + ", ".join(os.path.basename(b)[:-4] for b in banks)) if banks else "--   Bangla word bank - optional: bangla_dict.py build DICTIONARY.pdf, or install WORDS.txt")
     say("OK   node" if shutil.which("npx") else "--   node", "- only for the ready shots (shot new, film)")
     say("\nReady." if ok else "\nFix the MISS lines first."); return ok
 

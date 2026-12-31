@@ -78,7 +78,7 @@ python mashtube.py bangla lyrics.txt --repair
 | SONG | a real word with a sung ending, or two words joined | `পায়েতে`, `নিত্যরাতে` |
 | MIX | sadhu and chalito forms mixed | `গিয়াছে` with `খেয়েছি` |
 
-Your own names and village words go into `bangla_allow.txt` next to the lyrics. The video check (`check`) runs it on the finished subtitles too.
+Your own names and village words go into `bangla_allow.txt` next to the lyrics. Own a printed Bangla dictionary as a PDF? `bangla_dict.py build` reads it into a private word bank that every check uses from then on (it stays on your computer). The video check (`check`) runs it on the finished subtitles too.
 
 ## Lyrics straight on the picture
 
@@ -210,7 +210,8 @@ Then `match SONG --choice choice.json` makes the final song, on the same beat as
 | **ffmpeg** | sound and video | Windows: `winget install Gyan.FFmpeg`. Mac: `brew install ffmpeg`. Linux: `sudo apt install ffmpeg` |
 | **rubberband** | changes scale and loy | Mac: `brew install rubberband`. Linux: `sudo apt install rubberband-cli`. Windows: [download](https://breakfastquay.com/rubberband/) and add its folder to PATH |
 | **Chrome or Edge** | draws the pictures | you probably have it. If not: `python -m playwright install chromium` |
-| **Bangla word lists** (12 MB) | the spelling check | `setup` downloads them once. Optional, large: `pip install bnlp_toolkit` adds the bnlp spell checker |
+| **Bangla word lists** (12 MB) | the spelling check | `setup` downloads them once |
+| **Tesseract + poppler** (optional) | your own dictionary as a word bank | Windows: `winget install UB-Mannheim.TesseractOCR` and `winget install oschwartz10612.Poppler`. Then `python skills/mash-tube-video-skill/scripts/bangla_dict.py build YOUR-DICTIONARY.pdf` |
 
 Then run these three lines, once:
 ```

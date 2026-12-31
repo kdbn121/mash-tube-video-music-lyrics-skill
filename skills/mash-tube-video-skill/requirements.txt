@@ -8,4 +8,3 @@ opencv-python
 pillow
 spylls
 symspellpy
-# optional, large (gensim, scipy): bnlp_toolkit
